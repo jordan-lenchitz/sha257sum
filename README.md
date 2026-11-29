@@ -61,11 +61,14 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **powershell**: `pwsh -File sha257sum.ps1 -InputString "kevin"` or `pwsh -File sha257sum.ps1 -InputString kevin -IsFile`
 - **prolog**: `swipl -q sha257sum.pro -- "kevin"` or `swipl -q sha257sum.pro -- -f kevin`
 - **python**: `./sha257sum.py "kevin"` or `./sha257sum.py -f kevin`
+- **rexx**: `regina ./sha257sum.rexx "kevin"` or `regina ./sha257sum.rexx -f kevin`
 - **risc-v assembly**: `riscv64-linux-gnu-as sha257sum.s -o sha257sum.o && riscv64-linux-gnu-ld sha257sum.o -o sha257sum && qemu-riscv64 ./sha257sum "kevin"` or `qemu-riscv64 ./sha257sum -f kevin`
 - **ruby**: `ruby sha257sum.rb "kevin"`
 - **rust**: `rustc sha257sum.rs -o sha257sum && ./sha257sum "kevin"`
 - **scheme**: `guile --no-auto-compile sha257sum.scm "kevin"` or `guile --no-auto-compile sha257sum.scm -f kevin`
 - **sed**: `./sha257sum.sed "kevin"` or `./sha257sum.sed -f kevin`
+- **smalltalk**: `pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st "kevin"` or `pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st -- -f kevin`
+- **solidity**: `solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input "$(printf '%s' "kevin" | od -An -vtx1 | tr -d ' \n')" | tail -n 1 | sed 's/^0x//' | xxd -r -p`
 - **sql (sqlite)**: `sqlite3 :memory: -cmd ".param init" -cmd ".param set :mode 'str'" -cmd ".param set :arg 'kevin'" ".read sha257sum.sql"` or `:mode 'file'`
 - **swift**: `swiftc sha257sum.swift -o sha257sum && ./sha257sum "kevin"`
 - **tcl**: `tclsh sha257sum.tcl "kevin"` or `tclsh sha257sum.tcl -f kevin`

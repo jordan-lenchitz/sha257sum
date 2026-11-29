@@ -56,6 +56,7 @@ RUN apt-get update && apt-get install -y \
     binutils-riscv64-linux-gnu \
     qemu-user \
     gm2 \
+    regina-rexx \
     vim \
     && rm -rf /var/lib/apt/lists/*
 
@@ -63,6 +64,21 @@ RUN curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v2
     && tar -xJf /tmp/wasmtime.tar.xz -C /tmp \
     && mv /tmp/wasmtime-v27.0.0-x86_64-linux/wasmtime /usr/local/bin/wasmtime \
     && rm -rf /tmp/wasmtime.tar.xz /tmp/wasmtime-v27.0.0-x86_64-linux
+
+# Install Solidity (solc) and go-ethereum EVM
+RUN curl -fsSL https://github.com/argotorg/solidity/releases/download/v0.8.28/solc-static-linux -o /usr/local/bin/solc \
+    && chmod +x /usr/local/bin/solc \
+    && curl -fsSL https://gethstore.blob.core.windows.net/builds/geth-alltools-linux-amd64-1.17.10-1df30b18.tar.gz -o /tmp/geth-alltools.tar.gz \
+    && tar -xzf /tmp/geth-alltools.tar.gz --wildcards '*/evm' -O > /usr/local/bin/evm \
+    && chmod +x /usr/local/bin/evm \
+    && rm -f /tmp/geth-alltools.tar.gz
+
+# Install Pharo 12 (Smalltalk)
+RUN mkdir -p /opt/pharo \
+    && cd /opt/pharo \
+    && curl -fsSL https://get.pharo.org/64/120+vm | bash \
+    && chmod a+rw /opt/pharo/Pharo.changes \
+    && ln -sf /opt/pharo/pharo /usr/local/bin/pharo
 
 # Install Rust
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | xargs -r sh -s -- -y || \

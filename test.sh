@@ -177,6 +177,14 @@ if should_run "modula-2"; then
   if require gm2;      then compiled "modula-2" "gm2 -O2 sha257sum.mod -o _t" "./_t kevin" "./_t -f kevin" './_t "$ANTICHEAT_INPUT"'; rm -f _t
                        else skip "modula-2" "gm2";   fi
 fi
+if should_run "solidity"; then
+  if require solc && require evm; then
+    _evm_str()  { local h o i; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); o=$(evm run --codefile _t.bin --input "$h" | tail -n 1 | tr -d '\r'); o="${o#0x}"; for ((i=0;i<${#o};i+=2)); do printf "\\x${o:i:2}"; done; }
+    _evm_file() { local h o i; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); o=$(evm run --codefile _t.bin --input "$h" | tail -n 1 | tr -d '\r'); o="${o#0x}"; for ((i=0;i<${#o};i+=2)); do printf "\\x${o:i:2}"; done; }
+    compiled "solidity" "solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > _t.bin && [ -s _t.bin ]" "_evm_str kevin" "_evm_file kevin" '_evm_str "$ANTICHEAT_INPUT"'
+    rm -f _t.bin
+  else skip "solidity" "solc/evm"; fi
+fi
 
 # jvm
 if should_run "java"; then
@@ -307,6 +315,16 @@ fi
 if should_run "algol 68"; then
   if require a68g;      then interp "algol 68" "a68g --script sha257sum.a68 kevin" "a68g --script sha257sum.a68 -f kevin" 'a68g --script sha257sum.a68 "$ANTICHEAT_INPUT"'; rm -f .Random.seed
                         else skip "algol 68" "a68g"; fi
+fi
+if should_run "rexx"; then
+  if require regina;    then interp "rexx" "regina ./sha257sum.rexx kevin" "regina ./sha257sum.rexx -f kevin" 'regina ./sha257sum.rexx "$ANTICHEAT_INPUT"'
+                        else skip "rexx" "regina"; fi
+fi
+if should_run "smalltalk"; then
+  PHARO_IMG="${PHARO_IMAGE:-/opt/pharo/Pharo.image}"
+  if require pharo && [[ -f "$PHARO_IMG" ]]; then
+    interp "smalltalk" "pharo --headless \"$PHARO_IMG\" st --quit sha257sum.st kevin" "pharo --headless \"$PHARO_IMG\" st --quit sha257sum.st -- -f kevin" 'pharo --headless "$PHARO_IMG" st --quit sha257sum.st "$ANTICHEAT_INPUT"'
+  else skip "smalltalk" "pharo"; fi
 fi
 
 # shell

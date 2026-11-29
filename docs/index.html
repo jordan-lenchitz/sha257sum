@@ -358,8 +358,8 @@
 
         <div class="section">
             <div class="section-title">ports</div>
-            <p style="margin-bottom: 16px;">sha257sum has been ported to 56 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
-            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 56 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
+            <p style="margin-bottom: 16px;">sha257sum has been ported to 59 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
+            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 59 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
             <div class="ports-grid" id="ports-list">
                 <!-- Port cards will be injected here -->
             </div>
@@ -517,11 +517,14 @@
             { name: "PowerShell", cmd: "pwsh -File sha257sum.ps1 -InputString \"kevin\"", badge: "SURVIVED" },
             { name: "Prolog", cmd: "swipl -q sha257sum.pro -- \"kevin\"", badge: "UNHINGED" },
             { name: "Python", cmd: "./sha257sum.py \"kevin\"", badge: "CERTIFIED" },
+            { name: "REXX", cmd: "regina ./sha257sum.rexx \"kevin\"", badge: "UNHINGED" },
             { name: "RISC-V Assembly", cmd: "riscv64-linux-gnu-as sha257sum.s -o sha257sum.o && riscv64-linux-gnu-ld sha257sum.o -o sha257sum && qemu-riscv64 ./sha257sum \"kevin\"", badge: "UNHINGED" },
             { name: "Ruby", cmd: "ruby sha257sum.rb \"kevin\"", badge: "SURVIVED" },
             { name: "Rust", cmd: "rustc sha257sum.rs -o sha257sum && ./sha257sum \"kevin\"", badge: "CERTIFIED" },
             { name: "Scheme", cmd: "guile --no-auto-compile sha257sum.scm \"kevin\"", badge: "SURVIVED" },
             { name: "Sed", cmd: "./sha257sum.sed \"kevin\"", badge: "UNHINGED" },
+            { name: "Smalltalk", cmd: "pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st \"kevin\"", badge: "UNHINGED" },
+            { name: "Solidity", cmd: "solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input \"6b6576696e\" | tail -n 1 | sed 's/^0x//' | xxd -r -p", badge: "UNHINGED" },
             { name: "SQL (SQLite)", cmd: "sqlite3 :memory: -cmd \".param init\" -cmd \".param set :mode 'str'\" -cmd \".param set :arg 'kevin'\" \".read sha257sum.sql\"", badge: "UNHINGED" },
             { name: "Swift", cmd: "swiftc sha257sum.swift -o sha257sum && ./sha257sum \"kevin\"", badge: "TORMENTED" },
             { name: "Tcl", cmd: "tclsh sha257sum.tcl \"kevin\"", badge: "UNHINGED" },

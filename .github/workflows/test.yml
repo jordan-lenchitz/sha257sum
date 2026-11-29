@@ -147,7 +147,7 @@ jobs:
             gfortran gnat gnucobol swi-prolog-nox lua5.4 php-cli octave \
             file ksh wget gdc fp-compiler nim crystal libgc-dev libevent-dev \
             sbcl elixir clojure tcl yabasic nasm iverilog gforth ocaml-nox guile-3.0 valac \
-            jq sqlite3 clang ghostscript ghdl algol68g binutils-riscv64-linux-gnu qemu-user gm2
+            jq sqlite3 clang ghostscript ghdl algol68g binutils-riscv64-linux-gnu qemu-user gm2 regina-rexx
           sudo ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
           # Install PowerShell (only if not already pre-installed on runner)
           if ! command -v pwsh &>/dev/null; then
@@ -180,6 +180,18 @@ jobs:
           curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v27.0.0/wasmtime-v27.0.0-x86_64-linux.tar.xz -o wasmtime.tar.xz
           tar -xJf wasmtime.tar.xz
           sudo mv wasmtime-v27.0.0-x86_64-linux/wasmtime /usr/local/bin/wasmtime
+          # Install Solidity (solc) and go-ethereum EVM
+          sudo curl -fsSL https://github.com/argotorg/solidity/releases/download/v0.8.28/solc-static-linux -o /usr/local/bin/solc
+          sudo chmod +x /usr/local/bin/solc
+          curl -fsSL https://gethstore.blob.core.windows.net/builds/geth-alltools-linux-amd64-1.17.10-1df30b18.tar.gz -o geth-alltools.tar.gz
+          tar -xzf geth-alltools.tar.gz --wildcards '*/evm' -O | sudo tee /usr/local/bin/evm >/dev/null
+          sudo chmod +x /usr/local/bin/evm
+          rm -f geth-alltools.tar.gz
+          # Install Pharo 12 (Smalltalk)
+          sudo mkdir -p /opt/pharo
+          (cd /opt/pharo && curl -fsSL https://get.pharo.org/64/120+vm | sudo bash)
+          sudo chmod a+rw /opt/pharo/Pharo.changes
+          sudo ln -sf /opt/pharo/pharo /usr/local/bin/pharo
 
       - name: install tools (macos)
         if: runner.os == 'macOS'
@@ -224,7 +236,7 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'
