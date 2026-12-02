@@ -14,6 +14,9 @@ touch kevin
 PASS=0; FAIL=0; SKIP=0
 GRN='\033[0;32m'; RED='\033[0;31m'; YLW='\033[1;33m'; NC='\033[0m'
 
+_ERR_FILE=$(mktemp)
+trap 'rm -f "$_ERR_FILE"' EXIT
+
 require() { command -v "$1" &>/dev/null; }
 pass()     { printf "${GRN}PASS${NC}  %s\n" "$1"; ((PASS++)); }
 skip() {
@@ -27,7 +30,14 @@ skip() {
     ((SKIP++))
   fi
 }
-fail_err() { printf "${RED}FAIL${NC}  %s (%s)\n" "$1" "$2"; ((FAIL++)); }
+fail_err() {
+  printf "${RED}FAIL${NC}  %s (%s)\n" "$1" "$2"
+  if [ -s "$_ERR_FILE" ]; then
+    sed 's/^/       /' "$_ERR_FILE"
+  fi
+  : > "$_ERR_FILE"
+  ((FAIL++))
+}
 
 check() {
   local lang=$1 s=$2 f=$3 x=$4
@@ -47,21 +57,23 @@ check() {
   fi
 }
 
-compiled() {
-  local lang=$1 s f x=""
-  eval "$2" 2>/dev/null || { fail_err "$lang" "compile error"; return; }
-  s=$(eval "$3" 2>/dev/null) || { fail_err "$lang" "run error"; return; }
-  f=$(eval "$4" 2>/dev/null) || { fail_err "$lang" "run error"; return; }
-  [[ -n "$ANTICHEAT_EXPECTED" ]] && { x=$(eval "$5" 2>/dev/null) || { fail_err "$lang" "run error"; return; }; }
+run_impl() {
+  local lang=$1 cmd_s=$2 cmd_f=$3 cmd_x=${4:-} s f x=""
+  s=$(eval "$cmd_s" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }
+  f=$(eval "$cmd_f" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }
+  [[ -n "$ANTICHEAT_EXPECTED" ]] && { x=$(eval "$cmd_x" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }; }
+  : > "$_ERR_FILE"
   check "$lang" "$s" "$f" "$x"
 }
 
+compiled() {
+  local lang=$1
+  eval "$2" 2>"$_ERR_FILE" || { fail_err "$lang" "compile error"; return; }
+  run_impl "$lang" "$3" "$4" "${5:-}"
+}
+
 interp() {
-  local lang=$1 s f x=""
-  s=$(eval "$2" 2>/dev/null) || { fail_err "$lang" "run error"; return; }
-  f=$(eval "$3" 2>/dev/null) || { fail_err "$lang" "run error"; return; }
-  [[ -n "$ANTICHEAT_EXPECTED" ]] && { x=$(eval "$4" 2>/dev/null) || { fail_err "$lang" "run error"; return; }; }
-  check "$lang" "$s" "$f" "$x"
+  run_impl "$@"
 }
 
 # verify static vectors against python and then generate the random anti-cheat
