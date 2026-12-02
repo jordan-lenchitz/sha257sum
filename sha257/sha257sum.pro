@@ -189,6 +189,9 @@ pipeline(Buf, Round, Final) :-
 read_file_bytes(Filename, Bytes) :-
     read_file_to_codes(Filename, Bytes, [encoding(octet)]).
 
+% Work around SWI-Prolog 11.0.0 macOS arm64 pl-alloc.c raiseStackOverflow assertion
+:- ( current_prolog_flag(gc_generational, true) -> set_prolog_flag(gc_generational, false) ; true ).
+
 :- initialization(main, main).
 
 main :-
