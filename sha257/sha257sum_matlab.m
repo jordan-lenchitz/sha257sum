@@ -69,38 +69,98 @@ function sha257sum_matlab(input, isFile)
 end
 
 function h = sha256_hex(data)
-    if isunix
-        % Use system sha256sum for speed and compatibility in Octave on Linux
-        % but keep java for matlab compatibility if needed.
-        % Actually, let's try to make Java work first.
-        try
-            md = javaMethod('getInstance', 'java.security.MessageDigest', 'SHA-256');
-            md.update(data);
-            digest = typecast(md.digest(), 'uint8');
-            h = sprintf('%02x', digest);
-            if length(h) > 64
-                h = h(end-63:end);
+    persistent INIT_H ROUND_K
+    if isempty(INIT_H)
+        primes = [];
+        n = 2;
+        while length(primes) < 64
+            is_p = true;
+            for d = 2:floor(sqrt(n))
+                if mod(n, d) == 0
+                    is_p = false;
+                    break;
+                end
             end
-        catch
-            % Fallback to system command if java fails
-            tmpfile = tempname;
-            fid = fopen(tmpfile, 'wb');
-            fwrite(fid, data, 'uint8');
-            fclose(fid);
-            [status, result] = system(['sha256sum ', tmpfile, ' | awk ''{print $1}''']);
-            delete(tmpfile);
-            if status == 0
-                h = strtrim(result);
-            else
-                error('SHA-256 calculation failed');
+            if is_p
+                primes(end + 1) = n; %#ok<AGROW>
             end
+            n = n + 1;
         end
-    else
-        md = java.security.MessageDigest.getInstance('SHA-256');
-        md.update(data);
-        digest = typecast(md.digest(), 'uint8');
-        h = sprintf('%02x', digest);
+        INIT_H = zeros(1, 8, 'uint32');
+        for i = 1:8
+            v = sqrt(primes(i));
+            INIT_H(i) = uint32(floor((v - floor(v)) * 4294967296));
+        end
+        ROUND_K = zeros(1, 64, 'uint32');
+        for i = 1:64
+            v = primes(i)^(1/3);
+            ROUND_K(i) = uint32(floor((v - floor(v)) * 4294967296));
+        end
     end
+
+    data = uint8(data(:)');
+    len = length(data);
+    pad_zeros = mod(55 - mod(len, 64) + 64, 64);
+    bit_len = uint64(len) * uint64(8);
+    len_bytes = zeros(1, 8, 'uint8');
+    for i = 1:8
+        len_bytes(i) = uint8(bitand(bitshift(bit_len, -8 * (8 - i)), uint64(255)));
+    end
+    padded = [data, uint8(128), zeros(1, pad_zeros, 'uint8'), len_bytes];
+
+    H = INIT_H;
+    W = zeros(1, 64, 'uint32');
+    nblocks = length(padded) / 64;
+
+    for blk = 0:(nblocks - 1)
+        off = blk * 64;
+        for i = 1:16
+            b = off + (i - 1) * 4;
+            W(i) = bitor(bitor(bitshift(uint32(padded(b + 1)), 24), ...
+                               bitshift(uint32(padded(b + 2)), 16)), ...
+                         bitor(bitshift(uint32(padded(b + 3)), 8), ...
+                               uint32(padded(b + 4))));
+        end
+        for i = 17:64
+            v15 = W(i - 15);
+            v2 = W(i - 2);
+            s0 = bitxor(bitxor(rotr32(v15, 7), rotr32(v15, 18)), bitshift(v15, -3));
+            s1 = bitxor(bitxor(rotr32(v2, 17), rotr32(v2, 19)), bitshift(v2, -10));
+            W(i) = uint32(mod(double(W(i - 16)) + double(s0) + double(W(i - 7)) + double(s1), 4294967296));
+        end
+
+        a = H(1); b = H(2); c = H(3); d = H(4);
+        e = H(5); f = H(6); g = H(7); hh = H(8);
+
+        for i = 1:64
+            s1 = bitxor(bitxor(rotr32(e, 6), rotr32(e, 11)), rotr32(e, 25));
+            ch = bitxor(bitand(e, f), bitand(bitcmp(e), g));
+            t1 = uint32(mod(double(hh) + double(s1) + double(ch) + double(ROUND_K(i)) + double(W(i)), 4294967296));
+            s0 = bitxor(bitxor(rotr32(a, 2), rotr32(a, 13)), rotr32(a, 22));
+            maj = bitxor(bitxor(bitand(a, b), bitand(a, c)), bitand(b, c));
+            t2 = uint32(mod(double(s0) + double(maj), 4294967296));
+
+            hh = g; g = f; f = e;
+            e = uint32(mod(double(d) + double(t1), 4294967296));
+            d = c; c = b; b = a;
+            a = uint32(mod(double(t1) + double(t2), 4294967296));
+        end
+
+        H(1) = uint32(mod(double(H(1)) + double(a), 4294967296));
+        H(2) = uint32(mod(double(H(2)) + double(b), 4294967296));
+        H(3) = uint32(mod(double(H(3)) + double(c), 4294967296));
+        H(4) = uint32(mod(double(H(4)) + double(d), 4294967296));
+        H(5) = uint32(mod(double(H(5)) + double(e), 4294967296));
+        H(6) = uint32(mod(double(H(6)) + double(f), 4294967296));
+        H(7) = uint32(mod(double(H(7)) + double(g), 4294967296));
+        H(8) = uint32(mod(double(H(8)) + double(hh), 4294967296));
+    end
+
+    h = sprintf('%08x', H);
+end
+
+function r = rotr32(x, n)
+    r = bitor(bitshift(x, -n), bitshift(x, 32 - n));
 end
  
  

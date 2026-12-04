@@ -1,9 +1,92 @@
-(import '[java.security MessageDigest]
-        '[java.io File FileInputStream])
+(import '[java.io File FileInputStream])
+
+(def ^:private mask32 0xffffffff)
+
+(defn- prime? [n]
+  (cond
+    (< n 2) false
+    (= n 2) true
+    (zero? (mod n 2)) false
+    :else (let [lim (long (Math/sqrt n))]
+            (loop [d 3]
+              (cond
+                (> d lim) true
+                (zero? (mod n d)) false
+                :else (recur (+ d 2)))))))
+
+(defn- first-primes [cnt]
+  (take cnt (filter prime? (iterate inc 2))))
+
+(defn- frac-u32 [v]
+  (bit-and (long (* (- v (Math/floor v)) 4294967296.0)) mask32))
+
+(def ^:private init-h
+  (long-array (map #(frac-u32 (Math/sqrt %)) (first-primes 8))))
+
+(def ^:private round-k
+  (long-array (map #(frac-u32 (Math/cbrt %)) (first-primes 64))))
+
+(defn- rotr ^long [^long x ^long n]
+  (bit-and (bit-or (unsigned-bit-shift-right x n)
+                   (bit-shift-left x (- 32 n)))
+           mask32))
 
 (defn sha256 [^bytes data]
-  (let [digest (.digest (MessageDigest/getInstance "SHA-256") data)]
-    (apply str (map #(format "%02x" (bit-and % 0xff)) digest))))
+  (let [len (alength data)
+        bit-len (* (long len) 8)
+        pad-zeros (mod (- 55 (mod len 64)) 64)
+        total (+ len 1 pad-zeros 8)
+        padded (byte-array total)]
+    (System/arraycopy data 0 padded 0 len)
+    (aset padded len (unchecked-byte 0x80))
+    (dotimes [i 8]
+      (aset padded (+ len 1 pad-zeros i)
+            (unchecked-byte (bit-and (unsigned-bit-shift-right bit-len (* (- 7 i) 8)) 0xff))))
+    (let [h (aclone ^longs init-h)
+          w (long-array 64)
+          blocks (quot total 64)]
+      (dotimes [blk blocks]
+        (let [off (* blk 64)]
+          (dotimes [i 16]
+            (let [b0 (bit-and (aget padded (+ off (* i 4))) 0xff)
+                  b1 (bit-and (aget padded (+ off (* i 4) 1)) 0xff)
+                  b2 (bit-and (aget padded (+ off (* i 4) 2)) 0xff)
+                  b3 (bit-and (aget padded (+ off (* i 4) 3)) 0xff)]
+              (aset w i (bit-or (bit-shift-left b0 24)
+                                (bit-shift-left b1 16)
+                                (bit-shift-left b2 8)
+                                b3))))
+          (loop [i 16]
+            (when (< i 64)
+              (let [v15 (aget w (- i 15))
+                    v2 (aget w (- i 2))
+                    s0 (bit-xor (rotr v15 7) (rotr v15 18) (unsigned-bit-shift-right v15 3))
+                    s1 (bit-xor (rotr v2 17) (rotr v2 19) (unsigned-bit-shift-right v2 10))]
+                (aset w i (bit-and (+ (aget w (- i 16)) s0 (aget w (- i 7)) s1) mask32)))
+              (recur (inc i))))
+          (loop [i 0
+                 a (aget h 0) b (aget h 1) c (aget h 2) d (aget h 3)
+                 e (aget h 4) f (aget h 5) g (aget h 6) hh (aget h 7)]
+            (if (< i 64)
+              (let [s1 (bit-xor (rotr e 6) (rotr e 11) (rotr e 25))
+                    ch (bit-xor (bit-and e f) (bit-and (bit-xor e mask32) g))
+                    t1 (bit-and (+ hh s1 ch (aget ^longs round-k i) (aget w i)) mask32)
+                    s0 (bit-xor (rotr a 2) (rotr a 13) (rotr a 22))
+                    maj (bit-xor (bit-and a b) (bit-and a c) (bit-and b c))
+                    t2 (bit-and (+ s0 maj) mask32)]
+                (recur (inc i)
+                       (bit-and (+ t1 t2) mask32) a b c
+                       (bit-and (+ d t1) mask32) e f g))
+              (do
+                (aset h 0 (bit-and (+ (aget h 0) a) mask32))
+                (aset h 1 (bit-and (+ (aget h 1) b) mask32))
+                (aset h 2 (bit-and (+ (aget h 2) c) mask32))
+                (aset h 3 (bit-and (+ (aget h 3) d) mask32))
+                (aset h 4 (bit-and (+ (aget h 4) e) mask32))
+                (aset h 5 (bit-and (+ (aget h 5) f) mask32))
+                (aset h 6 (bit-and (+ (aget h 6) g) mask32))
+                (aset h 7 (bit-and (+ (aget h 7) hh) mask32)))))))
+      (apply str (map #(format "%08x" %) h)))))
 
 (defn reverse-string [s]
   (clojure.string/reverse s))
