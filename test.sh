@@ -338,6 +338,14 @@ if should_run "smalltalk"; then
     interp "smalltalk" "pharo --headless \"$PHARO_IMG\" st --quit sha257sum.st kevin" "pharo --headless \"$PHARO_IMG\" st --quit sha257sum.st -- -f kevin" 'pharo --headless "$PHARO_IMG" st --quit sha257sum.st "$ANTICHEAT_INPUT"'
   else skip "smalltalk" "pharo"; fi
 fi
+if should_run "emacs lisp"; then
+  if require emacs;     then interp "emacs lisp" "emacs -Q --batch --script sha257sum.el -- kevin" "emacs -Q --batch --script sha257sum.el -- -f kevin" 'emacs -Q --batch --script sha257sum.el -- "$ANTICHEAT_INPUT"'
+                        else skip "emacs lisp" "emacs"; fi
+fi
+if should_run "vimscript"; then
+  if require vim;       then interp "vimscript" "vim --clean -Es -S sha257sum.vim -- kevin" "vim --clean -Es -S sha257sum.vim -- -f kevin" 'vim --clean -Es -S sha257sum.vim -- "$ANTICHEAT_INPUT"'
+                        else skip "vimscript" "vim"; fi
+fi
 
 # shell
 if should_run "bash/awk"; then
@@ -354,6 +362,10 @@ fi
 if should_run "ksh"; then
   if require ksh;  then interp "ksh"        "ksh sha257sum.ksh kevin"                     "ksh sha257sum.ksh -f kevin"                    'ksh sha257sum.ksh "$ANTICHEAT_INPUT"'
                    else skip "ksh"        "ksh";     fi
+fi
+if should_run "fish"; then
+  if require fish; then interp "fish"       "fish sha257sum.fish kevin"                   "fish sha257sum.fish -f kevin"                  'fish sha257sum.fish "$ANTICHEAT_INPUT"'
+                   else skip "fish"       "fish";    fi
 fi
 if should_run "powershell"; then
   if require pwsh; then interp "powershell" "pwsh -File sha257sum.ps1 -InputString kevin"  "pwsh -File sha257sum.ps1 -InputString kevin -IsFile" 'pwsh -File sha257sum.ps1 -InputString "$ANTICHEAT_INPUT"'

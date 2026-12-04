@@ -358,8 +358,8 @@
 
         <div class="section">
             <div class="section-title">ports</div>
-            <p style="margin-bottom: 16px;">sha257sum has been ported to 59 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
-            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 59 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
+            <p style="margin-bottom: 16px;">sha257sum has been ported to 62 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
+            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 62 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
             <div class="ports-grid" id="ports-list">
                 <!-- Port cards will be injected here -->
             </div>
@@ -490,8 +490,10 @@
             { name: "COBOL", cmd: "cobc -x sha257sum.cob -o sha257sum && ./sha257sum \"kevin\"", badge: "UNHINGED" },
             { name: "D", cmd: "gdc sha257sum.d -o sha257sum && ./sha257sum \"kevin\"", badge: "CERTIFIED" },
             { name: "Elixir", cmd: "elixir sha257sum.exs \"kevin\"", badge: "SURVIVED" },
+            { name: "Emacs Lisp", cmd: "emacs -Q --batch --script sha257sum.el -- \"kevin\"", badge: "UNHINGED" },
             { name: "Erlang", cmd: "escript sha257sum.erl \"kevin\"", badge: "SURVIVED" },
             { name: "F#", cmd: "dotnet fsi sha257sum.fsx -- \"kevin\"", badge: "CERTIFIED" },
+            { name: "Fish", cmd: "fish sha257sum.fish \"kevin\"", badge: "SURVIVED" },
             { name: "Forth", cmd: "gforth sha257sum.fs \"kevin\"", badge: "UNHINGED" },
             { name: "Fortran", cmd: "gfortran sha257sum.f90 -o sha257sum \"kevin\"", badge: "UNHINGED" },
             { name: "Go", cmd: "go run sha257sum.go \"kevin\"", badge: "CERTIFIED" },
@@ -532,6 +534,7 @@
             { name: "Vala", cmd: "valac sha257sum.vala -o sha257sum && ./sha257sum \"kevin\"", badge: "CERTIFIED" },
             { name: "Verilog", cmd: "iverilog -o sha257sum.vvp sha257sum.v && vvp sha257sum.vvp +INPUT=kevin", badge: "UNHINGED" },
             { name: "VHDL", cmd: "ghdl -a sha257sum.vhd && ghdl -e sha257sum && ghdl -r sha257sum -gINPUT=kevin", badge: "UNHINGED" },
+            { name: "Vimscript", cmd: "vim --clean -Es -S sha257sum.vim -- \"kevin\"", badge: "UNHINGED" },
             { name: "WebAssembly (WAT)", cmd: "wasmtime --dir=. sha257sum.wat \"kevin\"", badge: "UNHINGED" },
             { name: "x86 Assembly", cmd: "nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && ./sha257sum \"kevin\"", badge: "UNHINGED" },
             { name: "Zig", cmd: "zig build-exe sha257sum.zig -O ReleaseSafe && ./sha257sum \"kevin\"", badge: "CERTIFIED" }

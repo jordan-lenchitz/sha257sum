@@ -35,8 +35,10 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **cobol**: `cobc -x sha257sum.cob -o sha257sum "kevin"`
 - **d**: `gdc sha257sum.d -o sha257sum && ./sha257sum "kevin"`
 - **elixir**: `elixir sha257sum.exs "kevin"`
+- **emacs lisp**: `emacs -Q --batch --script sha257sum.el -- "kevin"` or `emacs -Q --batch --script sha257sum.el -- -f kevin`
 - **erlang**: `escript sha257sum.erl "kevin"` or `escript sha257sum.erl -f kevin`
 - **f#**: `dotnet fsi sha257sum.fsx -- "kevin"` or `dotnet fsi sha257sum.fsx -- -f kevin`
+- **fish**: `fish sha257sum.fish "kevin"` or `fish sha257sum.fish -f kevin`
 - **forth**: `gforth sha257sum.fs "kevin"` or `gforth sha257sum.fs -f kevin`
 - **fortran**: `gfortran sha257sum.f90 -o sha257sum "kevin"`
 - **go**: `go run sha257sum.go "kevin"`
@@ -76,6 +78,7 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **vala**: `valac sha257sum.vala -o sha257sum && ./sha257sum "kevin"` or `./sha257sum -f kevin`
 - **verilog**: `iverilog -o sha257sum.vvp sha257sum.v && vvp sha257sum.vvp +INPUT=kevin` or `vvp sha257sum.vvp +FILE=kevin`
 - **vhdl**: `ghdl -a sha257sum.vhd && ghdl -e sha257sum && ghdl -r sha257sum -gINPUT=kevin` or `ghdl -r sha257sum -gFILE_NAME=kevin`
+- **vimscript**: `vim --clean -Es -S sha257sum.vim -- "kevin"` or `vim --clean -Es -S sha257sum.vim -- -f kevin`
 - **webassembly (wat)**: `wasmtime --dir=. sha257sum.wat "kevin"` or `wasmtime --dir=. sha257sum.wat -f kevin`
 - **x86 assembly**: `nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && ./sha257sum "kevin"` or `./sha257sum -f kevin`
 - **zig**: `zig build-exe sha257sum.zig -O ReleaseSafe && ./sha257sum "kevin"`

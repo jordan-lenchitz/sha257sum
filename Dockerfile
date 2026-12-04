@@ -57,6 +57,8 @@ RUN apt-get update && apt-get install -y \
     qemu-user \
     gm2 \
     regina-rexx \
+    emacs-nox \
+    fish \
     vim \
     && rm -rf /var/lib/apt/lists/*
 
