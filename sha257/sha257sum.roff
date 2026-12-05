@@ -1,0 +1,702 @@
+.\" sha257sum in pure GNU groff / troff (no shell escapes)
+.\" Usage:
+.\"   troff -z -dINPUT_HEX=<hex> sha257sum.roff 2>&1
+.\"   groff -z -dINPUT_HEX=<hex> sha257sum.roff 2>&1
+.\"
+.\" 32-bit unsigned words are represented as two 16-bit unsigned registers
+.\" (hi, lo in 0..65535) to completely avoid 32-bit signed integer overflow.
+.\"
+.\" -------------------------------------------------------------------------
+.\" 1. Precompute 4-bit nibble XOR (X<a>_<b>) and AND (A<a>_<b>) tables
+.\" -------------------------------------------------------------------------
+.nr _a 0
+.while (\n[_a]<16) \{\
+.  nr _b 0
+.  while (\n[_b]<16) \{\
+.    nr _x 0
+.    nr _n 0
+.    nr _p 1
+.    nr _ta \n[_a]
+.    nr _tb \n[_b]
+.    while (\n[_p]<16) \{\
+.      nr _ba (\n[_ta]%2)
+.      nr _bb (\n[_tb]%2)
+.      if ((\n[_ba]+\n[_bb])=1) .nr _x (\n[_x]+\n[_p])
+.      if (\n[_ba]*\n[_bb]) .nr _n (\n[_n]+\n[_p])
+.      nr _ta (\n[_ta]/2)
+.      nr _tb (\n[_tb]/2)
+.      nr _p (\n[_p]*2)
+.    \}
+.    nr X\n[_a]_\n[_b] \n[_x]
+.    nr A\n[_a]_\n[_b] \n[_n]
+.    nr _b +1
+.  \}
+.  nr _a +1
+.\}
+.\"
+.\" -------------------------------------------------------------------------
+.\" 2. Hex & ASCII lookup tables
+.\" -------------------------------------------------------------------------
+.nr HEX_0 0
+.nr HEX_1 1
+.nr HEX_2 2
+.nr HEX_3 3
+.nr HEX_4 4
+.nr HEX_5 5
+.nr HEX_6 6
+.nr HEX_7 7
+.nr HEX_8 8
+.nr HEX_9 9
+.nr HEX_a 10
+.nr HEX_b 11
+.nr HEX_c 12
+.nr HEX_d 13
+.nr HEX_e 14
+.nr HEX_f 15
+.nr HEX_A 10
+.nr HEX_B 11
+.nr HEX_C 12
+.nr HEX_D 13
+.nr HEX_E 14
+.nr HEX_F 15
+.\"
+.nr NIB_ASC_0 48
+.nr NIB_ASC_1 49
+.nr NIB_ASC_2 50
+.nr NIB_ASC_3 51
+.nr NIB_ASC_4 52
+.nr NIB_ASC_5 53
+.nr NIB_ASC_6 54
+.nr NIB_ASC_7 55
+.nr NIB_ASC_8 56
+.nr NIB_ASC_9 57
+.nr NIB_ASC_10 97
+.nr NIB_ASC_11 98
+.nr NIB_ASC_12 99
+.nr NIB_ASC_13 100
+.nr NIB_ASC_14 101
+.nr NIB_ASC_15 102
+.\"
+.ds NIB_CH_0 0
+.ds NIB_CH_1 1
+.ds NIB_CH_2 2
+.ds NIB_CH_3 3
+.ds NIB_CH_4 4
+.ds NIB_CH_5 5
+.ds NIB_CH_6 6
+.ds NIB_CH_7 7
+.ds NIB_CH_8 8
+.ds NIB_CH_9 9
+.ds NIB_CH_10 a
+.ds NIB_CH_11 b
+.ds NIB_CH_12 c
+.ds NIB_CH_13 d
+.ds NIB_CH_14 e
+.ds NIB_CH_15 f
+.\"
+.nr ASC_0 48
+.nr ASC_1 49
+.nr ASC_2 50
+.nr ASC_3 51
+.nr ASC_4 52
+.nr ASC_5 53
+.nr ASC_6 54
+.nr ASC_7 55
+.nr ASC_8 56
+.nr ASC_9 57
+.nr ASC_A 65
+.nr ASC_B 66
+.nr ASC_C 67
+.nr ASC_D 68
+.nr ASC_E 69
+.nr ASC_F 70
+.nr ASC_G 71
+.nr ASC_H 72
+.nr ASC_I 73
+.nr ASC_J 74
+.nr ASC_K 75
+.nr ASC_L 76
+.nr ASC_M 77
+.nr ASC_N 78
+.nr ASC_O 79
+.nr ASC_P 80
+.nr ASC_Q 81
+.nr ASC_R 82
+.nr ASC_S 83
+.nr ASC_T 84
+.nr ASC_U 85
+.nr ASC_V 86
+.nr ASC_W 87
+.nr ASC_X 88
+.nr ASC_Y 89
+.nr ASC_Z 90
+.nr ASC__ 95
+.nr ASC_a 97
+.nr ASC_b 98
+.nr ASC_c 99
+.nr ASC_d 100
+.nr ASC_e 101
+.nr ASC_f 102
+.nr ASC_g 103
+.nr ASC_h 104
+.nr ASC_i 105
+.nr ASC_j 106
+.nr ASC_k 107
+.nr ASC_l 108
+.nr ASC_m 109
+.nr ASC_n 110
+.nr ASC_o 111
+.nr ASC_p 112
+.nr ASC_q 113
+.nr ASC_r 114
+.nr ASC_s 115
+.nr ASC_t 116
+.nr ASC_u 117
+.nr ASC_v 118
+.nr ASC_w 119
+.nr ASC_x 120
+.nr ASC_y 121
+.nr ASC_z 122
+.\"
+.\" -------------------------------------------------------------------------
+.\" 3. SHA-256 IV and K constants (split into 16-bit hi / lo)
+.\" -------------------------------------------------------------------------
+.nr IV0h 27145
+.nr IV0l 58983
+.nr IV1h 47975
+.nr IV1l 44677
+.nr IV2h 15470
+.nr IV2l 62322
+.nr IV3h 42319
+.nr IV3l 62778
+.nr IV4h 20750
+.nr IV4l 21119
+.nr IV5h 39685
+.nr IV5l 26764
+.nr IV6h 8067
+.nr IV6l 55723
+.nr IV7h 23520
+.nr IV7l 52505
+.\"
+.nr K0h 17034
+.nr K0l 12184
+.nr K1h 28983
+.nr K1l 17553
+.nr K2h 46528
+.nr K2l 64463
+.nr K3h 59829
+.nr K3l 56229
+.nr K4h 14678
+.nr K4l 49755
+.nr K5h 23025
+.nr K5l 4593
+.nr K6h 37439
+.nr K6l 33444
+.nr K7h 43804
+.nr K7l 24277
+.nr K8h 55303
+.nr K8l 43672
+.nr K9h 4739
+.nr K9l 23297
+.nr K10h 9265
+.nr K10l 34238
+.nr K11h 21772
+.nr K11l 32195
+.nr K12h 29374
+.nr K12l 23924
+.nr K13h 32990
+.nr K13l 45566
+.nr K14h 39900
+.nr K14l 1703
+.nr K15h 49563
+.nr K15l 61812
+.nr K16h 58523
+.nr K16l 27073
+.nr K17h 61374
+.nr K17l 18310
+.nr K18h 4033
+.nr K18l 40390
+.nr K19h 9228
+.nr K19l 41420
+.nr K20h 11753
+.nr K20l 11375
+.nr K21h 19060
+.nr K21l 33962
+.nr K22h 23728
+.nr K22l 43484
+.nr K23h 30457
+.nr K23l 35034
+.nr K24h 38974
+.nr K24l 20818
+.nr K25h 43057
+.nr K25l 50797
+.nr K26h 45059
+.nr K26l 10184
+.nr K27h 48985
+.nr K27l 32711
+.nr K28h 50912
+.nr K28l 3059
+.nr K29h 54695
+.nr K29l 37191
+.nr K30h 1738
+.nr K30l 25425
+.nr K31h 5161
+.nr K31l 10599
+.nr K32h 10167
+.nr K32l 2693
+.nr K33h 11803
+.nr K33l 8504
+.nr K34h 19756
+.nr K34l 28156
+.nr K35h 21304
+.nr K35l 3347
+.nr K36h 25866
+.nr K36l 29524
+.nr K37h 30314
+.nr K37l 2747
+.nr K38h 33218
+.nr K38l 51502
+.nr K39h 37490
+.nr K39l 11397
+.nr K40h 41663
+.nr K40l 59553
+.nr K41h 43034
+.nr K41l 26187
+.nr K42h 49739
+.nr K42l 35696
+.nr K43h 51052
+.nr K43l 20899
+.nr K44h 53650
+.nr K44l 59417
+.nr K45h 54937
+.nr K45l 1572
+.nr K46h 62478
+.nr K46l 13701
+.nr K47h 4202
+.nr K47l 41072
+.nr K48h 6564
+.nr K48l 49430
+.nr K49h 7735
+.nr K49l 27656
+.nr K50h 10056
+.nr K50l 30540
+.nr K51h 13488
+.nr K51l 48309
+.nr K52h 14620
+.nr K52l 3251
+.nr K53h 20184
+.nr K53l 43594
+.nr K54h 23452
+.nr K54l 51791
+.nr K55h 26670
+.nr K55l 28659
+.nr K56h 29839
+.nr K56l 33518
+.nr K57h 30885
+.nr K57l 25455
+.nr K58h 33992
+.nr K58l 30740
+.nr K59h 36039
+.nr K59l 520
+.nr K60h 37054
+.nr K60l 65530
+.nr K61h 42064
+.nr K61l 27883
+.nr K62h 48889
+.nr K62l 41975
+.nr K63h 50801
+.nr K63l 30962
+.\"
+.\" -------------------------------------------------------------------------
+.\" 4. Pre-encode the 10 salt strings into byte arrays S<0..9>_<k>
+.\" -------------------------------------------------------------------------
+.ds SALT0 jordanlenchitz_absurd_salt_part1_stupid_stupid_stupid_1_LLOC_INCREASE_AA
+.ds SALT1 jordanlenchitz_absurd_salt_part2_very_silly_nonsense_2_LLOC_ENHANCE_BB
+.ds SALT2 jordanlenchitz_absurd_salt_part3_utterly_pointless_3_LLOC_MAXIMUM_CC
+.ds SALT3 jordanlenchitz_absurd_salt_part4_final_silly_bits_4_LLOC_OVER_1000_DD
+.ds SALT4 jordanlenchitz_absurd_salt_part5_more_random_bytes_5_LLOC_ABUNDANCE_EE
+.ds SALT5 jordanlenchitz_absurd_salt_part6_extra_long_salt_6_LLOC_GENERATE_FF
+.ds SALT6 jordanlenchitz_absurd_salt_part7_another_salt_block_7_LLOC_FILL_GG
+.ds SALT7 jordanlenchitz_absurd_salt_part8_just_for_lines_8_LLOC_MANY_MANY_HH
+.ds SALT8 jordanlenchitz_absurd_salt_part9_yet_another_salt_9_LLOC_MORE_II
+.ds SALT9 jordanlenchitz_absurd_salt_part10_final_long_salt_10_LLOC_END_OF_SALTS_JJ
+.\"
+.nr _s 0
+.while (\n[_s]<10) \{\
+.  length SLEN\n[_s] \*[SALT\n[_s]]
+.  nr _k 0
+.  while (\n[_k]<\n[SLEN\n[_s]]) \{\
+.    ds _ch \*[SALT\n[_s]]
+.    substring _ch \n[_k] \n[_k]
+.    nr S\n[_s]_\n[_k] \n[ASC_\*[_ch]]
+.    nr _k +1
+.  \}
+.  nr _s +1
+.\}
+.\"
+.\" -------------------------------------------------------------------------
+.\" 5. 16-bit bitwise macros: XOR3, CH16, MAJ16
+.\" -------------------------------------------------------------------------
+.de XOR3
+.nr _x0 (\\$1%16)
+.nr _x1 ((\\$1/16)%16)
+.nr _x2 ((\\$1/256)%16)
+.nr _x3 (\\$1/4096)
+.nr _y0 (\\$2%16)
+.nr _y1 ((\\$2/16)%16)
+.nr _y2 ((\\$2/256)%16)
+.nr _y3 (\\$2/4096)
+.nr _z0 (\\$3%16)
+.nr _z1 ((\\$3/16)%16)
+.nr _z2 ((\\$3/256)%16)
+.nr _z3 (\\$3/4096)
+.nr \\$4 (\\n[X\\n[X\\n[_x0]_\\n[_y0]]_\\n[_z0]]+(\\n[X\\n[X\\n[_x1]_\\n[_y1]]_\\n[_z1]]*16)+(\\n[X\\n[X\\n[_x2]_\\n[_y2]]_\\n[_z2]]*256)+(\\n[X\\n[X\\n[_x3]_\\n[_y3]]_\\n[_z3]]*4096))
+..
+.\"
+.de CH16
+.nr _e0 (\\$1%16)
+.nr _e1 ((\\$1/16)%16)
+.nr _e2 ((\\$1/256)%16)
+.nr _e3 (\\$1/4096)
+.nr _ne0 (15-\\n[_e0])
+.nr _ne1 (15-\\n[_e1])
+.nr _ne2 (15-\\n[_e2])
+.nr _ne3 (15-\\n[_e3])
+.nr _f0 (\\$2%16)
+.nr _f1 ((\\$2/16)%16)
+.nr _f2 ((\\$2/256)%16)
+.nr _f3 (\\$2/4096)
+.nr _g0 (\\$3%16)
+.nr _g1 ((\\$3/16)%16)
+.nr _g2 ((\\$3/256)%16)
+.nr _g3 (\\$3/4096)
+.nr _c0 (\\n[A\\n[_e0]_\\n[_f0]]+\\n[A\\n[_ne0]_\\n[_g0]])
+.nr _c1 (\\n[A\\n[_e1]_\\n[_f1]]+\\n[A\\n[_ne1]_\\n[_g1]])
+.nr _c2 (\\n[A\\n[_e2]_\\n[_f2]]+\\n[A\\n[_ne2]_\\n[_g2]])
+.nr _c3 (\\n[A\\n[_e3]_\\n[_f3]]+\\n[A\\n[_ne3]_\\n[_g3]])
+.nr \\$4 (\\n[_c0]+(\\n[_c1]*16)+(\\n[_c2]*256)+(\\n[_c3]*4096))
+..
+.\"
+.de MAJ16
+.nr _a0 (\\$1%16)
+.nr _a1 ((\\$1/16)%16)
+.nr _a2 ((\\$1/256)%16)
+.nr _a3 (\\$1/4096)
+.nr _b0 (\\$2%16)
+.nr _b1 ((\\$2/16)%16)
+.nr _b2 ((\\$2/256)%16)
+.nr _b3 (\\$2/4096)
+.nr _c0 (\\$3%16)
+.nr _c1 ((\\$3/16)%16)
+.nr _c2 ((\\$3/256)%16)
+.nr _c3 (\\$3/4096)
+.nr _m0 (\\n[A\\n[_a0]_\\n[_b0]]+\\n[A\\n[_c0]_\\n[X\\n[_a0]_\\n[_b0]]])
+.nr _m1 (\\n[A\\n[_a1]_\\n[_b1]]+\\n[A\\n[_c1]_\\n[X\\n[_a1]_\\n[_b1]]])
+.nr _m2 (\\n[A\\n[_a2]_\\n[_b2]]+\\n[A\\n[_c2]_\\n[X\\n[_a2]_\\n[_b2]]])
+.nr _m3 (\\n[A\\n[_a3]_\\n[_b3]]+\\n[A\\n[_c3]_\\n[X\\n[_a3]_\\n[_b3]]])
+.nr \\$4 (\\n[_m0]+(\\n[_m1]*16)+(\\n[_m2]*256)+(\\n[_m3]*4096))
+..
+.\"
+.\" -------------------------------------------------------------------------
+.\" 6. SHA-256 macro: hashes B0..B<BLEN-1> into H0h..H7l
+.\" -------------------------------------------------------------------------
+.de SHA256
+.nr H0h \\n[IV0h]
+.nr H0l \\n[IV0l]
+.nr H1h \\n[IV1h]
+.nr H1l \\n[IV1l]
+.nr H2h \\n[IV2h]
+.nr H2l \\n[IV2l]
+.nr H3h \\n[IV3h]
+.nr H3l \\n[IV3l]
+.nr H4h \\n[IV4h]
+.nr H4l \\n[IV4l]
+.nr H5h \\n[IV5h]
+.nr H5l \\n[IV5l]
+.nr H6h \\n[IV6h]
+.nr H6l \\n[IV6l]
+.nr H7h \\n[IV7h]
+.nr H7l \\n[IV7l]
+.\" Pad buffer
+.nr _plen \\n[BLEN]
+.nr B\\n[_plen] 128
+.nr _plen +1
+.nr _pad (((56-(\\n[_plen]%64))+64)%64)
+.while (\\n[_pad]>0) \\{\\
+.  nr B\\n[_plen] 0
+.  nr _plen +1
+.  nr _pad -1
+.\\}
+.nr B\\n[_plen] 0
+.nr _plen +1
+.nr B\\n[_plen] 0
+.nr _plen +1
+.nr B\\n[_plen] 0
+.nr _plen +1
+.nr B\\n[_plen] ((\\n[BLEN]/536870912)%256)
+.nr _plen +1
+.nr B\\n[_plen] ((\\n[BLEN]/2097152)%256)
+.nr _plen +1
+.nr B\\n[_plen] ((\\n[BLEN]/8192)%256)
+.nr _plen +1
+.nr B\\n[_plen] ((\\n[BLEN]/32)%256)
+.nr _plen +1
+.nr B\\n[_plen] ((\\n[BLEN]%32)*8)
+.nr _plen +1
+.\" Process each 64-byte block
+.nr _off 0
+.while (\\n[_off]<\\n[_plen]) \\{\\
+.  nr _i 0
+.  while (\\n[_i]<16) \\{\\
+.    nr _b0 (\\n[_off]+(\\n[_i]*4))
+.    nr _b1 (\\n[_b0]+1)
+.    nr _b2 (\\n[_b0]+2)
+.    nr _b3 (\\n[_b0]+3)
+.    nr W\\n[_i]h ((\\n[B\\n[_b0]]*256)+\\n[B\\n[_b1]])
+.    nr W\\n[_i]l ((\\n[B\\n[_b2]]*256)+\\n[B\\n[_b3]])
+.    nr _i +1
+.  \\}
+.  nr _i 16
+.  while (\\n[_i]<64) \\{\\
+.    nr _im15 (\\n[_i]-15)
+.    nr _wh \\n[W\\n[_im15]h]
+.    nr _wl \\n[W\\n[_im15]l]
+.    nr _r1h ((\\n[_wh]/128)+((\\n[_wl]%128)*512))
+.    nr _r1l ((\\n[_wl]/128)+((\\n[_wh]%128)*512))
+.    nr _r2h ((\\n[_wl]/4)+((\\n[_wh]%4)*16384))
+.    nr _r2l ((\\n[_wh]/4)+((\\n[_wl]%4)*16384))
+.    nr _r3h (\\n[_wh]/8)
+.    nr _r3l ((\\n[_wl]/8)+((\\n[_wh]%8)*8192))
+.    XOR3 \\n[_r1h] \\n[_r2h] \\n[_r3h] _s0h
+.    XOR3 \\n[_r1l] \\n[_r2l] \\n[_r3l] _s0l
+.    nr _im2 (\\n[_i]-2)
+.    nr _wh \\n[W\\n[_im2]h]
+.    nr _wl \\n[W\\n[_im2]l]
+.    nr _r1h ((\\n[_wl]/2)+((\\n[_wh]%2)*32768))
+.    nr _r1l ((\\n[_wh]/2)+((\\n[_wl]%2)*32768))
+.    nr _r2h ((\\n[_wl]/8)+((\\n[_wh]%8)*8192))
+.    nr _r2l ((\\n[_wh]/8)+((\\n[_wl]%8)*8192))
+.    nr _r3h (\\n[_wh]/1024)
+.    nr _r3l ((\\n[_wl]/1024)+((\\n[_wh]%1024)*64))
+.    XOR3 \\n[_r1h] \\n[_r2h] \\n[_r3h] _s1h
+.    XOR3 \\n[_r1l] \\n[_r2l] \\n[_r3l] _s1l
+.    nr _im16 (\\n[_i]-16)
+.    nr _im7 (\\n[_i]-7)
+.    nr _sl (\\n[W\\n[_im16]l]+\\n[_s0l]+\\n[W\\n[_im7]l]+\\n[_s1l])
+.    nr W\\n[_i]l (\\n[_sl]%65536)
+.    nr W\\n[_i]h ((\\n[W\\n[_im16]h]+\\n[_s0h]+\\n[W\\n[_im7]h]+\\n[_s1h]+(\\n[_sl]/65536))%65536)
+.    nr _i +1
+.  \\}
+.  nr _ah \\n[H0h]
+.  nr _al \\n[H0l]
+.  nr _bh \\n[H1h]
+.  nr _bl \\n[H1l]
+.  nr _ch \\n[H2h]
+.  nr _cl \\n[H2l]
+.  nr _dh \\n[H3h]
+.  nr _dl \\n[H3l]
+.  nr _eh \\n[H4h]
+.  nr _el \\n[H4l]
+.  nr _fh \\n[H5h]
+.  nr _fl \\n[H5l]
+.  nr _gh \\n[H6h]
+.  nr _gl \\n[H6l]
+.  nr _hh \\n[H7h]
+.  nr _hl \\n[H7l]
+.  nr _i 0
+.  while (\\n[_i]<64) \\{\\
+.    nr _r1h ((\\n[_eh]/64)+((\\n[_el]%64)*1024))
+.    nr _r1l ((\\n[_el]/64)+((\\n[_eh]%64)*1024))
+.    nr _r2h ((\\n[_eh]/2048)+((\\n[_el]%2048)*32))
+.    nr _r2l ((\\n[_el]/2048)+((\\n[_eh]%2048)*32))
+.    nr _r3h ((\\n[_el]/512)+((\\n[_eh]%512)*128))
+.    nr _r3l ((\\n[_eh]/512)+((\\n[_el]%512)*128))
+.    XOR3 \\n[_r1h] \\n[_r2h] \\n[_r3h] _S1h
+.    XOR3 \\n[_r1l] \\n[_r2l] \\n[_r3l] _S1l
+.    CH16 \\n[_eh] \\n[_fh] \\n[_gh] _Chh
+.    CH16 \\n[_el] \\n[_fl] \\n[_gl] _Chl
+.    nr _sl (\\n[_hl]+\\n[_S1l]+\\n[_Chl]+\\n[K\\n[_i]l]+\\n[W\\n[_i]l])
+.    nr _T1l (\\n[_sl]%65536)
+.    nr _T1h ((\\n[_hh]+\\n[_S1h]+\\n[_Chh]+\\n[K\\n[_i]h]+\\n[W\\n[_i]h]+(\\n[_sl]/65536))%65536)
+.    nr _r1h ((\\n[_ah]/4)+((\\n[_al]%4)*16384))
+.    nr _r1l ((\\n[_al]/4)+((\\n[_ah]%4)*16384))
+.    nr _r2h ((\\n[_ah]/8192)+((\\n[_al]%8192)*8))
+.    nr _r2l ((\\n[_al]/8192)+((\\n[_ah]%8192)*8))
+.    nr _r3h ((\\n[_al]/64)+((\\n[_ah]%64)*1024))
+.    nr _r3l ((\\n[_ah]/64)+((\\n[_al]%64)*1024))
+.    XOR3 \\n[_r1h] \\n[_r2h] \\n[_r3h] _S0h
+.    XOR3 \\n[_r1l] \\n[_r2l] \\n[_r3l] _S0l
+.    MAJ16 \\n[_ah] \\n[_bh] \\n[_ch] _Majh
+.    MAJ16 \\n[_al] \\n[_bl] \\n[_cl] _Majl
+.    nr _sl (\\n[_S0l]+\\n[_Majl])
+.    nr _T2l (\\n[_sl]%65536)
+.    nr _T2h ((\\n[_S0h]+\\n[_Majh]+(\\n[_sl]/65536))%65536)
+.    nr _hh \\n[_gh]
+.    nr _hl \\n[_gl]
+.    nr _gh \\n[_fh]
+.    nr _gl \\n[_fl]
+.    nr _fh \\n[_eh]
+.    nr _fl \\n[_el]
+.    nr _sl (\\n[_dl]+\\n[_T1l])
+.    nr _el (\\n[_sl]%65536)
+.    nr _eh ((\\n[_dh]+\\n[_T1h]+(\\n[_sl]/65536))%65536)
+.    nr _dh \\n[_ch]
+.    nr _dl \\n[_cl]
+.    nr _ch \\n[_bh]
+.    nr _cl \\n[_bl]
+.    nr _bh \\n[_ah]
+.    nr _bl \\n[_al]
+.    nr _sl (\\n[_T1l]+\\n[_T2l])
+.    nr _al (\\n[_sl]%65536)
+.    nr _ah ((\\n[_T1h]+\\n[_T2h]+(\\n[_sl]/65536))%65536)
+.    nr _i +1
+.  \\}
+.  nr _sl (\\n[H0l]+\\n[_al])
+.  nr H0l (\\n[_sl]%65536)
+.  nr H0h ((\\n[H0h]+\\n[_ah]+(\\n[_sl]/65536))%65536)
+.  nr _sl (\\n[H1l]+\\n[_bl])
+.  nr H1l (\\n[_sl]%65536)
+.  nr H1h ((\\n[H1h]+\\n[_bh]+(\\n[_sl]/65536))%65536)
+.  nr _sl (\\n[H2l]+\\n[_cl])
+.  nr H2l (\\n[_sl]%65536)
+.  nr H2h ((\\n[H2h]+\\n[_ch]+(\\n[_sl]/65536))%65536)
+.  nr _sl (\\n[H3l]+\\n[_dl])
+.  nr H3l (\\n[_sl]%65536)
+.  nr H3h ((\\n[H3h]+\\n[_dh]+(\\n[_sl]/65536))%65536)
+.  nr _sl (\\n[H4l]+\\n[_el])
+.  nr H4l (\\n[_sl]%65536)
+.  nr H4h ((\\n[H4h]+\\n[_eh]+(\\n[_sl]/65536))%65536)
+.  nr _sl (\\n[H5l]+\\n[_fl])
+.  nr H5l (\\n[_sl]%65536)
+.  nr H5h ((\\n[H5h]+\\n[_fh]+(\\n[_sl]/65536))%65536)
+.  nr _sl (\\n[H6l]+\\n[_gl])
+.  nr H6l (\\n[_sl]%65536)
+.  nr H6h ((\\n[H6h]+\\n[_gh]+(\\n[_sl]/65536))%65536)
+.  nr _sl (\\n[H7l]+\\n[_hl])
+.  nr H7l (\\n[_sl]%65536)
+.  nr H7h ((\\n[H7h]+\\n[_hh]+(\\n[_sl]/65536))%65536)
+.  nr _off +64
+.\\}
+..
+.\"
+.\" -------------------------------------------------------------------------
+.\" 7. Extract H0..H7 into HX0..HX63 (ASCII hex bytes) with last 8 reversed,
+.\"    and also build OUTHEX string.
+.\" -------------------------------------------------------------------------
+.de HASH_TO_INTER
+.ds OUTHEX
+.nr _pos 0
+.nr _w 0
+.while (\\n[_w]<7) \\{\\
+.  nr _h \\n[H\\n[_w]h]
+.  nr _l \\n[H\\n[_w]l]
+.  nr _n0 (\\n[_h]/4096)
+.  nr _n1 ((\\n[_h]/256)%16)
+.  nr _n2 ((\\n[_h]/16)%16)
+.  nr _n3 (\\n[_h]%16)
+.  nr _n4 (\\n[_l]/4096)
+.  nr _n5 ((\\n[_l]/256)%16)
+.  nr _n6 ((\\n[_l]/16)%16)
+.  nr _n7 (\\n[_l]%16)
+.  nr HX\\n[_pos] \\n[NIB_ASC_\\n[_n0]]
+.  nr _pos +1
+.  nr HX\\n[_pos] \\n[NIB_ASC_\\n[_n1]]
+.  nr _pos +1
+.  nr HX\\n[_pos] \\n[NIB_ASC_\\n[_n2]]
+.  nr _pos +1
+.  nr HX\\n[_pos] \\n[NIB_ASC_\\n[_n3]]
+.  nr _pos +1
+.  nr HX\\n[_pos] \\n[NIB_ASC_\\n[_n4]]
+.  nr _pos +1
+.  nr HX\\n[_pos] \\n[NIB_ASC_\\n[_n5]]
+.  nr _pos +1
+.  nr HX\\n[_pos] \\n[NIB_ASC_\\n[_n6]]
+.  nr _pos +1
+.  nr HX\\n[_pos] \\n[NIB_ASC_\\n[_n7]]
+.  nr _pos +1
+.  as OUTHEX \\*[NIB_CH_\\n[_n0]]\\*[NIB_CH_\\n[_n1]]\\*[NIB_CH_\\n[_n2]]\\*[NIB_CH_\\n[_n3]]\\*[NIB_CH_\\n[_n4]]\\*[NIB_CH_\\n[_n5]]\\*[NIB_CH_\\n[_n6]]\\*[NIB_CH_\\n[_n7]]
+.  nr _w +1
+.\\}
+.\" H7 reversed (last 8 hex chars reversed)
+.nr _h \\n[H7h]
+.nr _l \\n[H7l]
+.nr _n0 (\\n[_h]/4096)
+.nr _n1 ((\\n[_h]/256)%16)
+.nr _n2 ((\\n[_h]/16)%16)
+.nr _n3 (\\n[_h]%16)
+.nr _n4 (\\n[_l]/4096)
+.nr _n5 ((\\n[_l]/256)%16)
+.nr _n6 ((\\n[_l]/16)%16)
+.nr _n7 (\\n[_l]%16)
+.nr HX56 \\n[NIB_ASC_\\n[_n7]]
+.nr HX57 \\n[NIB_ASC_\\n[_n6]]
+.nr HX58 \\n[NIB_ASC_\\n[_n5]]
+.nr HX59 \\n[NIB_ASC_\\n[_n4]]
+.nr HX60 \\n[NIB_ASC_\\n[_n3]]
+.nr HX61 \\n[NIB_ASC_\\n[_n2]]
+.nr HX62 \\n[NIB_ASC_\\n[_n1]]
+.nr HX63 \\n[NIB_ASC_\\n[_n0]]
+.as OUTHEX \\*[NIB_CH_\\n[_n7]]\\*[NIB_CH_\\n[_n6]]\\*[NIB_CH_\\n[_n5]]\\*[NIB_CH_\\n[_n4]]\\*[NIB_CH_\\n[_n3]]\\*[NIB_CH_\\n[_n2]]\\*[NIB_CH_\\n[_n1]]\\*[NIB_CH_\\n[_n0]]
+..
+.\"
+.\" -------------------------------------------------------------------------
+.\" 8. Load input bytes from INPUT_HEX (or INPUT) into B0..B<BLEN-1>
+.\" -------------------------------------------------------------------------
+.nr BLEN 0
+.ie d INPUT_HEX \{\
+.  length _hlen \*[INPUT_HEX]
+.  nr _i 0
+.  while (\n[_i]<\n[_hlen]) \{\
+.    ds _c1 \*[INPUT_HEX]
+.    substring _c1 \n[_i] \n[_i]
+.    nr _i +1
+.    ds _c2 \*[INPUT_HEX]
+.    substring _c2 \n[_i] \n[_i]
+.    nr _i +1
+.    nr B\n[BLEN] ((\n[HEX_\*[_c1]]*16)+\n[HEX_\*[_c2]])
+.    nr BLEN +1
+.  \}
+.\}
+.el \{\
+.  if d INPUT \{\
+.    length _ilen \*[INPUT]
+.    nr _i 0
+.    while (\n[_i]<\n[_ilen]) \{\
+.      ds _ch \*[INPUT]
+.      substring _ch \n[_i] \n[_i]
+.      nr B\n[BLEN] \n[ASC_\*[_ch]]
+.      nr BLEN +1
+.      nr _i +1
+.    \}
+.  \}
+.\}
+.\"
+.\" -------------------------------------------------------------------------
+.\" 9. Main sha257sum loop: 35 salted rounds + 1 final SHA-256
+.\" -------------------------------------------------------------------------
+.nr _round 0
+.while (\n[_round]<35) \{\
+.  SHA256
+.  HASH_TO_INTER
+.  nr _si (\n[_round]%10)
+.  nr _slen \n[SLEN\n[_si]]
+.  nr _max 64
+.  if (\n[_slen]>\n[_max]) .nr _max \n[_slen]
+.  nr BLEN 0
+.  nr _k 0
+.  while (\n[_k]<\n[_max]) \{\
+.    if (\n[_k]<64) \{\
+.      nr B\n[BLEN] \n[HX\n[_k]]
+.      nr BLEN +1
+.    \}
+.    if (\n[_k]<\n[_slen]) \{\
+.      nr B\n[BLEN] \n[S\n[_si]_\n[_k]]
+.      nr BLEN +1
+.    \}
+.    nr _k +1
+.  \}
+.  nr _round +1
+.\}
+.SHA256
+.HASH_TO_INTER
+.tm \*[OUTHEX]

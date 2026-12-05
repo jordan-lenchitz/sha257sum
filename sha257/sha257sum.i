@@ -1,0 +1,1745 @@
+	DO (1) NEXT
+	DO GIVE UP
+(10)	DO RESUME .99
+(20)	PLEASE .3 <- '.1$#0'~'#32767$#1'
+	DO .3 <- '.3$#0'~'#32767$#1'
+	DO .3 <- '.3$#0'~'#16383$#3'
+	DO .3 <- '.3$#0'~'#4095$#15'
+	PLEASE RESUME #1
+(30)	DO .5 <- .1
+	DO .1 <- .5~#43690
+	DO (20) NEXT
+	PLEASE .4 <- .2~#43690
+	DO .4 <- 'V.3$.4'~'#0$#65535'
+	DO .1 <- .5~#21845
+	DO (20) NEXT
+	PLEASE .5 <- .2~#21845
+	DO .5 <- 'V.3$.5'~'#0$#65535'
+	DO :1 <- .4$.5
+	DO RESUME #1
+(40)	PLEASE .3 <- .1
+	DO .5 <- .2
+	DO .4 <- #0
+	DO (2000) NEXT
+(2000)	PLEASE FORGET #1
+	DO .99 <- '.5~.5'~#1
+	DO .99 <- '?.99$#1'~#3
+	DO (2001) NEXT
+	PLEASE .6 <- '?.3$.5'~'#0$#65535'
+	DO .7 <- '&.3$.5'~'#0$#65535'
+	DO .5 <- .7~#32768
+	DO .4 <- 'V.4$.5'~'#0$#65535'
+	PLEASE .3 <- .6
+	DO .5 <- '.7$#0'~'#32767$#1'
+	DO (2000) NEXT
+(2001)	DO (10) NEXT
+	PLEASE FORGET #1
+	DO RESUME #1
+(50)	DO .1 <- .12
+	DO .2 <- .14
+	PLEASE (40) NEXT
+	DO .16 <- .3
+	DO .17 <- .4
+	DO .1 <- .11
+	PLEASE .2 <- .13
+	DO (40) NEXT
+	DO .1 <- .3
+	DO .2 <- .17
+	PLEASE (40) NEXT
+	DO .15 <- .3
+	DO RESUME #1
+(60)	DO .50 <- #0
+	PLEASE .51 <- #0
+	DO .52 <- #0
+	DO ,5 SUB #1 <- ,3 SUB #1
+	DO ,6 SUB #1 <- ,4 SUB #1
+	PLEASE ,5 SUB #2 <- ,3 SUB #2
+	DO ,6 SUB #2 <- ,4 SUB #2
+	DO ,5 SUB #3 <- ,3 SUB #3
+	DO ,6 SUB #3 <- ,4 SUB #3
+	PLEASE ,5 SUB #4 <- ,3 SUB #4
+	DO ,6 SUB #4 <- ,4 SUB #4
+	DO ,5 SUB #5 <- ,3 SUB #5
+	DO ,6 SUB #5 <- ,4 SUB #5
+	PLEASE ,5 SUB #6 <- ,3 SUB #6
+	DO ,6 SUB #6 <- ,4 SUB #6
+	DO ,5 SUB #7 <- ,3 SUB #7
+	DO ,6 SUB #7 <- ,4 SUB #7
+	PLEASE ,5 SUB #8 <- ,3 SUB #8
+	DO ,6 SUB #8 <- ,4 SUB #8
+	DO RESUME #1
+(70)	DO .60 <- #1
+	PLEASE .61 <- #1
+	DO (2002) NEXT
+(2002)	DO FORGET #1
+	DO .29 <- '?.60$#17'~'#0$#65535'
+	PLEASE .99 <- '.29~.29'~#1
+	DO .99 <- '?.99$#1'~#3
+	DO (2003) NEXT
+	DO .1 <- ,23 SUB .61
+	PLEASE (20) NEXT
+	DO .29 <- .3
+	DO .1 <- .61
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .61 <- .3
+	DO .30 <- ,23 SUB .61
+	DO .29 <- 'V.29$.30'~'#0$#65535'
+	PLEASE ,7 SUB .60 <- .29
+	DO .1 <- .61
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .61 <- .3
+	DO .1 <- ,23 SUB .61
+	DO (20) NEXT
+	DO .29 <- .3
+	PLEASE .1 <- .61
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .61 <- .3
+	PLEASE .30 <- ,23 SUB .61
+	DO .29 <- 'V.29$.30'~'#0$#65535'
+	DO ,8 SUB .60 <- .29
+	DO .1 <- .61
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .61 <- .3
+	DO .1 <- .60
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .60 <- .3
+	DO (2002) NEXT
+(2003)	PLEASE (10) NEXT
+	DO FORGET #1
+	DO .60 <- #17
+	DO (2004) NEXT
+(2004)	PLEASE FORGET #1
+	DO .29 <- '?.60$#65'~'#0$#65535'
+	DO .99 <- '.29~.29'~#1
+	DO .99 <- '?.99$#1'~#3
+	PLEASE (2005) NEXT
+	DO .1 <- .60
+	DO .2 <- #65521
+	DO (40) NEXT
+	PLEASE .61 <- .3
+	DO .27 <- ,7 SUB .61
+	DO .28 <- ,8 SUB .61
+	DO .1 <- .28
+	PLEASE .2 <- .27
+	DO (30) NEXT
+	DO :2 <- :1
+	DO .1 <- .27
+	PLEASE .2 <- .28
+	DO (30) NEXT
+	DO .25 <- :2~'#2040$#4080'
+	DO .26 <- :1~'#2040$#4080'
+	PLEASE .29 <- :1~'#510$#510'
+	DO .30 <- :2~'#510$#510'
+	DO .25 <- '?.25$.29'~'#0$#65535'
+	DO .26 <- '?.26$.30'~'#0$#65535'
+	PLEASE .29 <- .27~#65528
+	DO .30 <- :1~'#510$#1020'
+	DO .21 <- '?.25$.29'~'#0$#65535'
+	DO .22 <- '?.26$.30'~'#0$#65535'
+	PLEASE .1 <- .60
+	DO .2 <- #65534
+	DO (40) NEXT
+	DO .61 <- .3
+	PLEASE .27 <- ,7 SUB .61
+	DO .28 <- ,8 SUB .61
+	DO .1 <- .28
+	DO .2 <- .27
+	PLEASE (30) NEXT
+	DO :2 <- :1
+	DO .1 <- .27
+	DO .2 <- .28
+	PLEASE (30) NEXT
+	DO .25 <- :1~'#255$#510'
+	DO .26 <- :2~'#255$#510'
+	DO .29 <- :1~'#510$#1020'
+	PLEASE .30 <- :2~'#510$#1020'
+	DO .25 <- '?.25$.29'~'#0$#65535'
+	DO .26 <- '?.26$.30'~'#0$#65535'
+	DO .29 <- .27~#64512
+	PLEASE .30 <- :1~'#8160$#8160'
+	DO .23 <- '?.25$.29'~'#0$#65535'
+	DO .24 <- '?.26$.30'~'#0$#65535'
+	DO .1 <- .60
+	PLEASE .2 <- #65520
+	DO (40) NEXT
+	DO .61 <- .3
+	DO .29 <- ,7 SUB .61
+	PLEASE .30 <- ,8 SUB .61
+	DO .11 <- .21
+	DO .12 <- .22
+	DO .13 <- .29
+	PLEASE .14 <- .30
+	DO (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	PLEASE .1 <- .60
+	DO .2 <- #65529
+	DO (40) NEXT
+	DO .61 <- .3
+	PLEASE .29 <- ,7 SUB .61
+	DO .30 <- ,8 SUB .61
+	DO .11 <- .21
+	DO .12 <- .22
+	PLEASE .13 <- .29
+	DO .14 <- .30
+	DO (50) NEXT
+	DO .21 <- .15
+	PLEASE .22 <- .16
+	DO .11 <- .21
+	DO .12 <- .22
+	DO .13 <- .23
+	PLEASE .14 <- .24
+	DO (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	PLEASE ,7 SUB .60 <- .21
+	DO ,8 SUB .60 <- .22
+	DO .1 <- .60
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .60 <- .3
+	DO (2004) NEXT
+(2005)	DO (10) NEXT
+	PLEASE FORGET #1
+	DO .31 <- ,5 SUB #1
+	DO .32 <- ,6 SUB #1
+	DO .33 <- ,5 SUB #2
+	PLEASE .34 <- ,6 SUB #2
+	DO .35 <- ,5 SUB #3
+	DO .36 <- ,6 SUB #3
+	DO .37 <- ,5 SUB #4
+	PLEASE .38 <- ,6 SUB #4
+	DO .39 <- ,5 SUB #5
+	DO .40 <- ,6 SUB #5
+	DO .41 <- ,5 SUB #6
+	PLEASE .42 <- ,6 SUB #6
+	DO .43 <- ,5 SUB #7
+	DO .44 <- ,6 SUB #7
+	DO .45 <- ,5 SUB #8
+	PLEASE .46 <- ,6 SUB #8
+	DO .60 <- #1
+	DO (2006) NEXT
+(2006)	DO FORGET #1
+	PLEASE .29 <- '?.60$#65'~'#0$#65535'
+	DO .99 <- '.29~.29'~#1
+	DO .99 <- '?.99$#1'~#3
+	DO (2007) NEXT
+	PLEASE .1 <- .40
+	DO .2 <- .39
+	DO (30) NEXT
+	DO :2 <- :1
+	PLEASE .1 <- .39
+	DO .2 <- .40
+	DO (30) NEXT
+	DO .25 <- :2~'#2040$#2040'
+	PLEASE .26 <- :1~'#2040$#2040'
+	DO .29 <- :2~'#8160$#16320'
+	DO .30 <- :1~'#8160$#16320'
+	DO .25 <- '?.25$.29'~'#0$#65535'
+	PLEASE .26 <- '?.26$.30'~'#0$#65535'
+	DO .29 <- :1~'#4080$#8160'
+	DO .30 <- :2~'#4080$#8160'
+	DO .25 <- '?.25$.29'~'#0$#65535'
+	PLEASE .26 <- '?.26$.30'~'#0$#65535'
+	DO .27 <- '&.39$.41'~'#0$#65535'
+	DO .29 <- '?.39$#65535'~'#0$#65535'
+	DO .29 <- '&.29$.43'~'#0$#65535'
+	PLEASE .27 <- '?.27$.29'~'#0$#65535'
+	DO .28 <- '&.40$.42'~'#0$#65535'
+	DO .30 <- '?.40$#65535'~'#0$#65535'
+	DO .30 <- '&.30$.44'~'#0$#65535'
+	PLEASE .28 <- '?.28$.30'~'#0$#65535'
+	DO .11 <- .45
+	DO .12 <- .46
+	DO .13 <- .25
+	PLEASE .14 <- .26
+	DO (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	PLEASE .11 <- .21
+	DO .12 <- .22
+	DO .13 <- .27
+	DO .14 <- .28
+	PLEASE (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	DO .29 <- ,1 SUB .60
+	PLEASE .30 <- ,2 SUB .60
+	DO .11 <- .21
+	DO .12 <- .22
+	DO .13 <- .29
+	PLEASE .14 <- .30
+	DO (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	PLEASE .29 <- ,7 SUB .60
+	DO .30 <- ,8 SUB .60
+	DO .11 <- .21
+	DO .12 <- .22
+	PLEASE .13 <- .29
+	DO .14 <- .30
+	DO (50) NEXT
+	DO .21 <- .15
+	PLEASE .22 <- .16
+	DO .1 <- .32
+	DO .2 <- .31
+	DO (30) NEXT
+	PLEASE :2 <- :1
+	DO .1 <- .31
+	DO .2 <- .32
+	DO (30) NEXT
+	PLEASE .25 <- :2~'#510$#510'
+	DO .26 <- :1~'#510$#510'
+	DO .29 <- :2~'#16320$#32640'
+	DO .30 <- :1~'#16320$#32640'
+	PLEASE .25 <- '?.25$.29'~'#0$#65535'
+	DO .26 <- '?.26$.30'~'#0$#65535'
+	DO .29 <- :1~'#2040$#2040'
+	DO .30 <- :2~'#2040$#2040'
+	PLEASE .25 <- '?.25$.29'~'#0$#65535'
+	DO .26 <- '?.26$.30'~'#0$#65535'
+	DO .27 <- '&.31$.33'~'#0$#65535'
+	DO .29 <- '&.31$.35'~'#0$#65535'
+	PLEASE .27 <- '?.27$.29'~'#0$#65535'
+	DO .29 <- '&.33$.35'~'#0$#65535'
+	DO .27 <- '?.27$.29'~'#0$#65535'
+	DO .28 <- '&.32$.34'~'#0$#65535'
+	PLEASE .30 <- '&.32$.36'~'#0$#65535'
+	DO .28 <- '?.28$.30'~'#0$#65535'
+	DO .30 <- '&.34$.36'~'#0$#65535'
+	DO .28 <- '?.28$.30'~'#0$#65535'
+	PLEASE .11 <- .25
+	DO .12 <- .26
+	DO .13 <- .27
+	DO .14 <- .28
+	PLEASE (50) NEXT
+	DO .23 <- .15
+	DO .24 <- .16
+	DO .45 <- .43
+	PLEASE .46 <- .44
+	DO .43 <- .41
+	DO .44 <- .42
+	DO .41 <- .39
+	PLEASE .42 <- .40
+	DO .11 <- .37
+	DO .12 <- .38
+	DO .13 <- .21
+	PLEASE .14 <- .22
+	DO (50) NEXT
+	DO .39 <- .15
+	DO .40 <- .16
+	PLEASE .37 <- .35
+	DO .38 <- .36
+	DO .35 <- .33
+	DO .36 <- .34
+	PLEASE .33 <- .31
+	DO .34 <- .32
+	DO .11 <- .21
+	DO .12 <- .22
+	PLEASE .13 <- .23
+	DO .14 <- .24
+	DO (50) NEXT
+	DO .31 <- .15
+	PLEASE .32 <- .16
+	DO .1 <- .60
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .60 <- .3
+	DO (2006) NEXT
+(2007)	DO (10) NEXT
+	DO FORGET #1
+	PLEASE .29 <- ,5 SUB #1
+	DO .30 <- ,6 SUB #1
+	DO .11 <- .29
+	DO .12 <- .30
+	PLEASE .13 <- .31
+	DO .14 <- .32
+	DO (50) NEXT
+	DO .21 <- .15
+	PLEASE .22 <- .16
+	DO ,5 SUB #1 <- .21
+	DO ,6 SUB #1 <- .22
+	DO .29 <- ,5 SUB #2
+	PLEASE .30 <- ,6 SUB #2
+	DO .11 <- .29
+	DO .12 <- .30
+	DO .13 <- .33
+	PLEASE .14 <- .34
+	DO (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	PLEASE ,5 SUB #2 <- .21
+	DO ,6 SUB #2 <- .22
+	DO .29 <- ,5 SUB #3
+	DO .30 <- ,6 SUB #3
+	PLEASE .11 <- .29
+	DO .12 <- .30
+	DO .13 <- .35
+	DO .14 <- .36
+	PLEASE (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	DO ,5 SUB #3 <- .21
+	PLEASE ,6 SUB #3 <- .22
+	DO .29 <- ,5 SUB #4
+	DO .30 <- ,6 SUB #4
+	DO .11 <- .29
+	PLEASE .12 <- .30
+	DO .13 <- .37
+	DO .14 <- .38
+	DO (50) NEXT
+	PLEASE .21 <- .15
+	DO .22 <- .16
+	DO ,5 SUB #4 <- .21
+	DO ,6 SUB #4 <- .22
+	PLEASE .29 <- ,5 SUB #5
+	DO .30 <- ,6 SUB #5
+	DO .11 <- .29
+	DO .12 <- .30
+	PLEASE .13 <- .39
+	DO .14 <- .40
+	DO (50) NEXT
+	DO .21 <- .15
+	PLEASE .22 <- .16
+	DO ,5 SUB #5 <- .21
+	DO ,6 SUB #5 <- .22
+	DO .29 <- ,5 SUB #6
+	PLEASE .30 <- ,6 SUB #6
+	DO .11 <- .29
+	DO .12 <- .30
+	DO .13 <- .41
+	PLEASE .14 <- .42
+	DO (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	PLEASE ,5 SUB #6 <- .21
+	DO ,6 SUB #6 <- .22
+	DO .29 <- ,5 SUB #7
+	DO .30 <- ,6 SUB #7
+	PLEASE .11 <- .29
+	DO .12 <- .30
+	DO .13 <- .43
+	DO .14 <- .44
+	PLEASE (50) NEXT
+	DO .21 <- .15
+	DO .22 <- .16
+	DO ,5 SUB #7 <- .21
+	PLEASE ,6 SUB #7 <- .22
+	DO .29 <- ,5 SUB #8
+	DO .30 <- ,6 SUB #8
+	DO .11 <- .29
+	PLEASE .12 <- .30
+	DO .13 <- .45
+	DO .14 <- .46
+	DO (50) NEXT
+	PLEASE .21 <- .15
+	DO .22 <- .16
+	DO ,5 SUB #8 <- .21
+	DO ,6 SUB #8 <- .22
+	PLEASE RESUME #1
+(80)	DO .1 <- .50
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .50 <- .3
+	DO ,23 SUB .50 <- .55
+	DO .11 <- .51
+	DO .12 <- .52
+	PLEASE .13 <- #0
+	DO .14 <- #1
+	DO (50) NEXT
+	DO .51 <- .15
+	PLEASE .52 <- .16
+	DO .74 <- '?.50$#64'~'#0$#65535'
+	DO .99 <- '.74~.74'~#1
+	DO .99 <- '?.99$#2'~#3
+	PLEASE (2008) NEXT
+	DO (70) NEXT
+	DO .50 <- #0
+	DO (2009) NEXT
+(2008)	PLEASE (10) NEXT
+(2009)	DO FORGET #1
+	DO RESUME #1
+(90)	DO .53 <- .51
+	PLEASE .54 <- .52
+	DO .55 <- #128
+	DO (80) NEXT
+	DO (2010) NEXT
+(2010)	PLEASE FORGET #1
+	DO .74 <- '?.50$#56'~'#0$#65535'
+	DO .99 <- '.74~.74'~#1
+	DO .99 <- '?.99$#1'~#3
+	PLEASE (2011) NEXT
+	DO .55 <- #0
+	DO (80) NEXT
+	DO (2010) NEXT
+(2011)	PLEASE (10) NEXT
+	DO FORGET #1
+	DO ,26 SUB #1 <- #0
+	DO ,26 SUB #2 <- #0
+	PLEASE ,26 SUB #3 <- #0
+	DO ,26 SUB #4 <- .53~#57344
+	DO .1 <- .53
+	DO .2 <- .54
+	PLEASE (30) NEXT
+	DO ,26 SUB #5 <- :1~'#15360$#30720'
+	DO ,26 SUB #6 <- :1~'#960$#1920'
+	DO ,26 SUB #7 <- :1~'#60$#120'
+	PLEASE .1 <- .54
+	DO .2 <- #0
+	DO (30) NEXT
+	DO ,26 SUB #8 <- :1~'#960$#1920'
+	PLEASE .55 <- ,26 SUB #1
+	DO (80) NEXT
+	DO .55 <- ,26 SUB #2
+	DO (80) NEXT
+	PLEASE .55 <- ,26 SUB #3
+	DO (80) NEXT
+	DO .55 <- ,26 SUB #4
+	DO (80) NEXT
+	PLEASE .55 <- ,26 SUB #5
+	DO (80) NEXT
+	DO .55 <- ,26 SUB #6
+	DO (80) NEXT
+	PLEASE .55 <- ,26 SUB #7
+	DO (80) NEXT
+	DO .55 <- ,26 SUB #8
+	DO (80) NEXT
+	PLEASE .62 <- #1
+	DO .63 <- #1
+	DO (2012) NEXT
+(2012)	DO FORGET #1
+	PLEASE .74 <- '?.62$#8'~'#0$#65535'
+	DO .99 <- '.74~.74'~#1
+	DO .99 <- '?.99$#1'~#3
+	DO (2013) NEXT
+	PLEASE .74 <- ,5 SUB .62
+	DO .73 <- .74~#61440
+	DO ,25 SUB .63 <- .73
+	DO .1 <- .73
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	PLEASE .1 <- .63
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .63 <- .3
+	PLEASE .73 <- .74~#3840
+	DO ,25 SUB .63 <- .73
+	DO .1 <- .73
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .63 <- .3
+	DO .73 <- .74~#240
+	PLEASE ,25 SUB .63 <- .73
+	DO .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .63 <- .3
+	DO .73 <- .74~#15
+	DO ,25 SUB .63 <- .73
+	PLEASE .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	PLEASE ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .63 <- .3
+	DO .74 <- ,6 SUB .62
+	DO .73 <- .74~#61440
+	DO ,25 SUB .63 <- .73
+	PLEASE .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	PLEASE ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .63 <- .3
+	DO .73 <- .74~#3840
+	DO ,25 SUB .63 <- .73
+	DO .1 <- .73
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	PLEASE .1 <- .63
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .63 <- .3
+	PLEASE .73 <- .74~#240
+	DO ,25 SUB .63 <- .73
+	DO .1 <- .73
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .63 <- .3
+	DO .73 <- .74~#15
+	PLEASE ,25 SUB .63 <- .73
+	DO .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .63 <- .3
+	DO .1 <- .62
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .62 <- .3
+	DO (2012) NEXT
+(2013)	DO (10) NEXT
+	PLEASE FORGET #1
+	DO .74 <- ,6 SUB #8
+	DO .73 <- .74~#15
+	DO ,25 SUB .63 <- .73
+	PLEASE .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	PLEASE ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .63 <- .3
+	DO .73 <- .74~#240
+	DO ,25 SUB .63 <- .73
+	DO .1 <- .73
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	PLEASE .1 <- .63
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .63 <- .3
+	PLEASE .73 <- .74~#3840
+	DO ,25 SUB .63 <- .73
+	DO .1 <- .73
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .63 <- .3
+	DO .73 <- .74~#61440
+	PLEASE ,25 SUB .63 <- .73
+	DO .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .63 <- .3
+	DO .74 <- ,5 SUB #8
+	DO .73 <- .74~#15
+	PLEASE ,25 SUB .63 <- .73
+	DO .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .63 <- .3
+	DO .73 <- .74~#240
+	DO ,25 SUB .63 <- .73
+	PLEASE .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	PLEASE ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .63 <- .3
+	DO .73 <- .74~#3840
+	DO ,25 SUB .63 <- .73
+	DO .1 <- .73
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	PLEASE .1 <- .63
+	DO .2 <- #1
+	DO (40) NEXT
+	DO .63 <- .3
+	PLEASE .73 <- .74~#61440
+	DO ,25 SUB .63 <- .73
+	DO .1 <- .73
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .73 <- .3
+	DO ,24 SUB .63 <- ,10 SUB .73
+	DO .1 <- .63
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .63 <- .3
+	DO RESUME #1
+(1)	PLEASE ,1 <- #64
+	DO ,2 <- #64
+	DO ,1 SUB #1 <- #17034
+	DO ,2 SUB #1 <- #12184
+	PLEASE ,1 SUB #2 <- #28983
+	DO ,2 SUB #2 <- #17553
+	DO ,1 SUB #3 <- #46528
+	DO ,2 SUB #3 <- #64463
+	PLEASE ,1 SUB #4 <- #59829
+	DO ,2 SUB #4 <- #56229
+	DO ,1 SUB #5 <- #14678
+	DO ,2 SUB #5 <- #49755
+	PLEASE ,1 SUB #6 <- #23025
+	DO ,2 SUB #6 <- #4593
+	DO ,1 SUB #7 <- #37439
+	DO ,2 SUB #7 <- #33444
+	PLEASE ,1 SUB #8 <- #43804
+	DO ,2 SUB #8 <- #24277
+	DO ,1 SUB #9 <- #55303
+	DO ,2 SUB #9 <- #43672
+	PLEASE ,1 SUB #10 <- #4739
+	DO ,2 SUB #10 <- #23297
+	DO ,1 SUB #11 <- #9265
+	DO ,2 SUB #11 <- #34238
+	PLEASE ,1 SUB #12 <- #21772
+	DO ,2 SUB #12 <- #32195
+	DO ,1 SUB #13 <- #29374
+	DO ,2 SUB #13 <- #23924
+	PLEASE ,1 SUB #14 <- #32990
+	DO ,2 SUB #14 <- #45566
+	DO ,1 SUB #15 <- #39900
+	DO ,2 SUB #15 <- #1703
+	PLEASE ,1 SUB #16 <- #49563
+	DO ,2 SUB #16 <- #61812
+	DO ,1 SUB #17 <- #58523
+	DO ,2 SUB #17 <- #27073
+	PLEASE ,1 SUB #18 <- #61374
+	DO ,2 SUB #18 <- #18310
+	DO ,1 SUB #19 <- #4033
+	DO ,2 SUB #19 <- #40390
+	PLEASE ,1 SUB #20 <- #9228
+	DO ,2 SUB #20 <- #41420
+	DO ,1 SUB #21 <- #11753
+	DO ,2 SUB #21 <- #11375
+	PLEASE ,1 SUB #22 <- #19060
+	DO ,2 SUB #22 <- #33962
+	DO ,1 SUB #23 <- #23728
+	DO ,2 SUB #23 <- #43484
+	PLEASE ,1 SUB #24 <- #30457
+	DO ,2 SUB #24 <- #35034
+	DO ,1 SUB #25 <- #38974
+	DO ,2 SUB #25 <- #20818
+	PLEASE ,1 SUB #26 <- #43057
+	DO ,2 SUB #26 <- #50797
+	DO ,1 SUB #27 <- #45059
+	DO ,2 SUB #27 <- #10184
+	PLEASE ,1 SUB #28 <- #48985
+	DO ,2 SUB #28 <- #32711
+	DO ,1 SUB #29 <- #50912
+	DO ,2 SUB #29 <- #3059
+	PLEASE ,1 SUB #30 <- #54695
+	DO ,2 SUB #30 <- #37191
+	DO ,1 SUB #31 <- #1738
+	DO ,2 SUB #31 <- #25425
+	PLEASE ,1 SUB #32 <- #5161
+	DO ,2 SUB #32 <- #10599
+	DO ,1 SUB #33 <- #10167
+	DO ,2 SUB #33 <- #2693
+	PLEASE ,1 SUB #34 <- #11803
+	DO ,2 SUB #34 <- #8504
+	DO ,1 SUB #35 <- #19756
+	DO ,2 SUB #35 <- #28156
+	PLEASE ,1 SUB #36 <- #21304
+	DO ,2 SUB #36 <- #3347
+	DO ,1 SUB #37 <- #25866
+	DO ,2 SUB #37 <- #29524
+	PLEASE ,1 SUB #38 <- #30314
+	DO ,2 SUB #38 <- #2747
+	DO ,1 SUB #39 <- #33218
+	DO ,2 SUB #39 <- #51502
+	PLEASE ,1 SUB #40 <- #37490
+	DO ,2 SUB #40 <- #11397
+	DO ,1 SUB #41 <- #41663
+	DO ,2 SUB #41 <- #59553
+	PLEASE ,1 SUB #42 <- #43034
+	DO ,2 SUB #42 <- #26187
+	DO ,1 SUB #43 <- #49739
+	DO ,2 SUB #43 <- #35696
+	PLEASE ,1 SUB #44 <- #51052
+	DO ,2 SUB #44 <- #20899
+	DO ,1 SUB #45 <- #53650
+	DO ,2 SUB #45 <- #59417
+	PLEASE ,1 SUB #46 <- #54937
+	DO ,2 SUB #46 <- #1572
+	DO ,1 SUB #47 <- #62478
+	DO ,2 SUB #47 <- #13701
+	PLEASE ,1 SUB #48 <- #4202
+	DO ,2 SUB #48 <- #41072
+	DO ,1 SUB #49 <- #6564
+	DO ,2 SUB #49 <- #49430
+	PLEASE ,1 SUB #50 <- #7735
+	DO ,2 SUB #50 <- #27656
+	DO ,1 SUB #51 <- #10056
+	DO ,2 SUB #51 <- #30540
+	PLEASE ,1 SUB #52 <- #13488
+	DO ,2 SUB #52 <- #48309
+	DO ,1 SUB #53 <- #14620
+	DO ,2 SUB #53 <- #3251
+	PLEASE ,1 SUB #54 <- #20184
+	DO ,2 SUB #54 <- #43594
+	DO ,1 SUB #55 <- #23452
+	DO ,2 SUB #55 <- #51791
+	PLEASE ,1 SUB #56 <- #26670
+	DO ,2 SUB #56 <- #28659
+	DO ,1 SUB #57 <- #29839
+	DO ,2 SUB #57 <- #33518
+	PLEASE ,1 SUB #58 <- #30885
+	DO ,2 SUB #58 <- #25455
+	DO ,1 SUB #59 <- #33992
+	DO ,2 SUB #59 <- #30740
+	PLEASE ,1 SUB #60 <- #36039
+	DO ,2 SUB #60 <- #520
+	DO ,1 SUB #61 <- #37054
+	DO ,2 SUB #61 <- #65530
+	PLEASE ,1 SUB #62 <- #42064
+	DO ,2 SUB #62 <- #27883
+	DO ,1 SUB #63 <- #48889
+	DO ,2 SUB #63 <- #41975
+	PLEASE ,1 SUB #64 <- #50801
+	DO ,2 SUB #64 <- #30962
+	DO ,3 <- #8
+	DO ,4 <- #8
+	PLEASE ,3 SUB #1 <- #27145
+	DO ,4 SUB #1 <- #58983
+	DO ,3 SUB #2 <- #47975
+	DO ,4 SUB #2 <- #44677
+	PLEASE ,3 SUB #3 <- #15470
+	DO ,4 SUB #3 <- #62322
+	DO ,3 SUB #4 <- #42319
+	DO ,4 SUB #4 <- #62778
+	PLEASE ,3 SUB #5 <- #20750
+	DO ,4 SUB #5 <- #21119
+	DO ,3 SUB #6 <- #39685
+	DO ,4 SUB #6 <- #26764
+	PLEASE ,3 SUB #7 <- #8067
+	DO ,4 SUB #7 <- #55723
+	DO ,3 SUB #8 <- #23520
+	DO ,4 SUB #8 <- #52505
+	PLEASE ,5 <- #8
+	DO ,6 <- #8
+	DO ,7 <- #64
+	DO ,8 <- #64
+	PLEASE ,9 <- #1
+	DO ,10 <- #16
+	DO ,11 <- #16
+	DO ,10 SUB #1 <- #48
+	PLEASE ,11 SUB #1 <- #12
+	DO ,10 SUB #2 <- #49
+	DO ,11 SUB #2 <- #140
+	DO ,10 SUB #3 <- #50
+	PLEASE ,11 SUB #3 <- #76
+	DO ,10 SUB #4 <- #51
+	DO ,11 SUB #4 <- #204
+	DO ,10 SUB #5 <- #52
+	PLEASE ,11 SUB #5 <- #44
+	DO ,10 SUB #6 <- #53
+	DO ,11 SUB #6 <- #172
+	DO ,10 SUB #7 <- #54
+	PLEASE ,11 SUB #7 <- #108
+	DO ,10 SUB #8 <- #55
+	DO ,11 SUB #8 <- #236
+	DO ,10 SUB #9 <- #56
+	PLEASE ,11 SUB #9 <- #28
+	DO ,10 SUB #10 <- #57
+	DO ,11 SUB #10 <- #156
+	DO ,10 SUB #11 <- #97
+	PLEASE ,11 SUB #11 <- #134
+	DO ,10 SUB #12 <- #98
+	DO ,11 SUB #12 <- #70
+	DO ,10 SUB #13 <- #99
+	PLEASE ,11 SUB #13 <- #198
+	DO ,10 SUB #14 <- #100
+	DO ,11 SUB #14 <- #38
+	DO ,10 SUB #15 <- #101
+	PLEASE ,11 SUB #15 <- #166
+	DO ,10 SUB #16 <- #102
+	DO ,11 SUB #16 <- #102
+	DO ,12 <- #65
+	PLEASE ,23 <- #64
+	DO ,24 <- #64
+	DO ,25 <- #64
+	DO ,26 <- #8
+	PLEASE ,30 <- #686
+	DO ,31 <- #10
+	DO ,32 <- #10
+	DO ,31 SUB #1 <- #0
+	PLEASE ,32 SUB #1 <- #72
+	DO ,30 SUB #1 <- #106
+	DO ,30 SUB #2 <- #111
+	DO ,30 SUB #3 <- #114
+	PLEASE ,30 SUB #4 <- #100
+	DO ,30 SUB #5 <- #97
+	DO ,30 SUB #6 <- #110
+	DO ,30 SUB #7 <- #108
+	PLEASE ,30 SUB #8 <- #101
+	DO ,30 SUB #9 <- #110
+	DO ,30 SUB #10 <- #99
+	DO ,30 SUB #11 <- #104
+	PLEASE ,30 SUB #12 <- #105
+	DO ,30 SUB #13 <- #116
+	DO ,30 SUB #14 <- #122
+	DO ,30 SUB #15 <- #95
+	PLEASE ,30 SUB #16 <- #97
+	DO ,30 SUB #17 <- #98
+	DO ,30 SUB #18 <- #115
+	DO ,30 SUB #19 <- #117
+	PLEASE ,30 SUB #20 <- #114
+	DO ,30 SUB #21 <- #100
+	DO ,30 SUB #22 <- #95
+	DO ,30 SUB #23 <- #115
+	PLEASE ,30 SUB #24 <- #97
+	DO ,30 SUB #25 <- #108
+	DO ,30 SUB #26 <- #116
+	DO ,30 SUB #27 <- #95
+	PLEASE ,30 SUB #28 <- #112
+	DO ,30 SUB #29 <- #97
+	DO ,30 SUB #30 <- #114
+	DO ,30 SUB #31 <- #116
+	PLEASE ,30 SUB #32 <- #49
+	DO ,30 SUB #33 <- #95
+	DO ,30 SUB #34 <- #115
+	DO ,30 SUB #35 <- #116
+	PLEASE ,30 SUB #36 <- #117
+	DO ,30 SUB #37 <- #112
+	DO ,30 SUB #38 <- #105
+	DO ,30 SUB #39 <- #100
+	PLEASE ,30 SUB #40 <- #95
+	DO ,30 SUB #41 <- #115
+	DO ,30 SUB #42 <- #116
+	DO ,30 SUB #43 <- #117
+	PLEASE ,30 SUB #44 <- #112
+	DO ,30 SUB #45 <- #105
+	DO ,30 SUB #46 <- #100
+	DO ,30 SUB #47 <- #95
+	PLEASE ,30 SUB #48 <- #115
+	DO ,30 SUB #49 <- #116
+	DO ,30 SUB #50 <- #117
+	DO ,30 SUB #51 <- #112
+	PLEASE ,30 SUB #52 <- #105
+	DO ,30 SUB #53 <- #100
+	DO ,30 SUB #54 <- #95
+	DO ,30 SUB #55 <- #49
+	PLEASE ,30 SUB #56 <- #95
+	DO ,30 SUB #57 <- #76
+	DO ,30 SUB #58 <- #76
+	DO ,30 SUB #59 <- #79
+	PLEASE ,30 SUB #60 <- #67
+	DO ,30 SUB #61 <- #95
+	DO ,30 SUB #62 <- #73
+	DO ,30 SUB #63 <- #78
+	PLEASE ,30 SUB #64 <- #67
+	DO ,30 SUB #65 <- #82
+	DO ,30 SUB #66 <- #69
+	DO ,30 SUB #67 <- #65
+	PLEASE ,30 SUB #68 <- #83
+	DO ,30 SUB #69 <- #69
+	DO ,30 SUB #70 <- #95
+	DO ,30 SUB #71 <- #65
+	PLEASE ,30 SUB #72 <- #65
+	DO ,31 SUB #2 <- #72
+	DO ,32 SUB #2 <- #70
+	DO ,30 SUB #73 <- #106
+	PLEASE ,30 SUB #74 <- #111
+	DO ,30 SUB #75 <- #114
+	DO ,30 SUB #76 <- #100
+	DO ,30 SUB #77 <- #97
+	PLEASE ,30 SUB #78 <- #110
+	DO ,30 SUB #79 <- #108
+	DO ,30 SUB #80 <- #101
+	DO ,30 SUB #81 <- #110
+	PLEASE ,30 SUB #82 <- #99
+	DO ,30 SUB #83 <- #104
+	DO ,30 SUB #84 <- #105
+	DO ,30 SUB #85 <- #116
+	PLEASE ,30 SUB #86 <- #122
+	DO ,30 SUB #87 <- #95
+	DO ,30 SUB #88 <- #97
+	DO ,30 SUB #89 <- #98
+	PLEASE ,30 SUB #90 <- #115
+	DO ,30 SUB #91 <- #117
+	DO ,30 SUB #92 <- #114
+	DO ,30 SUB #93 <- #100
+	PLEASE ,30 SUB #94 <- #95
+	DO ,30 SUB #95 <- #115
+	DO ,30 SUB #96 <- #97
+	DO ,30 SUB #97 <- #108
+	PLEASE ,30 SUB #98 <- #116
+	DO ,30 SUB #99 <- #95
+	DO ,30 SUB #100 <- #112
+	DO ,30 SUB #101 <- #97
+	PLEASE ,30 SUB #102 <- #114
+	DO ,30 SUB #103 <- #116
+	DO ,30 SUB #104 <- #50
+	DO ,30 SUB #105 <- #95
+	PLEASE ,30 SUB #106 <- #118
+	DO ,30 SUB #107 <- #101
+	DO ,30 SUB #108 <- #114
+	DO ,30 SUB #109 <- #121
+	PLEASE ,30 SUB #110 <- #95
+	DO ,30 SUB #111 <- #115
+	DO ,30 SUB #112 <- #105
+	DO ,30 SUB #113 <- #108
+	PLEASE ,30 SUB #114 <- #108
+	DO ,30 SUB #115 <- #121
+	DO ,30 SUB #116 <- #95
+	DO ,30 SUB #117 <- #110
+	PLEASE ,30 SUB #118 <- #111
+	DO ,30 SUB #119 <- #110
+	DO ,30 SUB #120 <- #115
+	DO ,30 SUB #121 <- #101
+	PLEASE ,30 SUB #122 <- #110
+	DO ,30 SUB #123 <- #115
+	DO ,30 SUB #124 <- #101
+	DO ,30 SUB #125 <- #95
+	PLEASE ,30 SUB #126 <- #50
+	DO ,30 SUB #127 <- #95
+	DO ,30 SUB #128 <- #76
+	DO ,30 SUB #129 <- #76
+	PLEASE ,30 SUB #130 <- #79
+	DO ,30 SUB #131 <- #67
+	DO ,30 SUB #132 <- #95
+	DO ,30 SUB #133 <- #69
+	PLEASE ,30 SUB #134 <- #78
+	DO ,30 SUB #135 <- #72
+	DO ,30 SUB #136 <- #65
+	DO ,30 SUB #137 <- #78
+	PLEASE ,30 SUB #138 <- #67
+	DO ,30 SUB #139 <- #69
+	DO ,30 SUB #140 <- #95
+	DO ,30 SUB #141 <- #66
+	PLEASE ,30 SUB #142 <- #66
+	DO ,31 SUB #3 <- #142
+	DO ,32 SUB #3 <- #68
+	DO ,30 SUB #143 <- #106
+	PLEASE ,30 SUB #144 <- #111
+	DO ,30 SUB #145 <- #114
+	DO ,30 SUB #146 <- #100
+	DO ,30 SUB #147 <- #97
+	PLEASE ,30 SUB #148 <- #110
+	DO ,30 SUB #149 <- #108
+	DO ,30 SUB #150 <- #101
+	DO ,30 SUB #151 <- #110
+	PLEASE ,30 SUB #152 <- #99
+	DO ,30 SUB #153 <- #104
+	DO ,30 SUB #154 <- #105
+	DO ,30 SUB #155 <- #116
+	PLEASE ,30 SUB #156 <- #122
+	DO ,30 SUB #157 <- #95
+	DO ,30 SUB #158 <- #97
+	DO ,30 SUB #159 <- #98
+	PLEASE ,30 SUB #160 <- #115
+	DO ,30 SUB #161 <- #117
+	DO ,30 SUB #162 <- #114
+	DO ,30 SUB #163 <- #100
+	PLEASE ,30 SUB #164 <- #95
+	DO ,30 SUB #165 <- #115
+	DO ,30 SUB #166 <- #97
+	DO ,30 SUB #167 <- #108
+	PLEASE ,30 SUB #168 <- #116
+	DO ,30 SUB #169 <- #95
+	DO ,30 SUB #170 <- #112
+	DO ,30 SUB #171 <- #97
+	PLEASE ,30 SUB #172 <- #114
+	DO ,30 SUB #173 <- #116
+	DO ,30 SUB #174 <- #51
+	DO ,30 SUB #175 <- #95
+	PLEASE ,30 SUB #176 <- #117
+	DO ,30 SUB #177 <- #116
+	DO ,30 SUB #178 <- #116
+	DO ,30 SUB #179 <- #101
+	PLEASE ,30 SUB #180 <- #114
+	DO ,30 SUB #181 <- #108
+	DO ,30 SUB #182 <- #121
+	DO ,30 SUB #183 <- #95
+	PLEASE ,30 SUB #184 <- #112
+	DO ,30 SUB #185 <- #111
+	DO ,30 SUB #186 <- #105
+	DO ,30 SUB #187 <- #110
+	PLEASE ,30 SUB #188 <- #116
+	DO ,30 SUB #189 <- #108
+	DO ,30 SUB #190 <- #101
+	DO ,30 SUB #191 <- #115
+	PLEASE ,30 SUB #192 <- #115
+	DO ,30 SUB #193 <- #95
+	DO ,30 SUB #194 <- #51
+	DO ,30 SUB #195 <- #95
+	PLEASE ,30 SUB #196 <- #76
+	DO ,30 SUB #197 <- #76
+	DO ,30 SUB #198 <- #79
+	DO ,30 SUB #199 <- #67
+	PLEASE ,30 SUB #200 <- #95
+	DO ,30 SUB #201 <- #77
+	DO ,30 SUB #202 <- #65
+	DO ,30 SUB #203 <- #88
+	PLEASE ,30 SUB #204 <- #73
+	DO ,30 SUB #205 <- #77
+	DO ,30 SUB #206 <- #85
+	DO ,30 SUB #207 <- #77
+	PLEASE ,30 SUB #208 <- #95
+	DO ,30 SUB #209 <- #67
+	DO ,30 SUB #210 <- #67
+	DO ,31 SUB #4 <- #210
+	PLEASE ,32 SUB #4 <- #69
+	DO ,30 SUB #211 <- #106
+	DO ,30 SUB #212 <- #111
+	DO ,30 SUB #213 <- #114
+	PLEASE ,30 SUB #214 <- #100
+	DO ,30 SUB #215 <- #97
+	DO ,30 SUB #216 <- #110
+	DO ,30 SUB #217 <- #108
+	PLEASE ,30 SUB #218 <- #101
+	DO ,30 SUB #219 <- #110
+	DO ,30 SUB #220 <- #99
+	DO ,30 SUB #221 <- #104
+	PLEASE ,30 SUB #222 <- #105
+	DO ,30 SUB #223 <- #116
+	DO ,30 SUB #224 <- #122
+	DO ,30 SUB #225 <- #95
+	PLEASE ,30 SUB #226 <- #97
+	DO ,30 SUB #227 <- #98
+	DO ,30 SUB #228 <- #115
+	DO ,30 SUB #229 <- #117
+	PLEASE ,30 SUB #230 <- #114
+	DO ,30 SUB #231 <- #100
+	DO ,30 SUB #232 <- #95
+	DO ,30 SUB #233 <- #115
+	PLEASE ,30 SUB #234 <- #97
+	DO ,30 SUB #235 <- #108
+	DO ,30 SUB #236 <- #116
+	DO ,30 SUB #237 <- #95
+	PLEASE ,30 SUB #238 <- #112
+	DO ,30 SUB #239 <- #97
+	DO ,30 SUB #240 <- #114
+	DO ,30 SUB #241 <- #116
+	PLEASE ,30 SUB #242 <- #52
+	DO ,30 SUB #243 <- #95
+	DO ,30 SUB #244 <- #102
+	DO ,30 SUB #245 <- #105
+	PLEASE ,30 SUB #246 <- #110
+	DO ,30 SUB #247 <- #97
+	DO ,30 SUB #248 <- #108
+	DO ,30 SUB #249 <- #95
+	PLEASE ,30 SUB #250 <- #115
+	DO ,30 SUB #251 <- #105
+	DO ,30 SUB #252 <- #108
+	DO ,30 SUB #253 <- #108
+	PLEASE ,30 SUB #254 <- #121
+	DO ,30 SUB #255 <- #95
+	DO ,30 SUB #256 <- #98
+	DO ,30 SUB #257 <- #105
+	PLEASE ,30 SUB #258 <- #116
+	DO ,30 SUB #259 <- #115
+	DO ,30 SUB #260 <- #95
+	DO ,30 SUB #261 <- #52
+	PLEASE ,30 SUB #262 <- #95
+	DO ,30 SUB #263 <- #76
+	DO ,30 SUB #264 <- #76
+	DO ,30 SUB #265 <- #79
+	PLEASE ,30 SUB #266 <- #67
+	DO ,30 SUB #267 <- #95
+	DO ,30 SUB #268 <- #79
+	DO ,30 SUB #269 <- #86
+	PLEASE ,30 SUB #270 <- #69
+	DO ,30 SUB #271 <- #82
+	DO ,30 SUB #272 <- #95
+	DO ,30 SUB #273 <- #49
+	PLEASE ,30 SUB #274 <- #48
+	DO ,30 SUB #275 <- #48
+	DO ,30 SUB #276 <- #48
+	DO ,30 SUB #277 <- #95
+	PLEASE ,30 SUB #278 <- #68
+	DO ,30 SUB #279 <- #68
+	DO ,31 SUB #5 <- #279
+	DO ,32 SUB #5 <- #70
+	PLEASE ,30 SUB #280 <- #106
+	DO ,30 SUB #281 <- #111
+	DO ,30 SUB #282 <- #114
+	DO ,30 SUB #283 <- #100
+	PLEASE ,30 SUB #284 <- #97
+	DO ,30 SUB #285 <- #110
+	DO ,30 SUB #286 <- #108
+	DO ,30 SUB #287 <- #101
+	PLEASE ,30 SUB #288 <- #110
+	DO ,30 SUB #289 <- #99
+	DO ,30 SUB #290 <- #104
+	DO ,30 SUB #291 <- #105
+	PLEASE ,30 SUB #292 <- #116
+	DO ,30 SUB #293 <- #122
+	DO ,30 SUB #294 <- #95
+	DO ,30 SUB #295 <- #97
+	PLEASE ,30 SUB #296 <- #98
+	DO ,30 SUB #297 <- #115
+	DO ,30 SUB #298 <- #117
+	DO ,30 SUB #299 <- #114
+	PLEASE ,30 SUB #300 <- #100
+	DO ,30 SUB #301 <- #95
+	DO ,30 SUB #302 <- #115
+	DO ,30 SUB #303 <- #97
+	PLEASE ,30 SUB #304 <- #108
+	DO ,30 SUB #305 <- #116
+	DO ,30 SUB #306 <- #95
+	DO ,30 SUB #307 <- #112
+	PLEASE ,30 SUB #308 <- #97
+	DO ,30 SUB #309 <- #114
+	DO ,30 SUB #310 <- #116
+	DO ,30 SUB #311 <- #53
+	PLEASE ,30 SUB #312 <- #95
+	DO ,30 SUB #313 <- #109
+	DO ,30 SUB #314 <- #111
+	DO ,30 SUB #315 <- #114
+	PLEASE ,30 SUB #316 <- #101
+	DO ,30 SUB #317 <- #95
+	DO ,30 SUB #318 <- #114
+	DO ,30 SUB #319 <- #97
+	PLEASE ,30 SUB #320 <- #110
+	DO ,30 SUB #321 <- #100
+	DO ,30 SUB #322 <- #111
+	DO ,30 SUB #323 <- #109
+	PLEASE ,30 SUB #324 <- #95
+	DO ,30 SUB #325 <- #98
+	DO ,30 SUB #326 <- #121
+	DO ,30 SUB #327 <- #116
+	PLEASE ,30 SUB #328 <- #101
+	DO ,30 SUB #329 <- #115
+	DO ,30 SUB #330 <- #95
+	DO ,30 SUB #331 <- #53
+	PLEASE ,30 SUB #332 <- #95
+	DO ,30 SUB #333 <- #76
+	DO ,30 SUB #334 <- #76
+	DO ,30 SUB #335 <- #79
+	PLEASE ,30 SUB #336 <- #67
+	DO ,30 SUB #337 <- #95
+	DO ,30 SUB #338 <- #65
+	DO ,30 SUB #339 <- #66
+	PLEASE ,30 SUB #340 <- #85
+	DO ,30 SUB #341 <- #78
+	DO ,30 SUB #342 <- #68
+	DO ,30 SUB #343 <- #65
+	PLEASE ,30 SUB #344 <- #78
+	DO ,30 SUB #345 <- #67
+	DO ,30 SUB #346 <- #69
+	DO ,30 SUB #347 <- #95
+	PLEASE ,30 SUB #348 <- #69
+	DO ,30 SUB #349 <- #69
+	DO ,31 SUB #6 <- #349
+	DO ,32 SUB #6 <- #67
+	PLEASE ,30 SUB #350 <- #106
+	DO ,30 SUB #351 <- #111
+	DO ,30 SUB #352 <- #114
+	DO ,30 SUB #353 <- #100
+	PLEASE ,30 SUB #354 <- #97
+	DO ,30 SUB #355 <- #110
+	DO ,30 SUB #356 <- #108
+	DO ,30 SUB #357 <- #101
+	PLEASE ,30 SUB #358 <- #110
+	DO ,30 SUB #359 <- #99
+	DO ,30 SUB #360 <- #104
+	DO ,30 SUB #361 <- #105
+	PLEASE ,30 SUB #362 <- #116
+	DO ,30 SUB #363 <- #122
+	DO ,30 SUB #364 <- #95
+	DO ,30 SUB #365 <- #97
+	PLEASE ,30 SUB #366 <- #98
+	DO ,30 SUB #367 <- #115
+	DO ,30 SUB #368 <- #117
+	DO ,30 SUB #369 <- #114
+	PLEASE ,30 SUB #370 <- #100
+	DO ,30 SUB #371 <- #95
+	DO ,30 SUB #372 <- #115
+	DO ,30 SUB #373 <- #97
+	PLEASE ,30 SUB #374 <- #108
+	DO ,30 SUB #375 <- #116
+	DO ,30 SUB #376 <- #95
+	DO ,30 SUB #377 <- #112
+	PLEASE ,30 SUB #378 <- #97
+	DO ,30 SUB #379 <- #114
+	DO ,30 SUB #380 <- #116
+	DO ,30 SUB #381 <- #54
+	PLEASE ,30 SUB #382 <- #95
+	DO ,30 SUB #383 <- #101
+	DO ,30 SUB #384 <- #120
+	DO ,30 SUB #385 <- #116
+	PLEASE ,30 SUB #386 <- #114
+	DO ,30 SUB #387 <- #97
+	DO ,30 SUB #388 <- #95
+	DO ,30 SUB #389 <- #108
+	PLEASE ,30 SUB #390 <- #111
+	DO ,30 SUB #391 <- #110
+	DO ,30 SUB #392 <- #103
+	DO ,30 SUB #393 <- #95
+	PLEASE ,30 SUB #394 <- #115
+	DO ,30 SUB #395 <- #97
+	DO ,30 SUB #396 <- #108
+	DO ,30 SUB #397 <- #116
+	PLEASE ,30 SUB #398 <- #95
+	DO ,30 SUB #399 <- #54
+	DO ,30 SUB #400 <- #95
+	DO ,30 SUB #401 <- #76
+	PLEASE ,30 SUB #402 <- #76
+	DO ,30 SUB #403 <- #79
+	DO ,30 SUB #404 <- #67
+	DO ,30 SUB #405 <- #95
+	PLEASE ,30 SUB #406 <- #71
+	DO ,30 SUB #407 <- #69
+	DO ,30 SUB #408 <- #78
+	DO ,30 SUB #409 <- #69
+	PLEASE ,30 SUB #410 <- #82
+	DO ,30 SUB #411 <- #65
+	DO ,30 SUB #412 <- #84
+	DO ,30 SUB #413 <- #69
+	PLEASE ,30 SUB #414 <- #95
+	DO ,30 SUB #415 <- #70
+	DO ,30 SUB #416 <- #70
+	DO ,31 SUB #7 <- #416
+	PLEASE ,32 SUB #7 <- #66
+	DO ,30 SUB #417 <- #106
+	DO ,30 SUB #418 <- #111
+	DO ,30 SUB #419 <- #114
+	PLEASE ,30 SUB #420 <- #100
+	DO ,30 SUB #421 <- #97
+	DO ,30 SUB #422 <- #110
+	DO ,30 SUB #423 <- #108
+	PLEASE ,30 SUB #424 <- #101
+	DO ,30 SUB #425 <- #110
+	DO ,30 SUB #426 <- #99
+	DO ,30 SUB #427 <- #104
+	PLEASE ,30 SUB #428 <- #105
+	DO ,30 SUB #429 <- #116
+	DO ,30 SUB #430 <- #122
+	DO ,30 SUB #431 <- #95
+	PLEASE ,30 SUB #432 <- #97
+	DO ,30 SUB #433 <- #98
+	DO ,30 SUB #434 <- #115
+	DO ,30 SUB #435 <- #117
+	PLEASE ,30 SUB #436 <- #114
+	DO ,30 SUB #437 <- #100
+	DO ,30 SUB #438 <- #95
+	DO ,30 SUB #439 <- #115
+	PLEASE ,30 SUB #440 <- #97
+	DO ,30 SUB #441 <- #108
+	DO ,30 SUB #442 <- #116
+	DO ,30 SUB #443 <- #95
+	PLEASE ,30 SUB #444 <- #112
+	DO ,30 SUB #445 <- #97
+	DO ,30 SUB #446 <- #114
+	DO ,30 SUB #447 <- #116
+	PLEASE ,30 SUB #448 <- #55
+	DO ,30 SUB #449 <- #95
+	DO ,30 SUB #450 <- #97
+	DO ,30 SUB #451 <- #110
+	PLEASE ,30 SUB #452 <- #111
+	DO ,30 SUB #453 <- #116
+	DO ,30 SUB #454 <- #104
+	DO ,30 SUB #455 <- #101
+	PLEASE ,30 SUB #456 <- #114
+	DO ,30 SUB #457 <- #95
+	DO ,30 SUB #458 <- #115
+	DO ,30 SUB #459 <- #97
+	PLEASE ,30 SUB #460 <- #108
+	DO ,30 SUB #461 <- #116
+	DO ,30 SUB #462 <- #95
+	DO ,30 SUB #463 <- #98
+	PLEASE ,30 SUB #464 <- #108
+	DO ,30 SUB #465 <- #111
+	DO ,30 SUB #466 <- #99
+	DO ,30 SUB #467 <- #107
+	PLEASE ,30 SUB #468 <- #95
+	DO ,30 SUB #469 <- #55
+	DO ,30 SUB #470 <- #95
+	DO ,30 SUB #471 <- #76
+	PLEASE ,30 SUB #472 <- #76
+	DO ,30 SUB #473 <- #79
+	DO ,30 SUB #474 <- #67
+	DO ,30 SUB #475 <- #95
+	PLEASE ,30 SUB #476 <- #70
+	DO ,30 SUB #477 <- #73
+	DO ,30 SUB #478 <- #76
+	DO ,30 SUB #479 <- #76
+	PLEASE ,30 SUB #480 <- #95
+	DO ,30 SUB #481 <- #71
+	DO ,30 SUB #482 <- #71
+	DO ,31 SUB #8 <- #482
+	PLEASE ,32 SUB #8 <- #67
+	DO ,30 SUB #483 <- #106
+	DO ,30 SUB #484 <- #111
+	DO ,30 SUB #485 <- #114
+	PLEASE ,30 SUB #486 <- #100
+	DO ,30 SUB #487 <- #97
+	DO ,30 SUB #488 <- #110
+	DO ,30 SUB #489 <- #108
+	PLEASE ,30 SUB #490 <- #101
+	DO ,30 SUB #491 <- #110
+	DO ,30 SUB #492 <- #99
+	DO ,30 SUB #493 <- #104
+	PLEASE ,30 SUB #494 <- #105
+	DO ,30 SUB #495 <- #116
+	DO ,30 SUB #496 <- #122
+	DO ,30 SUB #497 <- #95
+	PLEASE ,30 SUB #498 <- #97
+	DO ,30 SUB #499 <- #98
+	DO ,30 SUB #500 <- #115
+	DO ,30 SUB #501 <- #117
+	PLEASE ,30 SUB #502 <- #114
+	DO ,30 SUB #503 <- #100
+	DO ,30 SUB #504 <- #95
+	DO ,30 SUB #505 <- #115
+	PLEASE ,30 SUB #506 <- #97
+	DO ,30 SUB #507 <- #108
+	DO ,30 SUB #508 <- #116
+	DO ,30 SUB #509 <- #95
+	PLEASE ,30 SUB #510 <- #112
+	DO ,30 SUB #511 <- #97
+	DO ,30 SUB #512 <- #114
+	DO ,30 SUB #513 <- #116
+	PLEASE ,30 SUB #514 <- #56
+	DO ,30 SUB #515 <- #95
+	DO ,30 SUB #516 <- #106
+	DO ,30 SUB #517 <- #117
+	PLEASE ,30 SUB #518 <- #115
+	DO ,30 SUB #519 <- #116
+	DO ,30 SUB #520 <- #95
+	DO ,30 SUB #521 <- #102
+	PLEASE ,30 SUB #522 <- #111
+	DO ,30 SUB #523 <- #114
+	DO ,30 SUB #524 <- #95
+	DO ,30 SUB #525 <- #108
+	PLEASE ,30 SUB #526 <- #105
+	DO ,30 SUB #527 <- #110
+	DO ,30 SUB #528 <- #101
+	DO ,30 SUB #529 <- #115
+	PLEASE ,30 SUB #530 <- #95
+	DO ,30 SUB #531 <- #56
+	DO ,30 SUB #532 <- #95
+	DO ,30 SUB #533 <- #76
+	PLEASE ,30 SUB #534 <- #76
+	DO ,30 SUB #535 <- #79
+	DO ,30 SUB #536 <- #67
+	DO ,30 SUB #537 <- #95
+	PLEASE ,30 SUB #538 <- #77
+	DO ,30 SUB #539 <- #65
+	DO ,30 SUB #540 <- #78
+	DO ,30 SUB #541 <- #89
+	PLEASE ,30 SUB #542 <- #95
+	DO ,30 SUB #543 <- #77
+	DO ,30 SUB #544 <- #65
+	DO ,30 SUB #545 <- #78
+	PLEASE ,30 SUB #546 <- #89
+	DO ,30 SUB #547 <- #95
+	DO ,30 SUB #548 <- #72
+	DO ,30 SUB #549 <- #72
+	PLEASE ,31 SUB #9 <- #549
+	DO ,32 SUB #9 <- #64
+	DO ,30 SUB #550 <- #106
+	DO ,30 SUB #551 <- #111
+	PLEASE ,30 SUB #552 <- #114
+	DO ,30 SUB #553 <- #100
+	DO ,30 SUB #554 <- #97
+	DO ,30 SUB #555 <- #110
+	PLEASE ,30 SUB #556 <- #108
+	DO ,30 SUB #557 <- #101
+	DO ,30 SUB #558 <- #110
+	DO ,30 SUB #559 <- #99
+	PLEASE ,30 SUB #560 <- #104
+	DO ,30 SUB #561 <- #105
+	DO ,30 SUB #562 <- #116
+	DO ,30 SUB #563 <- #122
+	PLEASE ,30 SUB #564 <- #95
+	DO ,30 SUB #565 <- #97
+	DO ,30 SUB #566 <- #98
+	DO ,30 SUB #567 <- #115
+	PLEASE ,30 SUB #568 <- #117
+	DO ,30 SUB #569 <- #114
+	DO ,30 SUB #570 <- #100
+	DO ,30 SUB #571 <- #95
+	PLEASE ,30 SUB #572 <- #115
+	DO ,30 SUB #573 <- #97
+	DO ,30 SUB #574 <- #108
+	DO ,30 SUB #575 <- #116
+	PLEASE ,30 SUB #576 <- #95
+	DO ,30 SUB #577 <- #112
+	DO ,30 SUB #578 <- #97
+	DO ,30 SUB #579 <- #114
+	PLEASE ,30 SUB #580 <- #116
+	DO ,30 SUB #581 <- #57
+	DO ,30 SUB #582 <- #95
+	DO ,30 SUB #583 <- #121
+	PLEASE ,30 SUB #584 <- #101
+	DO ,30 SUB #585 <- #116
+	DO ,30 SUB #586 <- #95
+	DO ,30 SUB #587 <- #97
+	PLEASE ,30 SUB #588 <- #110
+	DO ,30 SUB #589 <- #111
+	DO ,30 SUB #590 <- #116
+	DO ,30 SUB #591 <- #104
+	PLEASE ,30 SUB #592 <- #101
+	DO ,30 SUB #593 <- #114
+	DO ,30 SUB #594 <- #95
+	DO ,30 SUB #595 <- #115
+	PLEASE ,30 SUB #596 <- #97
+	DO ,30 SUB #597 <- #108
+	DO ,30 SUB #598 <- #116
+	DO ,30 SUB #599 <- #95
+	PLEASE ,30 SUB #600 <- #57
+	DO ,30 SUB #601 <- #95
+	DO ,30 SUB #602 <- #76
+	DO ,30 SUB #603 <- #76
+	PLEASE ,30 SUB #604 <- #79
+	DO ,30 SUB #605 <- #67
+	DO ,30 SUB #606 <- #95
+	DO ,30 SUB #607 <- #77
+	PLEASE ,30 SUB #608 <- #79
+	DO ,30 SUB #609 <- #82
+	DO ,30 SUB #610 <- #69
+	DO ,30 SUB #611 <- #95
+	PLEASE ,30 SUB #612 <- #73
+	DO ,30 SUB #613 <- #73
+	DO ,31 SUB #10 <- #613
+	DO ,32 SUB #10 <- #73
+	PLEASE ,30 SUB #614 <- #106
+	DO ,30 SUB #615 <- #111
+	DO ,30 SUB #616 <- #114
+	DO ,30 SUB #617 <- #100
+	PLEASE ,30 SUB #618 <- #97
+	DO ,30 SUB #619 <- #110
+	DO ,30 SUB #620 <- #108
+	DO ,30 SUB #621 <- #101
+	PLEASE ,30 SUB #622 <- #110
+	DO ,30 SUB #623 <- #99
+	DO ,30 SUB #624 <- #104
+	DO ,30 SUB #625 <- #105
+	PLEASE ,30 SUB #626 <- #116
+	DO ,30 SUB #627 <- #122
+	DO ,30 SUB #628 <- #95
+	DO ,30 SUB #629 <- #97
+	PLEASE ,30 SUB #630 <- #98
+	DO ,30 SUB #631 <- #115
+	DO ,30 SUB #632 <- #117
+	DO ,30 SUB #633 <- #114
+	PLEASE ,30 SUB #634 <- #100
+	DO ,30 SUB #635 <- #95
+	DO ,30 SUB #636 <- #115
+	DO ,30 SUB #637 <- #97
+	PLEASE ,30 SUB #638 <- #108
+	DO ,30 SUB #639 <- #116
+	DO ,30 SUB #640 <- #95
+	DO ,30 SUB #641 <- #112
+	PLEASE ,30 SUB #642 <- #97
+	DO ,30 SUB #643 <- #114
+	DO ,30 SUB #644 <- #116
+	DO ,30 SUB #645 <- #49
+	PLEASE ,30 SUB #646 <- #48
+	DO ,30 SUB #647 <- #95
+	DO ,30 SUB #648 <- #102
+	DO ,30 SUB #649 <- #105
+	PLEASE ,30 SUB #650 <- #110
+	DO ,30 SUB #651 <- #97
+	DO ,30 SUB #652 <- #108
+	DO ,30 SUB #653 <- #95
+	PLEASE ,30 SUB #654 <- #108
+	DO ,30 SUB #655 <- #111
+	DO ,30 SUB #656 <- #110
+	DO ,30 SUB #657 <- #103
+	PLEASE ,30 SUB #658 <- #95
+	DO ,30 SUB #659 <- #115
+	DO ,30 SUB #660 <- #97
+	DO ,30 SUB #661 <- #108
+	PLEASE ,30 SUB #662 <- #116
+	DO ,30 SUB #663 <- #95
+	DO ,30 SUB #664 <- #49
+	DO ,30 SUB #665 <- #48
+	PLEASE ,30 SUB #666 <- #95
+	DO ,30 SUB #667 <- #76
+	DO ,30 SUB #668 <- #76
+	DO ,30 SUB #669 <- #79
+	PLEASE ,30 SUB #670 <- #67
+	DO ,30 SUB #671 <- #95
+	DO ,30 SUB #672 <- #69
+	DO ,30 SUB #673 <- #78
+	PLEASE ,30 SUB #674 <- #68
+	DO ,30 SUB #675 <- #95
+	DO ,30 SUB #676 <- #79
+	DO ,30 SUB #677 <- #70
+	PLEASE ,30 SUB #678 <- #95
+	DO ,30 SUB #679 <- #83
+	DO ,30 SUB #680 <- #65
+	DO ,30 SUB #681 <- #76
+	PLEASE ,30 SUB #682 <- #84
+	DO ,30 SUB #683 <- #83
+	DO ,30 SUB #684 <- #95
+	DO ,30 SUB #685 <- #74
+	PLEASE ,30 SUB #686 <- #74
+	DO (60) NEXT
+	DO .69 <- #0
+	DO WRITE IN ,9
+	PLEASE .72 <- ,9 SUB #1
+	DO (2014) NEXT
+(2014)	DO FORGET #1
+	DO .74 <- '?.72$#256'~'#0$#65535'
+	PLEASE .99 <- '.74~.74'~#1
+	DO .99 <- '?.99$#1'~#3
+	DO (2015) NEXT
+	DO .1 <- .69
+	PLEASE .2 <- .72
+	DO (40) NEXT
+	DO .69 <- .3
+	DO .69 <- .69~#255
+	PLEASE .55 <- .69
+	DO (80) NEXT
+	DO WRITE IN ,9
+	DO .72 <- ,9 SUB #1
+	PLEASE (2014) NEXT
+(2015)	DO (10) NEXT
+	DO FORGET #1
+	DO (90) NEXT
+	PLEASE .64 <- #0
+	DO .65 <- #1
+	DO (2016) NEXT
+(2016)	DO FORGET #1
+	PLEASE .74 <- '?.64$#35'~'#0$#65535'
+	DO .99 <- '.74~.74'~#1
+	DO .99 <- '?.99$#1'~#3
+	DO (2017) NEXT
+	PLEASE .66 <- ,31 SUB .65
+	DO .67 <- ,32 SUB .65
+	DO (60) NEXT
+	DO .68 <- #0
+	PLEASE (2018) NEXT
+(2018)	DO FORGET #1
+	DO .74 <- '?.68$.67'~'#0$#65535'
+	DO .99 <- '.74~.74'~#1
+	PLEASE .99 <- '?.99$#1'~#3
+	DO (2019) NEXT
+	DO .74 <- .68~#65472
+	DO .99 <- '.74~.74'~#1
+	PLEASE .99 <- '?.99$#2'~#3
+	DO (2020) NEXT
+	DO .1 <- .68
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .73 <- .3
+	DO .55 <- ,24 SUB .73
+	DO (80) NEXT
+	PLEASE (2021) NEXT
+(2020)	DO (10) NEXT
+(2021)	DO FORGET #1
+	DO .1 <- .66
+	PLEASE .2 <- .68
+	DO (40) NEXT
+	DO .73 <- .3
+	DO .1 <- .73
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	DO .55 <- ,30 SUB .73
+	PLEASE (80) NEXT
+	DO .1 <- .68
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .68 <- .3
+	DO (2018) NEXT
+(2019)	DO (10) NEXT
+	DO FORGET #1
+	PLEASE (90) NEXT
+	DO .1 <- .64
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .64 <- .3
+	DO .1 <- .65
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .65 <- .3
+	DO .74 <- '?.65$#11'~'#0$#65535'
+	DO .99 <- '.74~.74'~#1
+	DO .99 <- '?.99$#2'~#3
+	PLEASE (2022) NEXT
+	DO .65 <- #1
+	DO (2023) NEXT
+(2022)	DO (10) NEXT
+(2023)	PLEASE FORGET #1
+	DO (2016) NEXT
+(2017)	DO (10) NEXT
+	DO FORGET #1
+	PLEASE .70 <- #0
+	DO .71 <- #1
+	DO (2024) NEXT
+(2024)	DO FORGET #1
+	PLEASE .74 <- '?.71$#65'~'#0$#65535'
+	DO .99 <- '.74~.74'~#1
+	DO .99 <- '?.99$#1'~#3
+	DO (2025) NEXT
+	PLEASE .73 <- ,25 SUB .71
+	DO .1 <- .73
+	DO .2 <- #1
+	DO (40) NEXT
+	PLEASE .73 <- .3
+	DO .74 <- ,11 SUB .73
+	DO .73 <- '?.74$#255'~'#0$#65535'
+	DO .1 <- .73
+	PLEASE .2 <- #1
+	DO (40) NEXT
+	DO .73 <- .3
+	DO .1 <- .70
+	PLEASE .2 <- .73
+	DO (40) NEXT
+	DO .73 <- .3
+	DO .73 <- .73~#255
+	PLEASE ,12 SUB .71 <- .73
+	DO .70 <- .74
+	DO .1 <- .71
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .71 <- .3
+	DO (2024) NEXT
+(2025)	DO (10) NEXT
+	PLEASE FORGET #1
+	DO .73 <- '?#80$#255'~'#0$#65535'
+	DO .1 <- .73
+	DO .2 <- #1
+	PLEASE (40) NEXT
+	DO .73 <- .3
+	DO .1 <- .70
+	DO .2 <- .73
+	PLEASE (40) NEXT
+	DO .73 <- .3
+	DO .73 <- .73~#255
+	DO ,12 SUB #65 <- .73
+	PLEASE READ OUT ,12
+	DO RESUME #1

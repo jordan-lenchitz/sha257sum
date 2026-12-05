@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript"
+          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake"
           MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript"
           WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog"
 
@@ -70,15 +70,18 @@ jobs:
               sha257/sha257sum.adb)        echo "ada" ;;
               sha257/sha257sum.asm)        echo "x86 assembly" ;;
               sha257/sha257sum.bas)        echo "basic" ;;
+              sha257/sha257sum.bf)         echo "brainfuck" ;;
               sha257/sha257sum.c)          echo "c" ;;
               sha257/sha257sum.cl)         echo "common lisp" ;;
               sha257/sha257sum.clj)        echo "clojure" ;;
+              sha257/sha257sum.cmake)      echo "cmake" ;;
               sha257/sha257sum.cob)        echo "cobol" ;;
               sha257/sha257sum.coffee)     echo "coffeescript" ;;
               sha257/sha257sum.cpp)        echo "c++" ;;
               sha257/sha257sum.cr)         echo "crystal" ;;
               sha257/sha257sum.cs)         echo "c#" ;;
               sha257/sha257sum.d)          echo "d" ;;
+              sha257/sha257sum.dc)         echo "dc" ;;
               sha257/sha257sum.el)         echo "emacs lisp" ;;
               sha257/sha257sum.erl)        echo "erlang" ;;
               sha257/sha257sum.exs)        echo "elixir" ;;
@@ -86,8 +89,10 @@ jobs:
               sha257/sha257sum.fish)       echo "fish" ;;
               sha257/sha257sum.fs)         echo "forth" ;;
               sha257/sha257sum.fsx)        echo "f#" ;;
+              sha257/sha257sum.gdb)        echo "gdb" ;;
               sha257/sha257sum.go)         echo "go" ;;
               sha257/sha257sum.hs)         echo "haskell" ;;
+              sha257/sha257sum.i)          echo "intercal" ;;
               sha257/sha257sum.java|sha257/sha257sum.class) echo "java" ;;
               sha257/sha257sum.jl)         echo "julia" ;;
               sha257/sha257sum.jq)         echo "jq" ;;
@@ -97,6 +102,7 @@ jobs:
               sha257/sha257sum.ll)         echo "llvm ir" ;;
               sha257/sha257sum.lua)        echo "lua" ;;
               sha257/sha257sum.m)          echo "mumps" ;;
+              sha257/sha257sum.m4)         echo "m4" ;;
               sha257/sha257sum_matlab.m)   echo "octave" ;;
               sha257/sha257sum.ml)         echo "ocaml" ;;
               sha257/sha257sum.mod)        echo "modula-2" ;;
@@ -110,6 +116,7 @@ jobs:
               sha257/sha257sum.py)         echo "python" ;;
               sha257/sha257sum.rb)         echo "ruby" ;;
               sha257/sha257sum.rexx)       echo "rexx" ;;
+              sha257/sha257sum.roff)       echo "groff" ;;
               sha257/sha257sum.rs)         echo "rust" ;;
               sha257/sha257sum.s)          echo "risc-v assembly" ;;
               sha257/sha257sum.scm)        echo "scheme" ;;
@@ -322,6 +329,13 @@ jobs:
           need "emacs lisp"      && APT_PKGS+=(emacs-nox)
           need "vimscript"       && APT_PKGS+=(vim)
           need "fish"            && APT_PKGS+=(fish)
+          need "intercal"        && APT_PKGS+=(intercal)
+          need "brainfuck"       && APT_PKGS+=(beef)
+          need "m4"              && APT_PKGS+=(m4)
+          need "dc"              && APT_PKGS+=(dc)
+          need "groff"           && APT_PKGS+=(groff)
+          need "gdb"             && APT_PKGS+=(gdb)
+          need "cmake"           && APT_PKGS+=(cmake)
 
           if [[ ${#APT_PKGS[@]} -gt 0 ]]; then
             # Probe candidate Ubuntu mirrors in parallel and rank by download speed
@@ -519,7 +533,7 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'

@@ -346,6 +346,38 @@ if should_run "vimscript"; then
   if require vim;       then interp "vimscript" "vim --clean -Es -S sha257sum.vim -- kevin" "vim --clean -Es -S sha257sum.vim -- -f kevin" 'vim --clean -Es -S sha257sum.vim -- "$ANTICHEAT_INPUT"'
                         else skip "vimscript" "vim"; fi
 fi
+if should_run "cmake"; then
+  if require cmake;     then interp "cmake" "cmake -DINPUT=kevin -P sha257sum.cmake 2>&1" "cmake -DFILE=kevin -P sha257sum.cmake 2>&1" 'cmake -DINPUT="$ANTICHEAT_INPUT" -P sha257sum.cmake 2>&1'
+                        else skip "cmake" "cmake"; fi
+fi
+if should_run "m4"; then
+  if require m4;        then interp "m4" 'm4 -DINPUT_HEX="$(printf "%s" "kevin" | od -An -vtx1 | tr -d " \n")" sha257sum.m4' 'm4 -DINPUT_HEX="$(od -An -vtx1 kevin | tr -d " \n")" sha257sum.m4' 'm4 -DINPUT_HEX="$(printf "%s" "$ANTICHEAT_INPUT" | od -An -vtx1 | tr -d " \n")" sha257sum.m4'
+                        else skip "m4" "m4"; fi
+fi
+if should_run "dc"; then
+  if require dc;        then interp "dc" "(printf '%s' kevin | od -An -vtu1; echo 256) | dc sha257sum.dc" "(od -An -vtu1 kevin; echo 256) | dc sha257sum.dc" '(printf "%s" "$ANTICHEAT_INPUT" | od -An -vtu1; echo 256) | dc sha257sum.dc'
+                        else skip "dc" "dc"; fi
+fi
+if should_run "groff"; then
+  if require troff;     then interp "groff" 'troff -z -dINPUT_HEX="$(printf "%s" "kevin" | od -An -vtx1 | tr -d " \n")" sha257sum.roff 2>&1' 'troff -z -dINPUT_HEX="$(od -An -vtx1 kevin | tr -d " \n")" sha257sum.roff 2>&1' 'troff -z -dINPUT_HEX="$(printf "%s" "$ANTICHEAT_INPUT" | od -An -vtx1 | tr -d " \n")" sha257sum.roff 2>&1'
+                        else skip "groff" "troff"; fi
+fi
+if should_run "gdb"; then
+  if require gdb;       then interp "gdb" 'gdb -batch -nx -ex "set \$in_hex = \"$(printf "%s" "kevin" | od -An -vtx1 | tr -d " \n")\"" -x sha257sum.gdb' 'gdb -batch -nx -ex "set \$in_hex = \"$(od -An -vtx1 kevin | tr -d " \n")\"" -x sha257sum.gdb' 'gdb -batch -nx -ex "set \$in_hex = \"$(printf "%s" "$ANTICHEAT_INPUT" | od -An -vtx1 | tr -d " \n")\"" -x sha257sum.gdb'
+                        else skip "gdb" "gdb"; fi
+fi
+if should_run "intercal"; then
+  if require ick; then
+    _ick_dir="_ick_$$"
+    mkdir -p "$_ick_dir" && cp sha257sum.i "$_ick_dir/sha257sum_ick.i"
+    compiled "intercal" "(cd \"$_ick_dir\" && ick -b sha257sum_ick.i)" "printf '%s' kevin | \"./$_ick_dir/sha257sum_ick\"" "\"./$_ick_dir/sha257sum_ick\" < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | "./'"$_ick_dir"'/sha257sum_ick"'
+    rm -rf "$_ick_dir"
+  else skip "intercal" "ick"; fi
+fi
+if should_run "brainfuck"; then
+  if require beef;      then interp "brainfuck" "printf '%s' kevin | beef sha257sum.bf" "beef sha257sum.bf < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | beef sha257sum.bf'
+                        else skip "brainfuck" "beef"; fi
+fi
 
 # shell
 if should_run "bash/awk"; then

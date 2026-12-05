@@ -60,6 +60,13 @@ RUN apt-get update && apt-get install -y \
     emacs-nox \
     fish \
     vim \
+    intercal \
+    beef \
+    m4 \
+    dc \
+    groff \
+    gdb \
+    cmake \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v27.0.0/wasmtime-v27.0.0-x86_64-linux.tar.xz -o /tmp/wasmtime.tar.xz \

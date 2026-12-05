@@ -25,15 +25,18 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **algol 68**: `a68g --script sha257sum.a68 "kevin"` or `a68g --script sha257sum.a68 -f kevin`
 - **bash and awk**: `./sha257sum.sh "kevin"` or `./sha257sum.sh -f kevin`
 - **basic**: `yabasic sha257sum.bas -- "kevin"` or `yabasic sha257sum.bas -- -f kevin`
+- **brainfuck**: `printf '%s' "kevin" | beef sha257sum.bf` or `beef sha257sum.bf < kevin`
 - **c**: `gcc sha257sum.c -o sha257sum && ./sha257sum "kevin"`
 - **c++**: `g++ sha257sum.cpp -o sha257sum && ./sha257sum "kevin"`
 - **clojure**: `java -cp /usr/share/java/clojure.jar clojure.main sha257sum.clj "kevin"`
+- **cmake**: `cmake -DINPUT="kevin" -P sha257sum.cmake` or `cmake -DFILE=kevin -P sha257sum.cmake`
 - **coffeescript**: `coffee sha257sum.coffee "kevin"` or `coffee sha257sum.coffee -f kevin`
 - **common lisp**: `sbcl --script sha257sum.cl "kevin"`
 - **crystal**: `crystal build sha257sum.cr -o sha257sum && ./sha257sum "kevin"`
 - **c#**: `dotnet run --project sha257sum.cs "kevin"`
 - **cobol**: `cobc -x sha257sum.cob -o sha257sum "kevin"`
 - **d**: `gdc sha257sum.d -o sha257sum && ./sha257sum "kevin"`
+- **dc**: `(printf '%s' "kevin" | od -An -vtu1; echo 256) | dc sha257sum.dc` or `(od -An -vtu1 kevin; echo 256) | dc sha257sum.dc`
 - **elixir**: `elixir sha257sum.exs "kevin"`
 - **emacs lisp**: `emacs -Q --batch --script sha257sum.el -- "kevin"` or `emacs -Q --batch --script sha257sum.el -- -f kevin`
 - **erlang**: `escript sha257sum.erl "kevin"` or `escript sha257sum.erl -f kevin`
@@ -41,8 +44,11 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **fish**: `fish sha257sum.fish "kevin"` or `fish sha257sum.fish -f kevin`
 - **forth**: `gforth sha257sum.fs "kevin"` or `gforth sha257sum.fs -f kevin`
 - **fortran**: `gfortran sha257sum.f90 -o sha257sum "kevin"`
+- **gdb script**: `gdb -batch -nx -ex 'set $in_hex = "6b6576696e"' -x sha257sum.gdb`
 - **go**: `go run sha257sum.go "kevin"`
+- **groff**: `troff -z -dINPUT_HEX="6b6576696e" sha257sum.roff 2>&1`
 - **haskell**: `ghc sha257sum.hs -o sha257sum && ./sha257sum "kevin"`
+- **intercal**: `cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && printf '%s' "kevin" | /tmp/s`
 - **java**: `javac sha257sum.java && java sha257sum "kevin"`
 - **jq**: `jq -rn --arg input "kevin" -f sha257sum.jq` or `jq -rn --rawfile input kevin -f sha257sum.jq`
 - **julia**: `julia sha257sum.jl "kevin"`
@@ -50,6 +56,7 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **kotlin**: `kotlinc sha257sum.kt -include-runtime -d sha257sum.jar && java -jar sha257sum.jar "kevin"`
 - **llvm ir**: `clang -Wno-override-module sha257sum.ll -o sha257sum && ./sha257sum "kevin"` or `./sha257sum -f kevin`
 - **lua**: `./sha257sum.lua "kevin"`
+- **m4**: `m4 -DINPUT_HEX="6b6576696e" sha257sum.m4` or `m4 -DINPUT="kevin" sha257sum.m4`
 - **matlab**: `sha257sum_matlab('kevin')` or `sha257sum_matlab('kevin', true)`
 - **modula-2**: `gm2 -O2 sha257sum.mod -o sha257sum && ./sha257sum "kevin"` or `./sha257sum -f kevin`
 - **mumps**: `mumps -run sha257sum "kevin"` or `mumps -run sha257sum -f kevin`

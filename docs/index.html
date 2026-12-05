@@ -358,8 +358,8 @@
 
         <div class="section">
             <div class="section-title">ports</div>
-            <p style="margin-bottom: 16px;">sha257sum has been ported to 62 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
-            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 62 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
+            <p style="margin-bottom: 16px;">sha257sum has been ported to 69 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
+            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 69 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
             <div class="ports-grid" id="ports-list">
                 <!-- Port cards will be injected here -->
             </div>
@@ -480,15 +480,18 @@
             { name: "Algol 68", cmd: "a68g --script sha257sum.a68 \"kevin\"", badge: "UNHINGED" },
             { name: "Bash/Awk", cmd: "./sha257sum.sh \"kevin\"", badge: "SURVIVED" },
             { name: "BASIC", cmd: "yabasic sha257sum.bas -- \"kevin\"", badge: "UNHINGED" },
+            { name: "Brainfuck", cmd: "printf '%s' \"kevin\" | beef sha257sum.bf", badge: "UNHINGED" },
             { name: "C", cmd: "gcc sha257sum.c -o sha257sum && ./sha257sum \"kevin\"", badge: "TORMENTED" },
             { name: "C++", cmd: "g++ sha257sum.cpp -o sha257sum && ./sha257sum \"kevin\"", badge: "TORMENTED" },
             { name: "Clojure", cmd: "java -cp /usr/share/java/clojure.jar clojure.main sha257sum.clj \"kevin\"", badge: "TORMENTED" },
+            { name: "CMake", cmd: "cmake -DINPUT=\"kevin\" -P sha257sum.cmake", badge: "UNHINGED" },
             { name: "CoffeeScript", cmd: "coffee sha257sum.coffee \"kevin\"", badge: "SURVIVED" },
             { name: "Common Lisp", cmd: "sbcl --script sha257sum.cl \"kevin\"", badge: "SURVIVED" },
             { name: "Crystal", cmd: "crystal build sha257sum.cr -o sha257sum && ./sha257sum \"kevin\"", badge: "CERTIFIED" },
             { name: "C#", cmd: "dotnet run --project sha257sum.cs \"kevin\"", badge: "SURVIVED" },
             { name: "COBOL", cmd: "cobc -x sha257sum.cob -o sha257sum && ./sha257sum \"kevin\"", badge: "UNHINGED" },
             { name: "D", cmd: "gdc sha257sum.d -o sha257sum && ./sha257sum \"kevin\"", badge: "CERTIFIED" },
+            { name: "dc", cmd: "(printf '%s' \"kevin\" | od -An -vtu1; echo 256) | dc sha257sum.dc", badge: "UNHINGED" },
             { name: "Elixir", cmd: "elixir sha257sum.exs \"kevin\"", badge: "SURVIVED" },
             { name: "Emacs Lisp", cmd: "emacs -Q --batch --script sha257sum.el -- \"kevin\"", badge: "UNHINGED" },
             { name: "Erlang", cmd: "escript sha257sum.erl \"kevin\"", badge: "SURVIVED" },
@@ -496,8 +499,11 @@
             { name: "Fish", cmd: "fish sha257sum.fish \"kevin\"", badge: "SURVIVED" },
             { name: "Forth", cmd: "gforth sha257sum.fs \"kevin\"", badge: "UNHINGED" },
             { name: "Fortran", cmd: "gfortran sha257sum.f90 -o sha257sum \"kevin\"", badge: "UNHINGED" },
+            { name: "GDB Script", cmd: "gdb -batch -nx -ex 'set $in_hex = \"6b6576696e\"' -x sha257sum.gdb", badge: "UNHINGED" },
             { name: "Go", cmd: "go run sha257sum.go \"kevin\"", badge: "CERTIFIED" },
+            { name: "groff", cmd: "troff -z -dINPUT_HEX=\"6b6576696e\" sha257sum.roff 2>&1", badge: "UNHINGED" },
             { name: "Haskell", cmd: "ghc sha257sum.hs -o sha257sum && ./sha257sum \"kevin\"", badge: "SURVIVED" },
+            { name: "INTERCAL", cmd: "cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && printf '%s' \"kevin\" | /tmp/s", badge: "UNHINGED" },
             { name: "Java", cmd: "javac sha257sum.java && java sha257sum \"kevin\"", badge: "TORMENTED" },
             { name: "jq", cmd: "jq -rn --arg input \"kevin\" -f sha257sum.jq", badge: "UNHINGED" },
             { name: "Julia", cmd: "julia sha257sum.jl \"kevin\"", badge: "SURVIVED" },
@@ -505,6 +511,7 @@
             { name: "Kotlin", cmd: "kotlinc sha257sum.kt -include-runtime -d sha257sum.jar && java -jar sha257sum.jar \"kevin\"", badge: "TORMENTED" },
             { name: "LLVM IR", cmd: "clang -Wno-override-module sha257sum.ll -o sha257sum && ./sha257sum \"kevin\"", badge: "UNHINGED" },
             { name: "Lua", cmd: "./sha257sum.lua \"kevin\"", badge: "SURVIVED" },
+            { name: "m4", cmd: "m4 -DINPUT_HEX=\"6b6576696e\" sha257sum.m4", badge: "UNHINGED" },
             { name: "Matlab", cmd: "sha257sum_matlab('kevin')", badge: "UNHINGED" },
             { name: "Modula-2", cmd: "gm2 -O2 sha257sum.mod -o sha257sum && ./sha257sum \"kevin\"", badge: "UNHINGED" },
             { name: "Mumps", cmd: "mumps -run sha257sum \"kevin\"", badge: "UNHINGED" },
