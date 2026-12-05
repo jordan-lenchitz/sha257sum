@@ -363,8 +363,12 @@ if should_run "groff"; then
                         else skip "groff" "troff"; fi
 fi
 if should_run "gdb"; then
-  if require gdb;       then interp "gdb" 'gdb -batch -nx -ex "set \$in_hex = \"$(printf "%s" "kevin" | od -An -vtx1 | tr -d " \n")\"" -x sha257sum.gdb' 'gdb -batch -nx -ex "set \$in_hex = \"$(od -An -vtx1 kevin | tr -d " \n")\"" -x sha257sum.gdb' 'gdb -batch -nx -ex "set \$in_hex = \"$(printf "%s" "$ANTICHEAT_INPUT" | od -An -vtx1 | tr -d " \n")\"" -x sha257sum.gdb'
-                        else skip "gdb" "gdb"; fi
+  if require gdb; then
+    _gdb_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf 'set $in_hex = "%s"\n' "$h" > _gdb_in.gdb; gdb -batch -nx -x _gdb_in.gdb -x sha257sum.gdb; }
+    _gdb_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf 'set $in_hex = "%s"\n' "$h" > _gdb_in.gdb; gdb -batch -nx -x _gdb_in.gdb -x sha257sum.gdb; }
+    interp "gdb" "_gdb_str kevin" "_gdb_file kevin" '_gdb_str "$ANTICHEAT_INPUT"'
+    rm -f _gdb_in.gdb
+  else skip "gdb" "gdb"; fi
 fi
 if should_run "intercal"; then
   if require ick; then
