@@ -19,69 +19,256 @@ on:
         default: 'all'
         type: string
   push:
+    branches:
+      - main
     paths:
       - 'sha257/**'
   pull_request:
     paths:
       - 'sha257/**'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      os_matrix: ${{ steps.detect.outputs.os_matrix }}
+      lang: ${{ steps.detect.outputs.lang }}
+    steps:
+      - uses: actions/checkout@v6
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          fetch-depth: 0
+
+      - name: determine target languages and OS matrix
+        id: detect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_OS: ${{ inputs.os || 'all' }}
+          INPUT_LANG: ${{ inputs.lang || 'all' }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript"
+          MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript"
+          WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog"
+
+          file_to_lang() {
+            case "$1" in
+              sha257/sha257sum.a68)        echo "algol 68" ;;
+              sha257/sha257sum.adb)        echo "ada" ;;
+              sha257/sha257sum.asm)        echo "x86 assembly" ;;
+              sha257/sha257sum.bas)        echo "basic" ;;
+              sha257/sha257sum.c)          echo "c" ;;
+              sha257/sha257sum.cl)         echo "common lisp" ;;
+              sha257/sha257sum.clj)        echo "clojure" ;;
+              sha257/sha257sum.cob)        echo "cobol" ;;
+              sha257/sha257sum.coffee)     echo "coffeescript" ;;
+              sha257/sha257sum.cpp)        echo "c++" ;;
+              sha257/sha257sum.cr)         echo "crystal" ;;
+              sha257/sha257sum.cs)         echo "c#" ;;
+              sha257/sha257sum.d)          echo "d" ;;
+              sha257/sha257sum.el)         echo "emacs lisp" ;;
+              sha257/sha257sum.erl)        echo "erlang" ;;
+              sha257/sha257sum.exs)        echo "elixir" ;;
+              sha257/sha257sum.f90)        echo "fortran" ;;
+              sha257/sha257sum.fish)       echo "fish" ;;
+              sha257/sha257sum.fs)         echo "forth" ;;
+              sha257/sha257sum.fsx)        echo "f#" ;;
+              sha257/sha257sum.go)         echo "go" ;;
+              sha257/sha257sum.hs)         echo "haskell" ;;
+              sha257/sha257sum.java|sha257/sha257sum.class) echo "java" ;;
+              sha257/sha257sum.jl)         echo "julia" ;;
+              sha257/sha257sum.jq)         echo "jq" ;;
+              sha257/sha257sum.js)         echo "node.js" ;;
+              sha257/sha257sum.ksh)        echo "ksh" ;;
+              sha257/sha257sum.kt)         echo "kotlin" ;;
+              sha257/sha257sum.ll)         echo "llvm ir" ;;
+              sha257/sha257sum.lua)        echo "lua" ;;
+              sha257/sha257sum.m)          echo "mumps" ;;
+              sha257/sha257sum_matlab.m)   echo "octave" ;;
+              sha257/sha257sum.ml)         echo "ocaml" ;;
+              sha257/sha257sum.mod)        echo "modula-2" ;;
+              sha257/sha257sum.nim)        echo "nim" ;;
+              sha257/sha257sum.pas)        echo "pascal" ;;
+              sha257/sha257sum.php)        echo "php" ;;
+              sha257/sha257sum.pl)         echo "perl" ;;
+              sha257/sha257sum.pro)        echo "prolog" ;;
+              sha257/sha257sum.ps)         echo "postscript" ;;
+              sha257/sha257sum.ps1)        echo "powershell" ;;
+              sha257/sha257sum.py)         echo "python" ;;
+              sha257/sha257sum.rb)         echo "ruby" ;;
+              sha257/sha257sum.rexx)       echo "rexx" ;;
+              sha257/sha257sum.rs)         echo "rust" ;;
+              sha257/sha257sum.s)          echo "risc-v assembly" ;;
+              sha257/sha257sum.scm)        echo "scheme" ;;
+              sha257/sha257sum.sed)        echo "sed" ;;
+              sha257/sha257sum.sh)         echo "bash/awk" ;;
+              sha257/sha257sum.sol)        echo "solidity" ;;
+              sha257/sha257sum.sql)        echo "sqlite" ;;
+              sha257/sha257sum.st)         echo "smalltalk" ;;
+              sha257/sha257sum.swift)      echo "swift" ;;
+              sha257/sha257sum.tcl)        echo "tcl" ;;
+              sha257/sha257sum.ts)         echo "typescript" ;;
+              sha257/sha257sum.v)          echo "verilog" ;;
+              sha257/sha257sum.vala)       echo "vala" ;;
+              sha257/sha257sum.vhd)        echo "vhdl" ;;
+              sha257/sha257sum.vim)        echo "vimscript" ;;
+              sha257/sha257sum.wat)        echo "webassembly" ;;
+              sha257/sha257sum.zig)        echo "zig" ;;
+              *)                           echo "" ;;
+            esac
+          }
+
+          LANG_LIST="all"
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            # Trim spaces around commas while preserving spaces inside names like "emacs lisp"
+            LANG_LIST=$(printf '%s' "$INPUT_LANG" | sed -E 's/[[:space:]]*,[[:space:]]*/,/g; s/^[[:space:]]+//; s/[[:space:]]+$//')
+            [[ -z "$LANG_LIST" ]] && LANG_LIST="all"
+          else
+            if [[ "$EVENT_NAME" == "pull_request" && -n "$PR_BASE_SHA" && -n "$PR_HEAD_SHA" ]]; then
+              CHANGED=$(git diff --name-only "$PR_BASE_SHA" "$PR_HEAD_SHA")
+            elif [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              CHANGED=$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")
+            else
+              CHANGED=$(git diff-tree --no-commit-id --name-only -r "$HEAD_SHA")
+            fi
+
+            echo "Changed files:"
+            echo "$CHANGED"
+
+            FORCE_ALL=0
+            FOUND=()
+            while IFS= read -r f; do
+              [[ -z "$f" ]] && continue
+              if [[ "$f" == "test.sh" ]]; then
+                FORCE_ALL=1
+                break
+              fi
+              if [[ "$f" == sha257/* ]]; then
+                l=$(file_to_lang "$f")
+                if [[ -z "$l" ]]; then
+                  echo "Unmapped sha257 file '$f' -> falling back to all languages"
+                  FORCE_ALL=1
+                  break
+                fi
+                FOUND+=("$l")
+              fi
+            done <<< "$CHANGED"
+
+            if [[ "$FORCE_ALL" -eq 0 && ${#FOUND[@]} -gt 0 ]]; then
+              LANG_LIST=$(printf '%s\n' "${FOUND[@]}" | awk '!seen[$0]++' | paste -sd ',' -)
+            fi
+          fi
+
+          # Build OS matrix
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && "$INPUT_OS" != "all" ]]; then
+            OS_MATRIX="[\"$INPUT_OS\"]"
+          elif [[ "$LANG_LIST" == "all" ]]; then
+            OS_MATRIX='["ubuntu-24.04","macos-latest","windows-latest"]'
+          else
+            OSES=()
+            has_any() {
+              local supported=",$1,"
+              local IFS=','
+              for item in $LANG_LIST; do
+                if [[ "$supported" == *",$item,"* ]]; then
+                  return 0
+                fi
+              done
+              return 1
+            }
+            has_any "$UBUNTU_LANGS"  && OSES+=('"ubuntu-24.04"')
+            has_any "$MACOS_LANGS"   && OSES+=('"macos-latest"')
+            has_any "$WINDOWS_LANGS" && OSES+=('"windows-latest"')
+            if [[ ${#OSES[@]} -eq 0 ]]; then
+              OSES=('"ubuntu-24.04"')
+            fi
+            OS_MATRIX="[$(IFS=','; echo "${OSES[*]}")]"
+          fi
+
+          echo "Planned lang=$LANG_LIST"
+          echo "Planned os_matrix=$OS_MATRIX"
+          echo "lang=$LANG_LIST" >> "$GITHUB_OUTPUT"
+          echo "os_matrix=$OS_MATRIX" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: plan
+    if: needs.plan.outputs.os_matrix != '[]'
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ (inputs.os && inputs.os != 'all') && fromJSON(format('["{0}"]', inputs.os)) || fromJSON('["ubuntu-24.04", "macos-latest", "windows-latest"]') }}
+        os: ${{ fromJSON(needs.plan.outputs.os_matrix) }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
+    env:
+      ONLY_RUN: ${{ needs.plan.outputs.lang }}
 
     steps:
       - uses: actions/checkout@v6
 
-      # --- language runtimes (cross-platform) ---
+      # --- language runtimes (cross-platform, gated on ONLY_RUN) ---
 
       - uses: actions/setup-go@v6
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',go,')
         with:
           go-version: stable
           cache: false
 
       - uses: actions/setup-node@v6
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',node.js,') || contains(format(',{0},', needs.plan.outputs.lang), ',typescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',coffeescript,')
         with:
           node-version: lts/*
 
       - uses: actions/setup-java@v5
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',java,') || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,') || contains(format(',{0},', needs.plan.outputs.lang), ',clojure,')
         with:
           distribution: temurin
           java-version: '21'
 
       - uses: actions/setup-dotnet@v5
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',c#,') || contains(format(',{0},', needs.plan.outputs.lang), ',f#,')
         with:
           dotnet-version: '8.x'
 
       - uses: ruby/setup-ruby@v1
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',ruby,')
         with:
           ruby-version: '3.3'
           windows-toolchain: none
 
       - uses: haskell-actions/setup@v2
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',haskell,')
         with:
           ghc-version: latest
           cabal-update: false
 
       - uses: dtolnay/rust-toolchain@stable
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',rust,')
 
       - name: setup swift (linux only — pre-installed on macos, n/a on windows)
         uses: swift-actions/setup-swift@v2
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && (needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',swift,'))
 
       - name: install ts-node & coffeescript
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',typescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',coffeescript,')
         run: npm install -g ts-node typescript@^5 coffeescript
 
       - name: install kotlin
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,')
         env:
           KOTLIN_VERSION: '2.0.21'
         run: |
@@ -89,120 +276,198 @@ jobs:
           unzip -q kotlin.zip -d "$RUNNER_TEMP/kotlin"
           echo "$RUNNER_TEMP/kotlin/kotlinc/bin" >> "$GITHUB_PATH"
 
-      # --- os-specific package installs ---
+      # --- os-specific package installs (gated on ONLY_RUN) ---
 
       - name: install tools (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          # Probe candidate Ubuntu mirrors in parallel and rank by download speed
-          source /etc/os-release
-          PROBE_PATH="dists/${VERSION_CODENAME}/main/binary-amd64/Packages.gz"
-          CANDIDATES=(
-            "http://azure.archive.ubuntu.com/ubuntu"
-            "http://us-east-1.ec2.archive.ubuntu.com/ubuntu"
-            "http://us-east-2.ec2.archive.ubuntu.com/ubuntu"
-            "http://us-west-1.ec2.archive.ubuntu.com/ubuntu"
-            "http://us-west-2.ec2.archive.ubuntu.com/ubuntu"
-            "http://us.archive.ubuntu.com/ubuntu"
-            "http://archive.ubuntu.com/ubuntu"
-          )
-          if [[ -f /etc/apt/apt-mirrors.txt ]]; then
-            while IFS= read -r m; do
-              m="${m%%[[:space:]]*}"
-              if [[ -n "$m" && "$m" != \#* ]]; then
-                CANDIDATES+=("${m%/}")
-              fi
-            done < /etc/apt/apt-mirrors.txt
-          fi
-          mapfile -t CANDIDATES < <(printf '%s\n' "${CANDIDATES[@]}" | awk '!seen[$0]++')
+          need() { [[ "$ONLY_RUN" == "all" || ",$ONLY_RUN," == *",$1,"* ]]; }
 
-          PROBE_DIR=$(mktemp -d)
-          for i in "${!CANDIDATES[@]}"; do
-            m="${CANDIDATES[$i]}"
-            (
-              out=$(curl -fsS --connect-timeout 2 --max-time 4 -o /dev/null -w '%{http_code} %{size_download} %{speed_download}' "${m}/${PROBE_PATH}" 2>/dev/null) || out="0 0 0"
-              read -r code size speed <<< "$out"
-              if [[ "$code" == "200" && "${size%%.*}" -gt 100000 ]]; then
-                printf '%s %s\n' "${speed%%.*}" "$m" > "${PROBE_DIR}/${i}"
-              fi
-            ) &
-          done
-          wait
+          APT_PKGS=()
+          need "fortran"         && APT_PKGS+=(gfortran)
+          need "ada"             && APT_PKGS+=(gnat)
+          need "cobol"           && APT_PKGS+=(gnucobol)
+          need "prolog"          && APT_PKGS+=(swi-prolog-nox)
+          need "lua"             && APT_PKGS+=(lua5.4)
+          need "php"             && APT_PKGS+=(php-cli)
+          (need "octave" || need "matlab") && APT_PKGS+=(octave)
+          need "mumps"           && APT_PKGS+=(file wget)
+          need "ksh"             && APT_PKGS+=(ksh)
+          need "powershell"      && APT_PKGS+=(wget)
+          need "d"               && APT_PKGS+=(gdc)
+          need "pascal"          && APT_PKGS+=(fp-compiler)
+          need "nim"             && APT_PKGS+=(nim)
+          need "crystal"         && APT_PKGS+=(crystal libgc-dev libevent-dev)
+          need "common lisp"     && APT_PKGS+=(sbcl)
+          need "elixir"          && APT_PKGS+=(elixir)
+          need "erlang"          && APT_PKGS+=(erlang-base)
+          need "clojure"         && APT_PKGS+=(clojure)
+          need "tcl"             && APT_PKGS+=(tcl)
+          need "basic"           && APT_PKGS+=(yabasic)
+          need "x86 assembly"    && APT_PKGS+=(nasm)
+          need "verilog"         && APT_PKGS+=(iverilog)
+          need "forth"           && APT_PKGS+=(gforth)
+          need "ocaml"           && APT_PKGS+=(ocaml-nox)
+          need "scheme"          && APT_PKGS+=(guile-3.0)
+          need "vala"            && APT_PKGS+=(valac)
+          need "jq"              && APT_PKGS+=(jq)
+          need "sqlite"          && APT_PKGS+=(sqlite3)
+          need "llvm ir"         && APT_PKGS+=(clang)
+          need "postscript"      && APT_PKGS+=(ghostscript)
+          need "vhdl"            && APT_PKGS+=(ghdl)
+          need "algol 68"        && APT_PKGS+=(algol68g)
+          need "risc-v assembly" && APT_PKGS+=(binutils-riscv64-linux-gnu qemu-user)
+          need "modula-2"        && APT_PKGS+=(gm2)
+          need "rexx"            && APT_PKGS+=(regina-rexx)
+          need "emacs lisp"      && APT_PKGS+=(emacs-nox)
+          need "vimscript"       && APT_PKGS+=(vim)
+          need "fish"            && APT_PKGS+=(fish)
 
-          RANKED=$(cat "${PROBE_DIR}"/* 2>/dev/null | awk '$1+0 > 0' | sort -rn || true)
-          rm -rf "$PROBE_DIR"
-          if [[ -n "$RANKED" ]]; then
-            echo "Ubuntu mirror speeds (bytes/s):"
-            echo "$RANKED"
-            BEST_MIRROR=$(awk 'NR==1 {print $2}' <<< "$RANKED")
+          if [[ ${#APT_PKGS[@]} -gt 0 ]]; then
+            # Probe candidate Ubuntu mirrors in parallel and rank by download speed
+            source /etc/os-release
+            PROBE_PATH="dists/${VERSION_CODENAME}/main/binary-amd64/Packages.gz"
+            CANDIDATES=(
+              "http://azure.archive.ubuntu.com/ubuntu"
+              "http://us-east-1.ec2.archive.ubuntu.com/ubuntu"
+              "http://us-east-2.ec2.archive.ubuntu.com/ubuntu"
+              "http://us-west-1.ec2.archive.ubuntu.com/ubuntu"
+              "http://us-west-2.ec2.archive.ubuntu.com/ubuntu"
+              "http://us.archive.ubuntu.com/ubuntu"
+              "http://archive.ubuntu.com/ubuntu"
+            )
             if [[ -f /etc/apt/apt-mirrors.txt ]]; then
-              awk '{printf "%s\tpriority:%d\n", $2, NR}' <<< "$RANKED" | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
-            elif [[ -f /etc/apt/sources.list.d/ubuntu.sources ]]; then
-              sudo sed -i -E "s|^URIs: https?://[^ ]*archive\.ubuntu\.com/ubuntu/?|URIs: ${BEST_MIRROR}|" /etc/apt/sources.list.d/ubuntu.sources
+              while IFS= read -r m; do
+                m="${m%%[[:space:]]*}"
+                if [[ -n "$m" && "$m" != \#* ]]; then
+                  CANDIDATES+=("${m%/}")
+                fi
+              done < /etc/apt/apt-mirrors.txt
             fi
+            mapfile -t CANDIDATES < <(printf '%s\n' "${CANDIDATES[@]}" | awk '!seen[$0]++')
+
+            PROBE_DIR=$(mktemp -d)
+            for i in "${!CANDIDATES[@]}"; do
+              m="${CANDIDATES[$i]}"
+              (
+                out=$(curl -fsS --connect-timeout 2 --max-time 4 -o /dev/null -w '%{http_code} %{size_download} %{speed_download}' "${m}/${PROBE_PATH}" 2>/dev/null) || out="0 0 0"
+                read -r code size speed <<< "$out"
+                if [[ "$code" == "200" && "${size%%.*}" -gt 100000 ]]; then
+                  printf '%s %s\n' "${speed%%.*}" "$m" > "${PROBE_DIR}/${i}"
+                fi
+              ) &
+            done
+            wait
+
+            RANKED=$(cat "${PROBE_DIR}"/* 2>/dev/null | awk '$1+0 > 0' | sort -rn || true)
+            rm -rf "$PROBE_DIR"
+            if [[ -n "$RANKED" ]]; then
+              echo "Ubuntu mirror speeds (bytes/s):"
+              echo "$RANKED"
+              BEST_MIRROR=$(awk 'NR==1 {print $2}' <<< "$RANKED")
+              if [[ -f /etc/apt/apt-mirrors.txt ]]; then
+                awk '{printf "%s\tpriority:%d\n", $2, NR}' <<< "$RANKED" | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+              elif [[ -f /etc/apt/sources.list.d/ubuntu.sources ]]; then
+                sudo sed -i -E "s|^URIs: https?://[^ ]*archive\.ubuntu\.com/ubuntu/?|URIs: ${BEST_MIRROR}|" /etc/apt/sources.list.d/ubuntu.sources
+              fi
+            fi
+
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends "${APT_PKGS[@]}"
           fi
 
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            gfortran gnat gnucobol swi-prolog-nox lua5.4 php-cli octave \
-            file ksh wget gdc fp-compiler nim crystal libgc-dev libevent-dev \
-            sbcl elixir clojure tcl yabasic nasm iverilog gforth ocaml-nox guile-3.0 valac \
-            jq sqlite3 clang ghostscript ghdl algol68g binutils-riscv64-linux-gnu qemu-user gm2 regina-rexx emacs-nox vim fish
-          sudo ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
-          # Install PowerShell (only if not already pre-installed on runner)
-          if ! command -v pwsh &>/dev/null; then
+          if need "lua"; then
+            sudo ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
+          fi
+
+          if need "powershell" && ! command -v pwsh &>/dev/null; then
+            source /etc/os-release
             wget -q "https://packages.microsoft.com/config/ubuntu/${VERSION_ID}/packages-microsoft-prod.deb"
             sudo dpkg -i packages-microsoft-prod.deb
             rm packages-microsoft-prod.deb
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends powershell
           fi
-          # Install YottaDB (MUMPS)
-          mkdir /tmp/ydb && cd /tmp/ydb
-          wget https://gitlab.com/YottaDB/DB/YDB/raw/master/sr_unix/ydbinstall.sh
-          chmod +x ydbinstall.sh
-          sudo ./ydbinstall.sh --utf8 default
-          # Find the installation directory (e.g., /usr/local/lib/yottadb/r206)
-          YDB_DIR=$(ls -d /usr/local/lib/yottadb/r* | head -n 1)
-          sudo ln -sf "$YDB_DIR/mumps" /usr/local/bin/mumps
-          sudo ln -sf "$YDB_DIR/yottadb" /usr/local/bin/yottadb
-          # Install Zig
-          curl -L https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz -o zig.tar.xz
-          tar -xJf zig.tar.xz
-          sudo mv zig-linux-x86_64-0.13.0 /usr/local/zig
-          sudo ln -s /usr/local/zig/zig /usr/local/bin/zig
-          # Install Julia
-          curl -L https://julialang-s3.julialang.org/bin/linux/x64/1.10/julia-1.10.4-linux-x86_64.tar.gz -o julia.tar.gz
-          tar -xzf julia.tar.gz
-          sudo mv julia-1.10.4 /usr/local/julia
-          sudo ln -s /usr/local/julia/bin/julia /usr/local/bin/julia
-          # Install Wasmtime
-          curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v27.0.0/wasmtime-v27.0.0-x86_64-linux.tar.xz -o wasmtime.tar.xz
-          tar -xJf wasmtime.tar.xz
-          sudo mv wasmtime-v27.0.0-x86_64-linux/wasmtime /usr/local/bin/wasmtime
-          # Install Solidity (solc) and go-ethereum EVM
-          sudo curl -fsSL https://github.com/argotorg/solidity/releases/download/v0.8.28/solc-static-linux -o /usr/local/bin/solc
-          sudo chmod +x /usr/local/bin/solc
-          curl -fsSL https://gethstore.blob.core.windows.net/builds/geth-alltools-linux-amd64-1.17.10-1df30b18.tar.gz -o geth-alltools.tar.gz
-          tar -xzf geth-alltools.tar.gz --wildcards '*/evm' -O | sudo tee /usr/local/bin/evm >/dev/null
-          sudo chmod +x /usr/local/bin/evm
-          rm -f geth-alltools.tar.gz
-          # Install Pharo 12 (Smalltalk)
-          sudo mkdir -p /opt/pharo
-          (cd /opt/pharo && curl -fsSL https://get.pharo.org/64/120+vm | sudo bash)
-          sudo chmod a+rw /opt/pharo/Pharo.changes
-          sudo ln -sf /opt/pharo/pharo /usr/local/bin/pharo
+
+          if need "mumps"; then
+            mkdir /tmp/ydb
+            (
+              cd /tmp/ydb
+              wget https://gitlab.com/YottaDB/DB/YDB/raw/master/sr_unix/ydbinstall.sh
+              chmod +x ydbinstall.sh
+              sudo ./ydbinstall.sh --utf8 default
+            )
+            YDB_DIR=$(ls -d /usr/local/lib/yottadb/r* | head -n 1)
+            sudo ln -sf "$YDB_DIR/mumps" /usr/local/bin/mumps
+            sudo ln -sf "$YDB_DIR/yottadb" /usr/local/bin/yottadb
+          fi
+
+          if need "zig"; then
+            curl -L https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz -o zig.tar.xz
+            tar -xJf zig.tar.xz
+            sudo mv zig-linux-x86_64-0.13.0 /usr/local/zig
+            sudo ln -s /usr/local/zig/zig /usr/local/bin/zig
+          fi
+
+          if need "julia"; then
+            curl -L https://julialang-s3.julialang.org/bin/linux/x64/1.10/julia-1.10.4-linux-x86_64.tar.gz -o julia.tar.gz
+            tar -xzf julia.tar.gz
+            sudo mv julia-1.10.4 /usr/local/julia
+            sudo ln -s /usr/local/julia/bin/julia /usr/local/bin/julia
+          fi
+
+          if need "webassembly"; then
+            curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v27.0.0/wasmtime-v27.0.0-x86_64-linux.tar.xz -o wasmtime.tar.xz
+            tar -xJf wasmtime.tar.xz
+            sudo mv wasmtime-v27.0.0-x86_64-linux/wasmtime /usr/local/bin/wasmtime
+          fi
+
+          if need "solidity"; then
+            sudo curl -fsSL https://github.com/argotorg/solidity/releases/download/v0.8.28/solc-static-linux -o /usr/local/bin/solc
+            sudo chmod +x /usr/local/bin/solc
+            curl -fsSL https://gethstore.blob.core.windows.net/builds/geth-alltools-linux-amd64-1.17.10-1df30b18.tar.gz -o geth-alltools.tar.gz
+            tar -xzf geth-alltools.tar.gz --wildcards '*/evm' -O | sudo tee /usr/local/bin/evm >/dev/null
+            sudo chmod +x /usr/local/bin/evm
+            rm -f geth-alltools.tar.gz
+          fi
+
+          if need "smalltalk"; then
+            sudo mkdir -p /opt/pharo
+            (cd /opt/pharo && curl -fsSL https://get.pharo.org/64/120+vm | sudo bash)
+            sudo chmod a+rw /opt/pharo/Pharo.changes
+            sudo ln -sf /opt/pharo/pharo /usr/local/bin/pharo
+          fi
 
       - name: install tools (macos)
         if: runner.os == 'macOS'
         run: |
-          brew install lua swi-prolog gcc php icarus-verilog gforth sqlite ghostscript wasmtime erlang
-          echo "$(brew --prefix sqlite)/bin" >> "$GITHUB_PATH"
-          # gcc provides versioned gfortran (e.g. gfortran-14) — create bare symlink
-          gf=$(ls /opt/homebrew/bin/gfortran-* 2>/dev/null | sort -V | tail -1)
-          if [[ -n "$gf" ]]; then ln -sf "$gf" /opt/homebrew/bin/gfortran; fi
-          # tclsh is pre-installed on macOS, but fall back to homebrew tcl-tk if absent
-          if ! command -v tclsh &>/dev/null; then
+          need() { [[ "$ONLY_RUN" == "all" || ",$ONLY_RUN," == *",$1,"* ]]; }
+
+          BREW_PKGS=()
+          need "lua"         && BREW_PKGS+=(lua)
+          need "prolog"      && BREW_PKGS+=(swi-prolog)
+          need "fortran"     && BREW_PKGS+=(gcc)
+          need "php"         && BREW_PKGS+=(php)
+          need "verilog"     && BREW_PKGS+=(icarus-verilog)
+          need "forth"       && BREW_PKGS+=(gforth)
+          need "sqlite"      && BREW_PKGS+=(sqlite)
+          need "postscript"  && BREW_PKGS+=(ghostscript)
+          need "webassembly" && BREW_PKGS+=(wasmtime)
+          need "erlang"      && BREW_PKGS+=(erlang)
+
+          if [[ ${#BREW_PKGS[@]} -gt 0 ]]; then
+            brew install "${BREW_PKGS[@]}"
+          fi
+          if need "sqlite"; then
+            echo "$(brew --prefix sqlite)/bin" >> "$GITHUB_PATH"
+          fi
+          if need "fortran"; then
+            # gcc provides versioned gfortran (e.g. gfortran-14) — create bare symlink
+            gf=$(ls /opt/homebrew/bin/gfortran-* 2>/dev/null | sort -V | tail -1)
+            if [[ -n "$gf" ]]; then ln -sf "$gf" /opt/homebrew/bin/gfortran; fi
+          fi
+          if need "tcl" && ! command -v tclsh &>/dev/null; then
+            # tclsh is pre-installed on macOS, but fall back to homebrew tcl-tk if absent
             brew install tcl-tk
             echo "$(brew --prefix tcl-tk)/bin" >> "$GITHUB_PATH"
           fi
@@ -212,20 +477,38 @@ jobs:
       - name: install tools (windows)
         if: runner.os == 'Windows'
         run: |
+          need() { [[ "$ONLY_RUN" == "all" || ",$ONLY_RUN," == *",$1,"* ]]; }
+
           # gcc/g++/gfortran from mingw64 (pre-installed); php pre-installed on runner
-          # lua53 provides 5.3+ bitwise operators used in sha257sum.lua (choco 'lua' may default to 5.1)
-          choco install -y lua53 swi-prolog sqlite ghostscript erlang --no-progress || choco install -y lua swi-prolog sqlite ghostscript erlang --no-progress
-          # lua53 deploys to chocolatey/lib/lua53/tools without a bin shim; swi-prolog installs to Program Files/swipl/bin
-          echo "C:/ProgramData/chocolatey/lib/lua53/tools" >> "$GITHUB_PATH"
-          echo "C:/Program Files/swipl/bin" >> "$GITHUB_PATH"
+          CHOCO_PKGS=()
+          need "prolog"     && CHOCO_PKGS+=(swi-prolog)
+          need "sqlite"     && CHOCO_PKGS+=(sqlite)
+          need "postscript" && CHOCO_PKGS+=(ghostscript)
+          need "erlang"     && CHOCO_PKGS+=(erlang)
+
+          if need "lua"; then
+            # lua53 provides 5.3+ bitwise operators used in sha257sum.lua (choco 'lua' may default to 5.1)
+            choco install -y lua53 --no-progress || choco install -y lua --no-progress
+            echo "C:/ProgramData/chocolatey/lib/lua53/tools" >> "$GITHUB_PATH"
+          fi
+          if [[ ${#CHOCO_PKGS[@]} -gt 0 ]]; then
+            choco install -y "${CHOCO_PKGS[@]}" --no-progress
+          fi
+          if need "prolog"; then
+            echo "C:/Program Files/swipl/bin" >> "$GITHUB_PATH"
+          fi
           echo "C:/ProgramData/chocolatey/bin" >> "$GITHUB_PATH"
-          for d in "/c/Program Files/gs"/gs*/bin "/c/Program Files/Erlang OTP/bin" "/c/Program Files"/erl*/bin; do
-            if [[ -d "$d" ]]; then cygpath -w "$d" >> "$GITHUB_PATH"; fi
-          done
-          curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v27.0.0/wasmtime-v27.0.0-x86_64-windows.zip -o wasmtime.zip
-          unzip -q wasmtime.zip -d "$RUNNER_TEMP/wasmtime"
-          echo "$RUNNER_TEMP/wasmtime/wasmtime-v27.0.0-x86_64-windows" >> "$GITHUB_PATH"
-          # Ensure python3 alias exists on Windows if only python.exe is present
+          if need "postscript" || need "erlang"; then
+            for d in "/c/Program Files/gs"/gs*/bin "/c/Program Files/Erlang OTP/bin" "/c/Program Files"/erl*/bin; do
+              if [[ -d "$d" ]]; then cygpath -w "$d" >> "$GITHUB_PATH"; fi
+            done
+          fi
+          if need "webassembly"; then
+            curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v27.0.0/wasmtime-v27.0.0-x86_64-windows.zip -o wasmtime.zip
+            unzip -q wasmtime.zip -d "$RUNNER_TEMP/wasmtime"
+            echo "$RUNNER_TEMP/wasmtime/wasmtime-v27.0.0-x86_64-windows" >> "$GITHUB_PATH"
+          fi
+          # Ensure python3 alias exists on Windows if only python.exe is present (test.sh uses python3 for anti-cheat)
           if ! command -v python3 &>/dev/null && command -v python &>/dev/null; then
             cp "$(command -v python)" "$(dirname "$(command -v python)")/python3.exe"
           fi
@@ -253,6 +536,4 @@ jobs:
       # --- run it ---
 
       - name: run tests
-        env:
-          ONLY_RUN: ${{ inputs.lang || 'all' }}
         run: bash test.sh
