@@ -355,7 +355,7 @@ if should_run "m4"; then
                         else skip "m4" "m4"; fi
 fi
 if should_run "dc"; then
-  if require dc;        then interp "dc" "(printf '%s' kevin | od -An -vtu1; echo 256) | dc sha257sum.dc" "(od -An -vtu1 kevin; echo 256) | dc sha257sum.dc" '(printf "%s" "$ANTICHEAT_INPUT" | od -An -vtu1; echo 256) | dc sha257sum.dc'
+  if require dc;        then interp "dc" "(printf '%s' kevin | od -An -vtu1 | awk '{for(i=1;i<=NF;i++) print \$i}'; echo 256) | dc sha257sum.dc" "(od -An -vtu1 kevin | awk '{for(i=1;i<=NF;i++) print \$i}'; echo 256) | dc sha257sum.dc" '(printf "%s" "$ANTICHEAT_INPUT" | od -An -vtu1 | awk "{for(i=1;i<=NF;i++) print \$i}"; echo 256) | dc sha257sum.dc'
                         else skip "dc" "dc"; fi
 fi
 if should_run "groff"; then
