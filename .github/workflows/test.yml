@@ -60,9 +60,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda"
-          MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript"
-          WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog"
+          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace"
+          MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript"
+          WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog"
 
           file_to_lang() {
             case "$1" in
@@ -134,6 +134,11 @@ jobs:
               sha257/sha257sum.tcl)        echo "tcl" ;;
               sha257/sha257sum.ts)         echo "typescript" ;;
               sha257/sha257sum.unl)        echo "unlambda" ;;
+              sha257/sha257sum.djs)        echo "dogescript" ;;
+              sha257/sha257sum.lol)        echo "lolcode" ;;
+              sha257/sha257sum.emojic)     echo "emojicode" ;;
+              sha257/sha257sum.jsfuck)     echo "jsfuck" ;;
+              sha257/sha257sum.ws)         echo "whitespace" ;;
               sha257/sha257sum.v)          echo "verilog" ;;
               sha257/sha257sum.vala)       echo "vala" ;;
               sha257/sha257sum.vhd)        echo "vhdl" ;;
@@ -311,7 +316,7 @@ jobs:
           cache: false
 
       - uses: actions/setup-node@v6
-        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',node.js,') || contains(format(',{0},', needs.plan.outputs.lang), ',typescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',coffeescript,')
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',node.js,') || contains(format(',{0},', needs.plan.outputs.lang), ',typescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',coffeescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',dogescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',jsfuck,')
         with:
           node-version: lts/*
 
@@ -345,9 +350,9 @@ jobs:
         uses: swift-actions/setup-swift@v2
         if: runner.os == 'Linux' && (needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',swift,'))
 
-      - name: install ts-node & coffeescript
-        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',typescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',coffeescript,')
-        run: npm install -g ts-node typescript@^5 coffeescript
+      - name: install ts-node, coffeescript & dogescript
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',typescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',coffeescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',dogescript,')
+        run: npm install -g ts-node typescript@^5 coffeescript dogescript
 
       - name: install kotlin
         if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,')
@@ -479,6 +484,35 @@ jobs:
             gcc -O3 -include stdlib.h -include string.h -include unistd.h -Wno-implicit-function-declaration -Wno-return-type /tmp/mandelson-unlambda.c -o /tmp/unlambda
             sudo install -m 755 /tmp/unlambda /usr/local/bin/unlambda
             rm -f /tmp/mandelson-unlambda.c /tmp/unlambda
+          fi
+
+          if need "lolcode"; then
+            sudo apt-get install -y -qq libreadline-dev
+            git clone --depth 1 https://github.com/justinmeza/lci.git /tmp/lci
+            cmake -S /tmp/lci -B /tmp/lci/build
+            cmake --build /tmp/lci/build
+            sudo install -m 755 /tmp/lci/build/lci /usr/local/bin/lci
+            rm -rf /tmp/lci
+          fi
+
+          if need "emojicode"; then
+            curl -fsSL http://ftp.debian.org/debian/pool/main/n/ncurses/libtinfo5_6.4-4_amd64.deb -o /tmp/libtinfo5.deb
+            sudo dpkg -i /tmp/libtinfo5.deb
+            rm -f /tmp/libtinfo5.deb
+            curl -fsSL https://github.com/emojicode/emojicode/releases/download/v1.0-beta.2/Emojicode-1.0-beta.2-Linux-x86_64.tar.gz -o /tmp/emojicode.tar.gz
+            tar -xzf /tmp/emojicode.tar.gz -C /tmp
+            sudo install -m 755 /tmp/Emojicode-1.0-beta.2-Linux-x86_64/emojicodec /usr/local/bin/emojicodec
+            sudo mkdir -p /usr/local/EmojicodePackages /usr/local/include/emojicode
+            sudo cp -r /tmp/Emojicode-1.0-beta.2-Linux-x86_64/packages/* /usr/local/EmojicodePackages/
+            sudo cp -r /tmp/Emojicode-1.0-beta.2-Linux-x86_64/include/* /usr/local/include/emojicode/
+            rm -rf /tmp/emojicode.tar.gz /tmp/Emojicode-1.0-beta.2-Linux-x86_64
+          fi
+
+          if need "whitespace"; then
+            git clone --depth 1 https://github.com/wspace/wspace.git /tmp/wspace
+            g++ -O3 /tmp/wspace/wspace.cpp -o /tmp/wspace_bin
+            sudo install -m 755 /tmp/wspace_bin /usr/local/bin/wspace
+            rm -rf /tmp/wspace /tmp/wspace_bin
           fi
 
           if need "powershell" && ! command -v pwsh &>/dev/null; then
@@ -620,19 +654,19 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'
         run: |
           # ksh/tclsh are pre-installed on macos runners; ada/mumps/octave/vhdl excluded (ghdl cask disabled by gatekeeper)
-          echo "MUST_RUN=c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,powershell,prolog" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,powershell,prolog" >> "$GITHUB_ENV"
 
       - name: set required langs (windows)
         if: runner.os == 'Windows'
         run: |
           # swift/ada/ksh/mumps/tcl: not conveniently available on windows — genuinely excluded
-          echo "MUST_RUN=c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,powershell,prolog" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,powershell,prolog" >> "$GITHUB_ENV"
 
       # --- run it ---
 

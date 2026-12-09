@@ -395,9 +395,9 @@
 
         <div class="section">
             <div class="section-title">ports</div>
-            <p style="margin-bottom: 10px;">sha257sum has been ported to 75 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
+            <p style="margin-bottom: 10px;">sha257sum has been ported to 80 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
             <p class="ports-note">note: run from <code>sha257/</code> (<code>cd sha257</code>). commands omit <code>./</code> for readability — <code>chmod +x</code> scripts and prefix <code>./</code> (or add <code>.</code> to <code>PATH</code>) as needed. for file mode, run <code>touch kevin</code> first.</p>
-            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 75 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
+            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 80 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
             <div class="ports-grid" id="ports-list">
                 <!-- Port cards will be injected here -->
             </div>
@@ -532,8 +532,10 @@
             { name: "Csound", cmd: "csound -n -m0 -d --omacro:INPUT_HEX=\"6b6576696e\" sha257sum.csd", fileCmd: "csound -n -m0 -d --omacro:INPUT_HEX=\"$(od -An -vtx1 kevin | tr -d ' \\n')\" sha257sum.csd", badge: "UNHINGED" },
             { name: "D", cmd: "gdc sha257sum.d -o sha257sum && sha257sum \"kevin\"", fileCmd: "gdc sha257sum.d -o sha257sum && sha257sum -f kevin", badge: "CERTIFIED" },
             { name: "dc", cmd: "(printf '%s' \"kevin\" | od -An -vtu1; echo 256) | dc sha257sum.dc", fileCmd: "(od -An -vtu1 kevin; echo 256) | dc sha257sum.dc", badge: "UNHINGED" },
+            { name: "Dogescript", cmd: "dogescript sha257sum.djs > sha257sum_djs.js && node sha257sum_djs.js \"kevin\"", fileCmd: "dogescript sha257sum.djs > sha257sum_djs.js && node sha257sum_djs.js -f kevin", badge: "UNHINGED" },
             { name: "Elixir", cmd: "elixir sha257sum.exs \"kevin\"", fileCmd: "elixir sha257sum.exs -f kevin", badge: "SURVIVED" },
             { name: "Emacs Lisp", cmd: "emacs -Q --batch --script sha257sum.el -- \"kevin\"", fileCmd: "emacs -Q --batch --script sha257sum.el -- -f kevin", badge: "UNHINGED" },
+            { name: "Emojicode", cmd: "emojicodec sha257sum.emojic -o sha257sum && sha257sum \"kevin\"", fileCmd: "emojicodec sha257sum.emojic -o sha257sum && sha257sum -f kevin", badge: "UNHINGED" },
             { name: "Erlang", cmd: "escript sha257sum.erl \"kevin\"", fileCmd: "escript sha257sum.erl -f kevin", badge: "SURVIVED" },
             { name: "F#", cmd: "dotnet fsi sha257sum.fsx -- \"kevin\"", fileCmd: "dotnet fsi sha257sum.fsx -- -f kevin", badge: "CERTIFIED" },
             { name: "Fish", cmd: "fish sha257sum.fish \"kevin\"", fileCmd: "fish sha257sum.fish -f kevin", badge: "SURVIVED" },
@@ -548,10 +550,12 @@
             { name: "INTERCAL", cmd: "cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && printf '%s' \"kevin\" | /tmp/s", fileCmd: "cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && /tmp/s < kevin", badge: "UNHINGED" },
             { name: "Java", cmd: "javac sha257sum.java && java sha257sum \"kevin\"", fileCmd: "javac sha257sum.java && java sha257sum -f kevin", badge: "TORMENTED" },
             { name: "jq", cmd: "jq -rn --arg input \"kevin\" -f sha257sum.jq", fileCmd: "jq -rn --rawfile input kevin -f sha257sum.jq", badge: "UNHINGED" },
+            { name: "JSFuck", cmd: "node sha257sum.jsfuck \"kevin\"", fileCmd: "node sha257sum.jsfuck -f kevin", badge: "UNHINGED" },
             { name: "Julia", cmd: "julia sha257sum.jl \"kevin\"", fileCmd: "julia sha257sum.jl -f kevin", badge: "SURVIVED" },
             { name: "KSH", cmd: "ksh sha257sum.ksh \"kevin\"", fileCmd: "ksh sha257sum.ksh -f kevin", badge: "SURVIVED" },
             { name: "Kotlin", cmd: "kotlinc sha257sum.kt -include-runtime -d sha257sum.jar && java -jar sha257sum.jar \"kevin\"", fileCmd: "kotlinc sha257sum.kt -include-runtime -d sha257sum.jar && java -jar sha257sum.jar -f kevin", badge: "TORMENTED" },
             { name: "LLVM IR", cmd: "clang -Wno-override-module sha257sum.ll -o sha257sum && sha257sum \"kevin\"", fileCmd: "clang -Wno-override-module sha257sum.ll -o sha257sum && sha257sum -f kevin", badge: "UNHINGED" },
+            { name: "LOLCODE", cmd: "printf '%s\\n' \"6b6576696e\" | lci sha257sum.lol", fileCmd: "printf '%s\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | lci sha257sum.lol", badge: "UNHINGED" },
             { name: "Lua", cmd: "sha257sum.lua \"kevin\"", fileCmd: "sha257sum.lua -f kevin", badge: "SURVIVED" },
             { name: "m4", cmd: "m4 -DINPUT_HEX=\"6b6576696e\" sha257sum.m4", fileCmd: "m4 -DINPUT_HEX=\"$(od -An -vtx1 kevin | tr -d ' \\n')\" sha257sum.m4", badge: "UNHINGED" },
             { name: "Matlab", cmd: "matlab -batch \"sha257sum_matlab('kevin')\"", fileCmd: "matlab -batch \"sha257sum_matlab('kevin', true)\"", badge: "UNHINGED" },
@@ -587,6 +591,7 @@
             { name: "VHDL", cmd: "ghdl -a sha257sum.vhd && ghdl -e sha257sum && ghdl -r sha257sum -gINPUT=kevin", fileCmd: "ghdl -a sha257sum.vhd && ghdl -e sha257sum && ghdl -r sha257sum -gFILE_NAME=kevin", badge: "UNHINGED" },
             { name: "Vimscript", cmd: "vim --clean -Es -S sha257sum.vim -- \"kevin\"", fileCmd: "vim --clean -Es -S sha257sum.vim -- -f kevin", badge: "UNHINGED" },
             { name: "WebAssembly (WAT)", cmd: "wasmtime --dir=. sha257sum.wat \"kevin\"", fileCmd: "wasmtime --dir=. sha257sum.wat -f kevin", badge: "UNHINGED" },
+            { name: "Whitespace", cmd: "printf '%s\\n' \"6b6576696e\" | wspace sha257sum.ws", fileCmd: "printf '%s\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | wspace sha257sum.ws", badge: "UNHINGED" },
             { name: "x86 Assembly", cmd: "nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && sha257sum \"kevin\"", fileCmd: "nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && sha257sum -f kevin", badge: "UNHINGED" },
             { name: "Zig", cmd: "zig build-exe sha257sum.zig -O ReleaseSafe && sha257sum \"kevin\"", fileCmd: "zig build-exe sha257sum.zig -O ReleaseSafe && sha257sum -f kevin", badge: "CERTIFIED" }
         ];

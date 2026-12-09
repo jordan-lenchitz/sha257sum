@@ -60,12 +60,18 @@
 - **dc**:
   - string: `(printf '%s' "kevin" | od -An -vtu1; echo 256) | dc sha257sum.dc`
   - file: `(od -An -vtu1 kevin; echo 256) | dc sha257sum.dc`
+- **dogescript**:
+  - string: `dogescript sha257sum.djs > sha257sum_djs.js && node sha257sum_djs.js "kevin"`
+  - file: `dogescript sha257sum.djs > sha257sum_djs.js && node sha257sum_djs.js -f kevin`
 - **elixir**:
   - string: `elixir sha257sum.exs "kevin"`
   - file: `elixir sha257sum.exs -f kevin`
 - **emacs lisp**:
   - string: `emacs -Q --batch --script sha257sum.el -- "kevin"`
   - file: `emacs -Q --batch --script sha257sum.el -- -f kevin`
+- **emojicode**:
+  - string: `emojicodec sha257sum.emojic -o sha257sum && sha257sum "kevin"`
+  - file: `emojicodec sha257sum.emojic -o sha257sum && sha257sum -f kevin`
 - **erlang**:
   - string: `escript sha257sum.erl "kevin"`
   - file: `escript sha257sum.erl -f kevin`
@@ -108,6 +114,9 @@
 - **jq**:
   - string: `jq -rn --arg input "kevin" -f sha257sum.jq`
   - file: `jq -rn --rawfile input kevin -f sha257sum.jq`
+- **jsfuck**:
+  - string: `node sha257sum.jsfuck "kevin"`
+  - file: `node sha257sum.jsfuck -f kevin`
 - **julia**:
   - string: `julia sha257sum.jl "kevin"`
   - file: `julia sha257sum.jl -f kevin`
@@ -120,6 +129,9 @@
 - **llvm ir**:
   - string: `clang -Wno-override-module sha257sum.ll -o sha257sum && sha257sum "kevin"`
   - file: `clang -Wno-override-module sha257sum.ll -o sha257sum && sha257sum -f kevin`
+- **lolcode**:
+  - string: `printf '%s\n' "6b6576696e" | lci sha257sum.lol`
+  - file: `printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | lci sha257sum.lol`
 - **lua**:
   - string: `sha257sum.lua "kevin"`
   - file: `sha257sum.lua -f kevin`
@@ -225,6 +237,9 @@
 - **webassembly (wat)**:
   - string: `wasmtime --dir=. sha257sum.wat "kevin"`
   - file: `wasmtime --dir=. sha257sum.wat -f kevin`
+- **whitespace**:
+  - string: `printf '%s\n' "6b6576696e" | wspace sha257sum.ws`
+  - file: `printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | wspace sha257sum.ws`
 - **x86 assembly**:
   - string: `nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && sha257sum "kevin"`
   - file: `nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && sha257sum -f kevin`

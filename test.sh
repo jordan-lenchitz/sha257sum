@@ -442,6 +442,37 @@ with open("_sha257_unl.unl", "w") as out:
     rm -f _sha257_unl.unl
   else skip "unlambda" "unlambda"; fi
 fi
+if should_run "dogescript"; then
+  if require dogescript && require node; then
+    compiled "dogescript" "dogescript sha257sum.djs > _t_djs.js" "node _t_djs.js kevin" "node _t_djs.js -f kevin" 'node _t_djs.js "$ANTICHEAT_INPUT"'
+    rm -f _t_djs.js
+  else skip "dogescript" "dogescript/node"; fi
+fi
+if should_run "lolcode"; then
+  if require lci; then
+    _lol_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | lci sha257sum.lol; }
+    _lol_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | lci sha257sum.lol; }
+    interp "lolcode" "_lol_str kevin" "_lol_file kevin" '_lol_str "$ANTICHEAT_INPUT"'
+  else skip "lolcode" "lci"; fi
+fi
+if should_run "emojicode"; then
+  if require emojicodec; then
+    compiled "emojicode" "emojicodec sha257sum.emojic -o _t_emoji" "./_t_emoji kevin" "./_t_emoji -f kevin" './_t_emoji "$ANTICHEAT_INPUT"'
+    rm -f _t_emoji _t_emoji.o
+  else skip "emojicode" "emojicodec"; fi
+fi
+if should_run "jsfuck"; then
+  if require node; then
+    interp "jsfuck" "node sha257sum.jsfuck kevin" "node sha257sum.jsfuck -f kevin" 'node sha257sum.jsfuck "$ANTICHEAT_INPUT"'
+  else skip "jsfuck" "node"; fi
+fi
+if should_run "whitespace"; then
+  if require wspace; then
+    _ws_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | wspace sha257sum.ws; }
+    _ws_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | wspace sha257sum.ws; }
+    interp "whitespace" "_ws_str kevin" "_ws_file kevin" '_ws_str "$ANTICHEAT_INPUT"'
+  else skip "whitespace" "wspace"; fi
+fi
 
 # shell
 if should_run "bash/awk"; then

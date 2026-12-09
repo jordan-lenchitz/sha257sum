@@ -1,0 +1,177 @@
+📦 files 🏠
+
+🐇 🧮 🍇
+  🐇 ❗️ 🌀 x 🔢 n 🔢 ➡️ 🔢 🍇
+    ↩️ 🤜 🤜 x 👉 n 🤛 💢 🤜 🤜 x 👈 🤜 32 ➖ n 🤛 🤛 ⭕ 4294967295 🤛 🤛 ⭕ 4294967295
+  🍉
+
+  🐇 ❗️ 🔒 msg 🍨🐚🔢🍆 ➡️ 🔡 🍇
+    🍿
+      1116352408 1899447441 3049323471 3921009573 961987163 1508970993 2453635748 2870763221
+      3624381080 310598401 607225278 1426881987 1925078388 2162078206 2614888103 3248222580
+      3835390401 4022224774 264347078 604807628 770255983 1249150122 1555081692 1996064986
+      2554220882 2821834349 2952996808 3210313671 3336571891 3584528711 113926993 338241895
+      666307205 773529912 1294757372 1396182291 1695183700 1986661051 2177026350 2456956037
+      2730485921 2820302411 3259730800 3345764771 3516065817 3600352804 4094571909 275423344
+      430227734 506948616 659060556 883997877 958139571 1322822218 1537002063 1747873779
+      1955562222 2024104815 2227730452 2361852424 2428436474 2756734187 3204031479 3329325298
+    🍆 ➡️ k
+
+    🆕🍨🐚🔢🍆❗️ ➡️ 🖍🆕 pad
+    📏 msg❓ ➡️ mlen
+    🔂 i 🆕⏩ 0 mlen❗️ 🍇
+      🐻 pad 🐽 msg i❗️❗️
+    🍉
+    🐻 pad 128❗️
+    🤜 🤜 55 ➖ 🤜 mlen 🚮 64 🤛 ➕ 64 🤛 🚮 64 🤛 ➡️ zcnt
+    🔂 i 🆕⏩ 0 zcnt❗️ 🍇
+      🐻 pad 0❗️
+    🍉
+    🤜 mlen ✖️ 8 🤛 ➡️ bits
+    🔂 i 🆕⏩ 0 8❗️ 🍇
+      🤜 🤜 7 ➖ i 🤛 ✖️ 8 🤛 ➡️ sh
+      🐻 pad 🤜 🤜 bits 👉 sh 🤛 ⭕ 255 🤛❗️
+    🍉
+
+    1779033703 ➡️ 🖍🆕 h0
+    3144134277 ➡️ 🖍🆕 h1
+    1013904242 ➡️ 🖍🆕 h2
+    2773480762 ➡️ 🖍🆕 h3
+    1359893119 ➡️ 🖍🆕 h4
+    2600822924 ➡️ 🖍🆕 h5
+    528734635 ➡️ 🖍🆕 h6
+    1541459225 ➡️ 🖍🆕 h7
+
+    0 ➡️ 🖍🆕 off
+    📏 pad❓ ➡️ plen
+    🔁 off ◀️ plen 🍇
+      🆕🍨🐚🔢🍆❗️ ➡️ 🖍🆕 w
+      🔂 i 🆕⏩ 0 16❗️ 🍇
+        🤜 off ➕ 🤜 i ✖️ 4 🤛 🤛 ➡️ p
+        🤜 🤜 🤜 🐽 pad p❗️ 👈 24 🤛 💢 🤜 🐽 pad 🤜 p ➕ 1 🤛❗️ 👈 16 🤛 💢 🤜 🐽 pad 🤜 p ➕ 2 🤛❗️ 👈 8 🤛 💢 🐽 pad 🤜 p ➕ 3 🤛❗️ 🤛 ⭕ 4294967295 🤛 ➡️ word
+        🐻 w word❗️
+      🍉
+      🔂 i 🆕⏩ 16 64❗️ 🍇
+        🐽 w 🤜 i ➖ 15 🤛❗️ ➡️ w15
+        🐽 w 🤜 i ➖ 2 🤛❗️ ➡️ w2
+        🤜 🤜 🌀 🐇🧮 w15 7❗️ ❌ 🌀 🐇🧮 w15 18❗️ ❌ 🤜 w15 👉 3 🤛 🤛 ⭕ 4294967295 🤛 ➡️ s0
+        🤜 🤜 🌀 🐇🧮 w2 17❗️ ❌ 🌀 🐇🧮 w2 19❗️ ❌ 🤜 w2 👉 10 🤛 🤛 ⭕ 4294967295 🤛 ➡️ s1
+        🤜 🤜 🐽 w 🤜 i ➖ 16 🤛❗️ ➕ s0 ➕ 🐽 w 🤜 i ➖ 7 🤛❗️ ➕ s1 🤛 ⭕ 4294967295 🤛 ➡️ nw
+        🐻 w nw❗️
+      🍉
+
+      h0 ➡️ 🖍🆕 a
+      h1 ➡️ 🖍🆕 b
+      h2 ➡️ 🖍🆕 c
+      h3 ➡️ 🖍🆕 d
+      h4 ➡️ 🖍🆕 e
+      h5 ➡️ 🖍🆕 f
+      h6 ➡️ 🖍🆕 g
+      h7 ➡️ 🖍🆕 hh
+
+      🔂 i 🆕⏩ 0 64❗️ 🍇
+        🤜 🤜 🌀 🐇🧮 e 6❗️ ❌ 🌀 🐇🧮 e 11❗️ ❌ 🌀 🐇🧮 e 25❗️ 🤛 ⭕ 4294967295 🤛 ➡️ s1
+        🤜 🤜 🤜 e ⭕ f 🤛 ❌ 🤜 🤜 4294967295 ➖ e 🤛 ⭕ g 🤛 🤛 ⭕ 4294967295 🤛 ➡️ ch
+        🤜 🤜 hh ➕ s1 ➕ ch ➕ 🐽 k i❗️ ➕ 🐽 w i❗️ 🤛 ⭕ 4294967295 🤛 ➡️ t1
+        🤜 🤜 🌀 🐇🧮 a 2❗️ ❌ 🌀 🐇🧮 a 13❗️ ❌ 🌀 🐇🧮 a 22❗️ 🤛 ⭕ 4294967295 🤛 ➡️ s0
+        🤜 🤜 🤜 a ⭕ b 🤛 ❌ 🤜 a ⭕ c 🤛 ❌ 🤜 b ⭕ c 🤛 🤛 ⭕ 4294967295 🤛 ➡️ maj
+        🤜 🤜 s0 ➕ maj 🤛 ⭕ 4294967295 🤛 ➡️ t2
+        g ➡️ 🖍 hh
+        f ➡️ 🖍 g
+        e ➡️ 🖍 f
+        🤜 d ➕ t1 🤛 ⭕ 4294967295 ➡️ 🖍 e
+        c ➡️ 🖍 d
+        b ➡️ 🖍 c
+        a ➡️ 🖍 b
+        🤜 t1 ➕ t2 🤛 ⭕ 4294967295 ➡️ 🖍 a
+      🍉
+
+      🤜 h0 ➕ a 🤛 ⭕ 4294967295 ➡️ 🖍 h0
+      🤜 h1 ➕ b 🤛 ⭕ 4294967295 ➡️ 🖍 h1
+      🤜 h2 ➕ c 🤛 ⭕ 4294967295 ➡️ 🖍 h2
+      🤜 h3 ➕ d 🤛 ⭕ 4294967295 ➡️ 🖍 h3
+      🤜 h4 ➕ e 🤛 ⭕ 4294967295 ➡️ 🖍 h4
+      🤜 h5 ➕ f 🤛 ⭕ 4294967295 ➡️ 🖍 h5
+      🤜 h6 ➕ g 🤛 ⭕ 4294967295 ➡️ 🖍 h6
+      🤜 h7 ➕ hh 🤛 ⭕ 4294967295 ➡️ 🖍 h7
+      🤜 off ➕ 64 🤛 ➡️ 🖍 off
+    🍉
+
+    🍿 h0 h1 h2 h3 h4 h5 h6 h7 🍆 ➡️ hs
+    🍿 🔤0🔤 🔤1🔤 🔤2🔤 🔤3🔤 🔤4🔤 🔤5🔤 🔤6🔤 🔤7🔤 🔤8🔤 🔤9🔤 🔤a🔤 🔤b🔤 🔤c🔤 🔤d🔤 🔤e🔤 🔤f🔤 🍆 ➡️ hd
+    🔤🔤 ➡️ 🖍🆕 out
+    🔂 hi 🆕⏩ 0 7❗️ 🍇
+      🐽 hs hi❗️ ➡️ hv
+      🔂 ni 🆕⏩ 0 8❗️ 🍇
+        🤜 🤜 7 ➖ ni 🤛 ✖️ 4 🤛 ➡️ sh
+        🤜 🤜 hv 👉 sh 🤛 ⭕ 15 🤛 ➡️ nib
+        🐽 hd nib❗️ ➡️ ch
+        🔤🧲out🧲🧲ch🧲🔤 ➡️ 🖍 out
+      🍉
+    🍉
+    🐽 hs 7❗️ ➡️ hv7
+    🔂 ni 🆕⏩ 0 8❗️ 🍇
+      🤜 ni ✖️ 4 🤛 ➡️ sh
+      🤜 🤜 hv7 👉 sh 🤛 ⭕ 15 🤛 ➡️ nib
+      🐽 hd nib❗️ ➡️ ch
+      🔤🧲out🧲🧲ch🧲🔤 ➡️ 🖍 out
+    🍉
+    ↩️ out
+  🍉
+🍉
+
+🏁 🍇
+  🍿
+    🔤jordanlenchitz_absurd_salt_part1_stupid_stupid_stupid_1_LLOC_INCREASE_AA🔤
+    🔤jordanlenchitz_absurd_salt_part2_very_silly_nonsense_2_LLOC_ENHANCE_BB🔤
+    🔤jordanlenchitz_absurd_salt_part3_utterly_pointless_3_LLOC_MAXIMUM_CC🔤
+    🔤jordanlenchitz_absurd_salt_part4_final_silly_bits_4_LLOC_OVER_1000_DD🔤
+    🔤jordanlenchitz_absurd_salt_part5_more_random_bytes_5_LLOC_ABUNDANCE_EE🔤
+    🔤jordanlenchitz_absurd_salt_part6_extra_long_salt_6_LLOC_GENERATE_FF🔤
+    🔤jordanlenchitz_absurd_salt_part7_another_salt_block_7_LLOC_FILL_GG🔤
+    🔤jordanlenchitz_absurd_salt_part8_just_for_lines_8_LLOC_MANY_MANY_HH🔤
+    🔤jordanlenchitz_absurd_salt_part9_yet_another_salt_9_LLOC_MORE_II🔤
+    🔤jordanlenchitz_absurd_salt_part10_final_long_salt_10_LLOC_END_OF_SALTS_JJ🔤
+  🍆 ➡️ salts
+
+  🎞 🐇💻❗️ ➡️ args
+  🆕🍨🐚🔢🍆❗️ ➡️ 🖍🆕 buf
+  ↪️ 📏 args❓ ▶️ 2 🍇
+    ↪️ 🐽 args 1❗️ 🙌 🔤-f🔤 🍇
+      🍺 📇 🐇📄 🐽 args 2❗️❗️ ➡️ fdata
+      🔂 i 🆕⏩ 0 📏 fdata❓❗️ 🍇
+        🐻 buf 🤜 🔢 🐽 fdata i❗️❗️ ⭕ 255 🤛❗️
+      🍉
+    🍉
+  🍉
+  ↪️ 📏 args❓ 🙌 2 🍇
+    📇 🐽 args 1❗️❗️ ➡️ sdata
+    🔂 i 🆕⏩ 0 📏 sdata❓❗️ 🍇
+      🐻 buf 🤜 🔢 🐽 sdata i❗️❗️ ⭕ 255 🤛❗️
+    🍉
+  🍉
+
+  🔂 rnd 🆕⏩ 0 35❗️ 🍇
+    🔒 🐇🧮 buf❗️ ➡️ dg
+    📇 dg❗️ ➡️ hb
+    📇 🐽 salts 🤜 rnd 🚮 10 🤛❗️❗️ ➡️ sb
+    📏 hb❓ ➡️ hlen
+    📏 sb❓ ➡️ slen
+    hlen ➡️ 🖍🆕 mlen
+    ↪️ slen ▶️ mlen 🍇
+      slen ➡️ 🖍 mlen
+    🍉
+    🆕🍨🐚🔢🍆❗️ ➡️ 🖍🆕 nxt
+    🔂 k 🆕⏩ 0 mlen❗️ 🍇
+      ↪️ k ◀️ hlen 🍇
+        🐻 nxt 🤜 🔢 🐽 hb k❗️❗️ ⭕ 255 🤛❗️
+      🍉
+      ↪️ k ◀️ slen 🍇
+        🐻 nxt 🤜 🔢 🐽 sb k❗️❗️ ⭕ 255 🤛❗️
+      🍉
+    🍉
+    nxt ➡️ 🖍 buf
+  🍉
+
+  😀 🔒 🐇🧮 buf❗️❗️
+🍉
