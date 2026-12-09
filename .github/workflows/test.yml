@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,r,objective-c,dart,racket,haxe,standard ml,icon,raku"
+          UBUNTU_LANGS="c,c++,c++ template metaprogramming,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming"
           MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript,objective-c,dart,haxe"
           WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog,dart"
 
@@ -155,6 +155,12 @@ jobs:
               sha257/sha257sum.sml)        echo "standard ml" ;;
               sha257/sha257sum.icn)        echo "icon" ;;
               sha257/sha257sum.raku)       echo "raku" ;;
+              sha257/sha257sum_tmp.cpp)    echo "c++ template metaprogramming" ;;
+              sha257/sha257sum.j)          echo "jvm bytecode" ;;
+              sha257/sha257sum.xsl)        echo "xslt" ;;
+              sha257/sha257sum.gvpr)       echo "graphviz gvpr" ;;
+              sha257/sha257sum.smt2)       echo "smt-lib2" ;;
+              sha257/sha257sum.lp)         echo "answer set programming" ;;
               *)                           echo "" ;;
             esac
           }
@@ -331,7 +337,7 @@ jobs:
           node-version: lts/*
 
       - uses: actions/setup-java@v5
-        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',java,') || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,') || contains(format(',{0},', needs.plan.outputs.lang), ',clojure,') || contains(format(',{0},', needs.plan.outputs.lang), ',scala,') || contains(format(',{0},', needs.plan.outputs.lang), ',groovy,')
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',java,') || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,') || contains(format(',{0},', needs.plan.outputs.lang), ',clojure,') || contains(format(',{0},', needs.plan.outputs.lang), ',scala,') || contains(format(',{0},', needs.plan.outputs.lang), ',groovy,') || contains(format(',{0},', needs.plan.outputs.lang), ',jvm bytecode,')
         with:
           distribution: temurin
           java-version: '21'
@@ -450,6 +456,11 @@ jobs:
           need "standard ml"     && APT_PKGS+=(mlton)
           need "icon"            && APT_PKGS+=(icont iconx)
           need "raku"            && APT_PKGS+=(rakudo)
+          need "jvm bytecode"    && APT_PKGS+=(jasmin-sable)
+          need "xslt"            && APT_PKGS+=(xsltproc)
+          need "graphviz gvpr"   && APT_PKGS+=(graphviz)
+          need "smt-lib2"        && APT_PKGS+=(z3)
+          need "answer set programming" && APT_PKGS+=(gringo)
 
           if [[ ${#APT_PKGS[@]} -gt 0 ]]; then
             # Probe candidate Ubuntu mirrors in parallel and rank by download speed
@@ -699,7 +710,7 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,r,objective-c,dart,racket,haxe,standard ml,icon,raku" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,c++ template metaprogramming,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'

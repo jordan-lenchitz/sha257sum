@@ -27,6 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     intercal beef m4 dc groff gdb cmake \
     inform6-compiler frotz povray csound clips \
     r-base-core gobjc gnustep-devel racket haxe mlton icont iconx rakudo \
+    jasmin-sable xsltproc graphviz z3 gringo \
     && ln -sf /usr/bin/lua5.4 /usr/local/bin/lua \
     && rm -rf /var/lib/apt/lists/*
 

@@ -12,6 +12,9 @@
 - **algol 68**:
   - string: `a68g --script sha257sum.a68 "kevin"`
   - file: `a68g --script sha257sum.a68 -f kevin`
+- **answer set programming**:
+  - string: `printf 'in_len(5). in_byte(0,107). in_byte(1,101). in_byte(2,118). in_byte(3,105). in_byte(4,110).\n' | clingo sha257sum.lp -`
+  - file: `python3 -c 'd=open("kevin","rb").read(); print(f"in_len({len(d)}).", " ".join(f"in_byte({i},{b})." for i,b in enumerate(d)))' | clingo sha257sum.lp -`
 - **bash and awk**:
   - string: `sha257sum.sh "kevin"`
   - file: `sha257sum.sh -f kevin`
@@ -30,6 +33,9 @@
 - **c++**:
   - string: `g++ sha257sum.cpp -o sha257sum && sha257sum "kevin"`
   - file: `g++ sha257sum.cpp -o sha257sum && sha257sum -f kevin`
+- **c++ template metaprogramming**:
+  - string: `g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX='"6b6576696e"' sha257sum_tmp.cpp -o sha257sum_tmp && sha257sum_tmp`
+  - file: `g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX="\"$(od -An -vtx1 kevin | tr -d ' \n')\"" sha257sum_tmp.cpp -o sha257sum_tmp && sha257sum_tmp`
 - **clips**:
   - string: `printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "6b6576696e"))\n(run)\n(exit)\n' | clips`
   - file: `printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "%s"))\n(run)\n(exit)\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | clips`
@@ -96,6 +102,9 @@
 - **go**:
   - string: `go run sha257sum.go "kevin"`
   - file: `go run sha257sum.go -f kevin`
+- **graphviz gvpr**:
+  - string: `gvpr -f sha257sum.gvpr -a "6b6576696e"`
+  - file: `gvpr -f sha257sum.gvpr -a "$(od -An -vtx1 kevin | tr -d ' \n')"`
 - **groff**:
   - string: `troff -z -dINPUT_HEX="6b6576696e" sha257sum.roff 2>&1`
   - file: `troff -z -dINPUT_HEX="$(od -An -vtx1 kevin | tr -d ' \n')" sha257sum.roff 2>&1`
@@ -132,6 +141,9 @@
 - **julia**:
   - string: `julia sha257sum.jl "kevin"`
   - file: `julia sha257sum.jl -f kevin`
+- **jvm bytecode (jasmin)**:
+  - string: `jasmin sha257sum.j && java sha257sum "kevin"`
+  - file: `jasmin sha257sum.j && java sha257sum -f kevin`
 - **ksh**:
   - string: `ksh sha257sum.ksh "kevin"`
   - file: `ksh sha257sum.ksh -f kevin`
@@ -231,6 +243,9 @@
 - **smalltalk**:
   - string: `pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st "kevin"`
   - file: `pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st -- -f kevin`
+- **smt-lib2**:
+  - string: `(cat sha257sum.smt2; printf '\n(declare-const out (_ BitVec 256))\n(assert (= out (sha257_rounds 0 (sha256_block H_INIT #x6b6576696e8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000028))))\n(check-sat)\n(get-value (out))\n') | z3 -in`
+  - file: `(cat sha257sum.smt2; printf '\n(declare-const out (_ BitVec 256))\n(assert (= out (sha257_rounds 0 (sha256_block H_INIT #x80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000))))\n(check-sat)\n(get-value (out))\n') | z3 -in`
 - **solidity**:
   - string: `solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input "$(printf '%s' "kevin" | od -An -vtx1 | tr -d ' \n')" | tail -n 1 | sed 's/^0x//' | xxd -r -p`
   - file: `solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input "$(od -An -vtx1 kevin | tr -d ' \n')" | tail -n 1 | sed 's/^0x//' | xxd -r -p`
@@ -273,6 +288,9 @@
 - **x86 assembly**:
   - string: `nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && sha257sum "kevin"`
   - file: `nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && sha257sum -f kevin`
+- **xslt**:
+  - string: `xsltproc --stringparam input_hex "6b6576696e" sha257sum.xsl sha257sum.xsl`
+  - file: `xsltproc --stringparam input_hex "$(od -An -vtx1 kevin | tr -d ' \n')" sha257sum.xsl sha257sum.xsl`
 - **zig**:
   - string: `zig build-exe sha257sum.zig -O ReleaseSafe && sha257sum "kevin"`
   - file: `zig build-exe sha257sum.zig -O ReleaseSafe && sha257sum -f kevin`

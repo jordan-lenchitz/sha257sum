@@ -107,6 +107,13 @@ if should_run "c++"; then
   if require g++;      then compiled "c++"     "g++ sha257sum.cpp -o _t"      "./_t kevin"  "./_t -f kevin"  './_t "$ANTICHEAT_INPUT"'; rm -f _t
                        else skip "c++"     "g++";       fi
 fi
+if should_run "c++ template metaprogramming"; then
+  if require g++; then
+    _tmp_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX="\"$h\"" sha257sum_tmp.cpp -o _t_tmp && ./_t_tmp; rm -f _t_tmp; }
+    _tmp_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX="\"$h\"" sha257sum_tmp.cpp -o _t_tmp && ./_t_tmp; rm -f _t_tmp; }
+    interp "c++ template metaprogramming" "_tmp_str kevin" "_tmp_file kevin" '_tmp_str "$ANTICHEAT_INPUT"'
+  else skip "c++ template metaprogramming" "g++"; fi
+fi
 if should_run "fortran"; then
   if require gfortran; then compiled "fortran" "gfortran sha257sum.f90 -o _t" "./_t kevin"  "./_t -f kevin"  './_t "$ANTICHEAT_INPUT"'; rm -f _t
                        else skip "fortran" "gfortran";  fi
@@ -238,6 +245,12 @@ fi
 if should_run "groovy"; then
   if require groovy; then interp "groovy" "groovy sha257sum.groovy kevin" "groovy sha257sum.groovy -f kevin" 'groovy sha257sum.groovy "$ANTICHEAT_INPUT"'
                      else skip "groovy" "groovy"; fi
+fi
+if should_run "jvm bytecode"; then
+  if require jasmin && require java; then
+    compiled "jvm bytecode" "mkdir -p _t_jasmin && jasmin -d _t_jasmin sha257sum.j" "java -cp _t_jasmin sha257sum kevin" "java -cp _t_jasmin sha257sum -f kevin" 'java -cp _t_jasmin sha257sum "$ANTICHEAT_INPUT"'
+    rm -rf _t_jasmin
+  else skip "jvm bytecode" "jasmin/java"; fi
 fi
 
 # interpreted
@@ -520,6 +533,54 @@ fi
 if should_run "raku"; then
   if require raku;    then interp "raku"   "raku sha257sum.raku kevin"      "raku sha257sum.raku -f kevin"      'raku sha257sum.raku "$ANTICHEAT_INPUT"'
                       else skip "raku"   "raku"; fi
+fi
+if should_run "xslt"; then
+  if require xsltproc; then
+    _xsl_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); xsltproc --stringparam input_hex "$h" sha257sum.xsl sha257sum.xsl; }
+    _xsl_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); xsltproc --stringparam input_hex "$h" sha257sum.xsl sha257sum.xsl; }
+    interp "xslt" "_xsl_str kevin" "_xsl_file kevin" '_xsl_str "$ANTICHEAT_INPUT"'
+  else skip "xslt" "xsltproc"; fi
+fi
+if should_run "graphviz gvpr"; then
+  if require gvpr; then
+    _gvpr_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); gvpr -f sha257sum.gvpr -a "$h"; }
+    _gvpr_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); gvpr -f sha257sum.gvpr -a "$h"; }
+    interp "graphviz gvpr" "_gvpr_str kevin" "_gvpr_file kevin" '_gvpr_str "$ANTICHEAT_INPUT"'
+  else skip "graphviz gvpr" "gvpr"; fi
+fi
+if should_run "smt-lib2"; then
+  if require z3 && require python3; then
+    _smt_run() {
+      python3 -c '
+import sys, subprocess, re
+data = open(sys.argv[2], "rb").read() if sys.argv[1] == "-f" else sys.argv[2].encode()
+pad_zeros = (55 - (len(data) % 64) + 64) % 64
+msg = data + b"\x80" + b"\x00" * pad_zeros + (len(data) * 8).to_bytes(8, "big")
+expr = "H_INIT"
+for off in range(0, len(msg), 64):
+    expr = f"(sha256_block {expr} #x{msg[off:off+64].hex()})"
+q = open("sha257sum.smt2").read() + f"\n(declare-const out (_ BitVec 256))\n(assert (= out (sha257_rounds 0 {expr})))\n(check-sat)\n(get-value (out))\n"
+out = subprocess.check_output(["z3", "-in"], input=q, text=True)
+print(re.search(r"#x([0-9a-f]{64})", out).group(1))
+' "$1" "$2"
+    }
+    interp "smt-lib2" "_smt_run -s kevin" "_smt_run -f kevin" '_smt_run -s "$ANTICHEAT_INPUT"'
+  else skip "smt-lib2" "z3"; fi
+fi
+if should_run "answer set programming"; then
+  if require clingo && require python3; then
+    _asp_run() {
+      python3 -c '
+import sys, subprocess, re
+data = open(sys.argv[2], "rb").read() if sys.argv[1] == "-f" else sys.argv[2].encode()
+facts = f"in_len({len(data)}). " + " ".join(f"in_byte({i},{b})." for i, b in enumerate(data)) + "\n"
+res = subprocess.run(["clingo", "sha257sum.lp", "-"], input=facts, text=True, capture_output=True)
+d = {int(p): int(v) for p, v in re.findall(r"out\((\d+),(\d+)\)", res.stdout)}
+print("".join("0123456789abcdef"[d[i]] for i in range(64)))
+' "$1" "$2"
+    }
+    interp "answer set programming" "_asp_run -s kevin" "_asp_run -f kevin" '_asp_run -s "$ANTICHEAT_INPUT"'
+  else skip "answer set programming" "clingo"; fi
 fi
 
 # shell
