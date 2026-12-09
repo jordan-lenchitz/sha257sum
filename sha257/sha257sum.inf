@@ -1,0 +1,275 @@
+! Pure Inform 6 (Z-Machine v5) implementation of sha257sum.
+! Compiles to an Infocom interactive-fiction .z5 binary using 16-bit hi/lo word-pair arithmetic.
+! Usage:
+!   inform6 -v5 sha257sum.inf sha257sum.z5
+!   printf '%s\n' "6b6576696e" | /usr/games/dfrotz -p -m -w 100 sha257sum.z5
+
+Array inbuf -> 300;
+Array msgbuf -> 320;
+Array padbuf -> 384;
+Array digbuf -> 64;
+
+Array K_HI -->
+  $428a $7137 $b5c0 $e9b5 $3956 $59f1 $923f $ab1c
+  $d807 $1283 $2431 $550c $72be $80de $9bdc $c19b
+  $e49b $efbe $0fc1 $240c $2de9 $4a74 $5cb0 $76f9
+  $983e $a831 $b003 $bf59 $c6e0 $d5a7 $06ca $1429
+  $27b7 $2e1b $4d2c $5338 $650a $766a $81c2 $9272
+  $a2bf $a81a $c24b $c76c $d192 $d699 $f40e $106a
+  $19a4 $1e37 $2748 $34b0 $391c $4ed8 $5b9c $682e
+  $748f $78a5 $84c8 $8cc7 $90be $a450 $bef9 $c671;
+
+Array K_LO -->
+  $2f98 $4491 $fbcf $dba5 $c25b $11f1 $82a4 $5ed5
+  $aa98 $5b01 $85be $7dc3 $5d74 $b1fe $06a7 $f174
+  $69c1 $4786 $9dc6 $a1cc $2c6f $84aa $a9dc $88da
+  $5152 $c66d $27c8 $7fc7 $0bf3 $9147 $6351 $2967
+  $0a85 $2138 $6dfc $0d13 $7354 $0abb $c92e $2c85
+  $e8a1 $664b $8b70 $51a3 $e819 $0624 $3585 $a070
+  $c116 $6c08 $774c $bcb5 $0cb3 $aa4a $ca4f $6ff3
+  $82ee $636f $7814 $0208 $fffa $6ceb $a3f7 $78f2;
+
+Array W_HI --> 64;
+Array W_LO --> 64;
+Array H_HI --> 8;
+Array H_LO --> 8;
+
+Array HEX_CHARS string "0123456789abcdef";
+
+Array SALT0 string "jordanlenchitz_absurd_salt_part1_stupid_stupid_stupid_1_LLOC_INCREASE_AA";
+Array SALT1 string "jordanlenchitz_absurd_salt_part2_very_silly_nonsense_2_LLOC_ENHANCE_BB";
+Array SALT2 string "jordanlenchitz_absurd_salt_part3_utterly_pointless_3_LLOC_MAXIMUM_CC";
+Array SALT3 string "jordanlenchitz_absurd_salt_part4_final_silly_bits_4_LLOC_OVER_1000_DD";
+Array SALT4 string "jordanlenchitz_absurd_salt_part5_more_random_bytes_5_LLOC_ABUNDANCE_EE";
+Array SALT5 string "jordanlenchitz_absurd_salt_part6_extra_long_salt_6_LLOC_GENERATE_FF";
+Array SALT6 string "jordanlenchitz_absurd_salt_part7_another_salt_block_7_LLOC_FILL_GG";
+Array SALT7 string "jordanlenchitz_absurd_salt_part8_just_for_lines_8_LLOC_MANY_MANY_HH";
+Array SALT8 string "jordanlenchitz_absurd_salt_part9_yet_another_salt_9_LLOC_MORE_II";
+Array SALT9 string "jordanlenchitz_absurd_salt_part10_final_long_salt_10_LLOC_END_OF_SALTS_JJ";
+
+Array SALTS --> SALT0 SALT1 SALT2 SALT3 SALT4 SALT5 SALT6 SALT7 SALT8 SALT9;
+
+Global r_hi;
+Global r_lo;
+Global a_hi; Global a_lo; Global b_hi; Global b_lo;
+Global c_hi; Global c_lo; Global d_hi; Global d_lo;
+Global e_hi; Global e_lo; Global f_hi; Global f_lo;
+Global g_hi; Global g_lo; Global vh_hi; Global vh_lo;
+Global s0_hi; Global s0_lo; Global s1_hi; Global s1_lo;
+Global t1_hi; Global t1_lo; Global t2_hi; Global t2_lo;
+Global ch_hi; Global ch_lo; Global maj_hi; Global maj_lo;
+Global vw_hi; Global vw_lo; Global x_hi; Global x_lo;
+Global y_hi; Global y_lo;
+
+[ Lsr16 x n r;
+  if (n == 0) return x;
+  n = -n;
+  @log_shift x n -> r;
+  return r;
+];
+
+[ Lsl16 x n r;
+  if (n == 0) return x;
+  @log_shift x n -> r;
+  return r;
+];
+
+[ Xor16 a b;
+  return (a | b) & ~(a & b);
+];
+
+[ Add32 ahi alo bhi blo c a15 b15 c14;
+  a15 = 0; if (alo < 0) a15 = 1;
+  b15 = 0; if (blo < 0) b15 = 1;
+  c14 = 0; if (((alo & $7fff) + (blo & $7fff)) < 0) c14 = 1;
+  c = 0; if ((a15 + b15 + c14) >= 2) c = 1;
+  r_lo = alo + blo;
+  r_hi = ahi + bhi + c;
+];
+
+[ Rotr32 hi lo n m;
+  if (n < 16) {
+    r_hi = Lsr16(hi, n) | Lsl16(lo, 16 - n);
+    r_lo = Lsr16(lo, n) | Lsl16(hi, 16 - n);
+  } else {
+    m = n - 16;
+    r_hi = Lsr16(lo, m) | Lsl16(hi, 16 - m);
+    r_lo = Lsr16(hi, m) | Lsl16(lo, 16 - m);
+  }
+];
+
+[ Shr32 hi lo n;
+  r_hi = Lsr16(hi, n);
+  r_lo = Lsr16(lo, n) | Lsl16(hi, 16 - n);
+];
+
+[ HexVal c;
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  return 0;
+];
+
+[ Sha256Buf len nblocks total blk off i bits;
+
+  H_HI-->0 = $6a09; H_LO-->0 = $e667;
+  H_HI-->1 = $bb67; H_LO-->1 = $ae85;
+  H_HI-->2 = $3c6e; H_LO-->2 = $f372;
+  H_HI-->3 = $a54f; H_LO-->3 = $f53a;
+  H_HI-->4 = $510e; H_LO-->4 = $527f;
+  H_HI-->5 = $9b05; H_LO-->5 = $688c;
+  H_HI-->6 = $1f83; H_LO-->6 = $d9ab;
+  H_HI-->7 = $5be0; H_LO-->7 = $cd19;
+
+  nblocks = (len + 9 + 63) / 64;
+  total = nblocks * 64;
+  for (i = 0 : i < total : i++) padbuf->i = 0;
+  for (i = 0 : i < len : i++) padbuf->i = msgbuf->i;
+  padbuf->len = $80;
+  bits = len * 8;
+  padbuf->(total - 2) = Lsr16(bits, 8) & $ff;
+  padbuf->(total - 1) = bits & $ff;
+
+  for (blk = 0 : blk < nblocks : blk++) {
+    off = blk * 64;
+    for (i = 0 : i < 16 : i++) {
+      W_HI-->i = Lsl16(padbuf->(off + i*4), 8) | padbuf->(off + i*4 + 1);
+      W_LO-->i = Lsl16(padbuf->(off + i*4 + 2), 8) | padbuf->(off + i*4 + 3);
+    }
+    for (i = 16 : i < 64 : i++) {
+      vw_hi = W_HI-->(i - 15); vw_lo = W_LO-->(i - 15);
+      Rotr32(vw_hi, vw_lo, 7);  x_hi = r_hi; x_lo = r_lo;
+      Rotr32(vw_hi, vw_lo, 18); y_hi = r_hi; y_lo = r_lo;
+      Shr32(vw_hi, vw_lo, 3);
+      s0_hi = Xor16(Xor16(x_hi, y_hi), r_hi);
+      s0_lo = Xor16(Xor16(x_lo, y_lo), r_lo);
+
+      vw_hi = W_HI-->(i - 2); vw_lo = W_LO-->(i - 2);
+      Rotr32(vw_hi, vw_lo, 17); x_hi = r_hi; x_lo = r_lo;
+      Rotr32(vw_hi, vw_lo, 19); y_hi = r_hi; y_lo = r_lo;
+      Shr32(vw_hi, vw_lo, 10);
+      s1_hi = Xor16(Xor16(x_hi, y_hi), r_hi);
+      s1_lo = Xor16(Xor16(x_lo, y_lo), r_lo);
+
+      Add32(W_HI-->(i - 16), W_LO-->(i - 16), s0_hi, s0_lo);
+      Add32(r_hi, r_lo, W_HI-->(i - 7), W_LO-->(i - 7));
+      Add32(r_hi, r_lo, s1_hi, s1_lo);
+      W_HI-->i = r_hi; W_LO-->i = r_lo;
+    }
+
+    a_hi = H_HI-->0; a_lo = H_LO-->0;
+    b_hi = H_HI-->1; b_lo = H_LO-->1;
+    c_hi = H_HI-->2; c_lo = H_LO-->2;
+    d_hi = H_HI-->3; d_lo = H_LO-->3;
+    e_hi = H_HI-->4; e_lo = H_LO-->4;
+    f_hi = H_HI-->5; f_lo = H_LO-->5;
+    g_hi = H_HI-->6; g_lo = H_LO-->6;
+    vh_hi = H_HI-->7; vh_lo = H_LO-->7;
+
+    for (i = 0 : i < 64 : i++) {
+      Rotr32(e_hi, e_lo, 6);  x_hi = r_hi; x_lo = r_lo;
+      Rotr32(e_hi, e_lo, 11); y_hi = r_hi; y_lo = r_lo;
+      Rotr32(e_hi, e_lo, 25);
+      s1_hi = Xor16(Xor16(x_hi, y_hi), r_hi);
+      s1_lo = Xor16(Xor16(x_lo, y_lo), r_lo);
+
+      ch_hi = Xor16(e_hi & f_hi, (~e_hi) & g_hi);
+      ch_lo = Xor16(e_lo & f_lo, (~e_lo) & g_lo);
+
+      Add32(vh_hi, vh_lo, s1_hi, s1_lo);
+      Add32(r_hi, r_lo, ch_hi, ch_lo);
+      Add32(r_hi, r_lo, K_HI-->i, K_LO-->i);
+      Add32(r_hi, r_lo, W_HI-->i, W_LO-->i);
+      t1_hi = r_hi; t1_lo = r_lo;
+
+      Rotr32(a_hi, a_lo, 2);  x_hi = r_hi; x_lo = r_lo;
+      Rotr32(a_hi, a_lo, 13); y_hi = r_hi; y_lo = r_lo;
+      Rotr32(a_hi, a_lo, 22);
+      s0_hi = Xor16(Xor16(x_hi, y_hi), r_hi);
+      s0_lo = Xor16(Xor16(x_lo, y_lo), r_lo);
+
+      maj_hi = Xor16(Xor16(a_hi & b_hi, a_hi & c_hi), b_hi & c_hi);
+      maj_lo = Xor16(Xor16(a_lo & b_lo, a_lo & c_lo), b_lo & c_lo);
+
+      Add32(s0_hi, s0_lo, maj_hi, maj_lo);
+      t2_hi = r_hi; t2_lo = r_lo;
+
+      vh_hi = g_hi; vh_lo = g_lo;
+      g_hi = f_hi; g_lo = f_lo;
+      f_hi = e_hi; f_lo = e_lo;
+      Add32(d_hi, d_lo, t1_hi, t1_lo);
+      e_hi = r_hi; e_lo = r_lo;
+      d_hi = c_hi; d_lo = c_lo;
+      c_hi = b_hi; c_lo = b_lo;
+      b_hi = a_hi; b_lo = a_lo;
+      Add32(t1_hi, t1_lo, t2_hi, t2_lo);
+      a_hi = r_hi; a_lo = r_lo;
+    }
+
+    Add32(H_HI-->0, H_LO-->0, a_hi, a_lo); H_HI-->0 = r_hi; H_LO-->0 = r_lo;
+    Add32(H_HI-->1, H_LO-->1, b_hi, b_lo); H_HI-->1 = r_hi; H_LO-->1 = r_lo;
+    Add32(H_HI-->2, H_LO-->2, c_hi, c_lo); H_HI-->2 = r_hi; H_LO-->2 = r_lo;
+    Add32(H_HI-->3, H_LO-->3, d_hi, d_lo); H_HI-->3 = r_hi; H_LO-->3 = r_lo;
+    Add32(H_HI-->4, H_LO-->4, e_hi, e_lo); H_HI-->4 = r_hi; H_LO-->4 = r_lo;
+    Add32(H_HI-->5, H_LO-->5, f_hi, f_lo); H_HI-->5 = r_hi; H_LO-->5 = r_lo;
+    Add32(H_HI-->6, H_LO-->6, g_hi, g_lo); H_HI-->6 = r_hi; H_LO-->6 = r_lo;
+    Add32(H_HI-->7, H_LO-->7, vh_hi, vh_lo); H_HI-->7 = r_hi; H_LO-->7 = r_lo;
+  }
+
+  for (i = 0 : i < 8 : i++) {
+    vw_hi = H_HI-->i; vw_lo = H_LO-->i;
+    digbuf->(i*8 + 0) = HEX_CHARS->(1 + (Lsr16(vw_hi, 12) & $f));
+    digbuf->(i*8 + 1) = HEX_CHARS->(1 + (Lsr16(vw_hi, 8) & $f));
+    digbuf->(i*8 + 2) = HEX_CHARS->(1 + (Lsr16(vw_hi, 4) & $f));
+    digbuf->(i*8 + 3) = HEX_CHARS->(1 + (vw_hi & $f));
+    digbuf->(i*8 + 4) = HEX_CHARS->(1 + (Lsr16(vw_lo, 12) & $f));
+    digbuf->(i*8 + 5) = HEX_CHARS->(1 + (Lsr16(vw_lo, 8) & $f));
+    digbuf->(i*8 + 6) = HEX_CHARS->(1 + (Lsr16(vw_lo, 4) & $f));
+    digbuf->(i*8 + 7) = HEX_CHARS->(1 + (vw_lo & $f));
+  }
+];
+
+[ RevLast8 i t;
+  for (i = 0 : i < 4 : i++) {
+    t = digbuf->(56 + i);
+    digbuf->(56 + i) = digbuf->(63 - i);
+    digbuf->(63 - i) = t;
+  }
+];
+
+[ Main hexlen len i round salt slen mlen out k ch;
+  inbuf->0 = 250;
+  inbuf->1 = 0;
+  @aread inbuf 0 -> ch;
+  hexlen = inbuf->1;
+  len = hexlen / 2;
+  for (i = 0 : i < len : i++) {
+    msgbuf->i = HexVal(inbuf->(2 + i*2)) * 16 + HexVal(inbuf->(2 + i*2 + 1));
+  }
+
+  for (round = 0 : round < 35 : round++) {
+    Sha256Buf(len);
+    RevLast8();
+    salt = SALTS-->(round % 10);
+    slen = salt->0;
+    mlen = 64;
+    if (slen > mlen) mlen = slen;
+    out = 0;
+    for (k = 0 : k < mlen : k++) {
+      if (k < 64) {
+        msgbuf->out = digbuf->k;
+        out++;
+      }
+      if (k < slen) {
+        msgbuf->out = salt->(1 + k);
+        out++;
+      }
+    }
+    len = out;
+  }
+
+  Sha256Buf(len);
+  RevLast8();
+  for (i = 0 : i < 64 : i++) print (char) digbuf->i;
+  new_line;
+];

@@ -28,11 +28,13 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **brainfuck**: `printf '%s' "kevin" | beef sha257sum.bf` or `beef sha257sum.bf < kevin`
 - **c**: `gcc sha257sum.c -o sha257sum && ./sha257sum "kevin"`
 - **c++**: `g++ sha257sum.cpp -o sha257sum && ./sha257sum "kevin"`
+- **clips**: `printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "6b6576696e"))\n(run)\n(exit)\n' | clips`
 - **clojure**: `java -cp /usr/share/java/clojure.jar clojure.main sha257sum.clj "kevin"`
 - **cmake**: `cmake -DINPUT="kevin" -P sha257sum.cmake` or `cmake -DFILE=kevin -P sha257sum.cmake`
 - **coffeescript**: `coffee sha257sum.coffee "kevin"` or `coffee sha257sum.coffee -f kevin`
 - **common lisp**: `sbcl --script sha257sum.cl "kevin"`
 - **crystal**: `crystal build sha257sum.cr -o sha257sum && ./sha257sum "kevin"`
+- **csound**: `csound -n -m0 -d --omacro:INPUT_HEX="6b6576696e" sha257sum.csd`
 - **c#**: `dotnet run --project sha257sum.cs "kevin"`
 - **cobol**: `cobc -x sha257sum.cob -o sha257sum "kevin"`
 - **d**: `gdc sha257sum.d -o sha257sum && ./sha257sum "kevin"`
@@ -48,6 +50,8 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **go**: `go run sha257sum.go "kevin"`
 - **groff**: `troff -z -dINPUT_HEX="6b6576696e" sha257sum.roff 2>&1`
 - **haskell**: `ghc sha257sum.hs -o sha257sum && ./sha257sum "kevin"`
+- **ibm z (s390x) assembly**: `s390x-linux-gnu-as sha257sum_s390x.s -o sha257sum_s390x.o && s390x-linux-gnu-ld sha257sum_s390x.o -o sha257sum_s390x && qemu-s390x ./sha257sum_s390x "kevin"` or `qemu-s390x ./sha257sum_s390x -f kevin`
+- **inform 6**: `inform6 -v5 sha257sum.inf sha257sum.z5 && printf '%s\n' "6b6576696e" | /usr/games/dfrotz -p -m -w 100 sha257sum.z5`
 - **intercal**: `cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && printf '%s' "kevin" | /tmp/s`
 - **java**: `javac sha257sum.java && java sha257sum "kevin"`
 - **jq**: `jq -rn --arg input "kevin" -f sha257sum.jq` or `jq -rn --rawfile input kevin -f sha257sum.jq`
@@ -67,6 +71,7 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **perl**: `./sha257sum.pl "kevin"`
 - **php**: `php sha257sum.php "kevin"`
 - **postscript**: `gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "kevin"` or `gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps -f kevin`
+- **pov-ray sdl**: `printf '#declare INPUT_HEX = "6b6576696e";\n' > _pov_in.inc && povray +Isha257sum.pov +W1 +H1 -D -F +GD_pov_out.txt && cat _pov_out.txt`
 - **powershell**: `pwsh -File sha257sum.ps1 -InputString "kevin"` or `pwsh -File sha257sum.ps1 -InputString kevin -IsFile`
 - **prolog**: `swipl -q sha257sum.pro -- "kevin"` or `swipl -q sha257sum.pro -- -f kevin`
 - **python**: `./sha257sum.py "kevin"` or `./sha257sum.py -f kevin`

@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake"
+          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips"
           MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript"
           WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog"
 
@@ -74,12 +74,14 @@ jobs:
               sha257/sha257sum.c)          echo "c" ;;
               sha257/sha257sum.cl)         echo "common lisp" ;;
               sha257/sha257sum.clj)        echo "clojure" ;;
+              sha257/sha257sum.clp)        echo "clips" ;;
               sha257/sha257sum.cmake)      echo "cmake" ;;
               sha257/sha257sum.cob)        echo "cobol" ;;
               sha257/sha257sum.coffee)     echo "coffeescript" ;;
               sha257/sha257sum.cpp)        echo "c++" ;;
               sha257/sha257sum.cr)         echo "crystal" ;;
               sha257/sha257sum.cs)         echo "c#" ;;
+              sha257/sha257sum.csd)        echo "csound" ;;
               sha257/sha257sum.d)          echo "d" ;;
               sha257/sha257sum.dc)         echo "dc" ;;
               sha257/sha257sum.el)         echo "emacs lisp" ;;
@@ -93,6 +95,7 @@ jobs:
               sha257/sha257sum.go)         echo "go" ;;
               sha257/sha257sum.hs)         echo "haskell" ;;
               sha257/sha257sum.i)          echo "intercal" ;;
+              sha257/sha257sum.inf)        echo "inform 6" ;;
               sha257/sha257sum.java|sha257/sha257sum.class) echo "java" ;;
               sha257/sha257sum.jl)         echo "julia" ;;
               sha257/sha257sum.jq)         echo "jq" ;;
@@ -110,6 +113,7 @@ jobs:
               sha257/sha257sum.pas)        echo "pascal" ;;
               sha257/sha257sum.php)        echo "php" ;;
               sha257/sha257sum.pl)         echo "perl" ;;
+              sha257/sha257sum.pov)        echo "pov-ray" ;;
               sha257/sha257sum.pro)        echo "prolog" ;;
               sha257/sha257sum.ps)         echo "postscript" ;;
               sha257/sha257sum.ps1)        echo "powershell" ;;
@@ -119,6 +123,7 @@ jobs:
               sha257/sha257sum.roff)       echo "groff" ;;
               sha257/sha257sum.rs)         echo "rust" ;;
               sha257/sha257sum.s)          echo "risc-v assembly" ;;
+              sha257/sha257sum_s390x.s)    echo "s390x assembly" ;;
               sha257/sha257sum.scm)        echo "scheme" ;;
               sha257/sha257sum.sed)        echo "sed" ;;
               sha257/sha257sum.sh)         echo "bash/awk" ;;
@@ -336,6 +341,11 @@ jobs:
           need "groff"           && APT_PKGS+=(groff)
           need "gdb"             && APT_PKGS+=(gdb)
           need "cmake"           && APT_PKGS+=(cmake)
+          need "inform 6"        && APT_PKGS+=(inform6-compiler frotz)
+          need "s390x assembly"  && APT_PKGS+=(binutils-s390x-linux-gnu qemu-user)
+          need "pov-ray"         && APT_PKGS+=(povray)
+          need "csound"          && APT_PKGS+=(csound)
+          need "clips"           && APT_PKGS+=(clips)
 
           if [[ ${#APT_PKGS[@]} -gt 0 ]]; then
             # Probe candidate Ubuntu mirrors in parallel and rank by download speed
@@ -533,7 +543,7 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'

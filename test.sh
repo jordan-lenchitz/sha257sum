@@ -382,6 +382,43 @@ if should_run "brainfuck"; then
   if require beef;      then interp "brainfuck" "printf '%s' kevin | beef sha257sum.bf" "beef sha257sum.bf < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | beef sha257sum.bf'
                         else skip "brainfuck" "beef"; fi
 fi
+if should_run "inform 6"; then
+  _dfrotz=$(command -v dfrotz 2>/dev/null || { [ -x /usr/games/dfrotz ] && echo /usr/games/dfrotz; } || true)
+  if require inform6 && [ -n "$_dfrotz" ]; then
+    _inf_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | "$_dfrotz" -p -m -w 100 _sha257_inf.z5 | grep -Eo '^[0-9a-f]{64}$' | tail -n 1; }
+    _inf_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | "$_dfrotz" -p -m -w 100 _sha257_inf.z5 | grep -Eo '^[0-9a-f]{64}$' | tail -n 1; }
+    compiled "inform 6" "inform6 -v5 sha257sum.inf _sha257_inf.z5 >/dev/null" "_inf_str kevin" "_inf_file kevin" '_inf_str "$ANTICHEAT_INPUT"'
+    rm -f _sha257_inf.z5
+  else skip "inform 6" "inform6 or dfrotz"; fi
+fi
+if should_run "s390x assembly"; then
+  if require s390x-linux-gnu-as && require s390x-linux-gnu-ld && require qemu-s390x; then
+    compiled "s390x assembly" "s390x-linux-gnu-as sha257sum_s390x.s -o _sha257_s390x.o && s390x-linux-gnu-ld _sha257_s390x.o -o _sha257_s390x" "qemu-s390x ./_sha257_s390x kevin" "qemu-s390x ./_sha257_s390x -f kevin" 'qemu-s390x ./_sha257_s390x "$ANTICHEAT_INPUT"'
+    rm -f _sha257_s390x.o _sha257_s390x
+  else skip "s390x assembly" "s390x-linux-gnu-as/ld or qemu-s390x"; fi
+fi
+if should_run "pov-ray"; then
+  if require povray; then
+    _pov_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '#declare INPUT_HEX = "%s";\n' "$h" > _pov_in.inc; povray +Isha257sum.pov +W1 +H1 -D -F +GD_pov_out.txt >/dev/null 2>&1 && cat _pov_out.txt; }
+    _pov_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '#declare INPUT_HEX = "%s";\n' "$h" > _pov_in.inc; povray +Isha257sum.pov +W1 +H1 -D -F +GD_pov_out.txt >/dev/null 2>&1 && cat _pov_out.txt; }
+    interp "pov-ray" "_pov_str kevin" "_pov_file kevin" '_pov_str "$ANTICHEAT_INPUT"'
+    rm -f _pov_in.inc _pov_out.txt
+  else skip "pov-ray" "povray"; fi
+fi
+if should_run "csound"; then
+  if require csound; then
+    _csd_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); csound -n -m0 -d --omacro:INPUT_HEX="$h" sha257sum.csd 2>&1 | grep -Eo '[0-9a-f]{64}' | tail -n 1; }
+    _csd_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); csound -n -m0 -d --omacro:INPUT_HEX="$h" sha257sum.csd 2>&1 | grep -Eo '[0-9a-f]{64}' | tail -n 1; }
+    interp "csound" "_csd_str kevin" "_csd_file kevin" '_csd_str "$ANTICHEAT_INPUT"'
+  else skip "csound" "csound"; fi
+fi
+if should_run "clips"; then
+  if require clips; then
+    _clp_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "%s"))\n(run)\n(exit)\n' "$h" | clips 2>&1 | grep -Eo '[0-9a-f]{64}' | tail -n 1; }
+    _clp_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "%s"))\n(run)\n(exit)\n' "$h" | clips 2>&1 | grep -Eo '[0-9a-f]{64}' | tail -n 1; }
+    interp "clips" "_clp_str kevin" "_clp_file kevin" '_clp_str "$ANTICHEAT_INPUT"'
+  else skip "clips" "clips"; fi
+fi
 
 # shell
 if should_run "bash/awk"; then
