@@ -24,6 +24,9 @@
 - **c**:
   - string: `gcc sha257sum.c -o sha257sum && sha257sum "kevin"`
   - file: `gcc sha257sum.c -o sha257sum && sha257sum -f kevin`
+- **c#**:
+  - string: `echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > sha257sum.csproj && dotnet run -v q -- "kevin"`
+  - file: `echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > sha257sum.csproj && dotnet run -v q -- -f kevin`
 - **c++**:
   - string: `g++ sha257sum.cpp -o sha257sum && sha257sum "kevin"`
   - file: `g++ sha257sum.cpp -o sha257sum && sha257sum -f kevin`
@@ -36,6 +39,9 @@
 - **cmake**:
   - string: `cmake -DINPUT="kevin" -P sha257sum.cmake`
   - file: `cmake -DFILE=kevin -P sha257sum.cmake`
+- **cobol**:
+  - string: `cobc -x -F sha257sum.cob -o sha257sum && sha257sum "kevin"`
+  - file: `cobc -x -F sha257sum.cob -o sha257sum && sha257sum -f kevin`
 - **coffeescript**:
   - string: `coffee sha257sum.coffee "kevin"`
   - file: `coffee sha257sum.coffee -f kevin`
@@ -48,12 +54,6 @@
 - **csound**:
   - string: `csound -n -m0 -d --omacro:INPUT_HEX="6b6576696e" sha257sum.csd`
   - file: `csound -n -m0 -d --omacro:INPUT_HEX="$(od -An -vtx1 kevin | tr -d ' \n')" sha257sum.csd`
-- **c#**:
-  - string: `echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > sha257sum.csproj && dotnet run -v q -- "kevin"`
-  - file: `echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > sha257sum.csproj && dotnet run -v q -- -f kevin`
-- **cobol**:
-  - string: `cobc -x -F sha257sum.cob -o sha257sum && sha257sum "kevin"`
-  - file: `cobc -x -F sha257sum.cob -o sha257sum && sha257sum -f kevin`
 - **d**:
   - string: `gdc sha257sum.d -o sha257sum && sha257sum "kevin"`
   - file: `gdc sha257sum.d -o sha257sum && sha257sum -f kevin`
