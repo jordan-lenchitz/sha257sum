@@ -1,0 +1,155 @@
+global H_INIT, K_CONST, SALTS, MASK32
+
+procedure init_constants()
+    MASK32 := 16rFFFFFFFF
+    H_INIT := [
+        16r6a09e667, 16rbb67ae85, 16r3c6ef372, 16ra54ff53a,
+        16r510e527f, 16r9b05688c, 16r1f83d9ab, 16r5be0cd19
+    ]
+    K_CONST := [
+        16r428a2f98, 16r71374491, 16rb5c0fbcf, 16re9b5dba5, 16r3956c25b, 16r59f111f1, 16r923f82a4, 16rab1c5ed5,
+        16rd807aa98, 16r12835b01, 16r243185be, 16r550c7dc3, 16r72be5d74, 16r80deb1fe, 16r9bdc06a7, 16rc19bf174,
+        16re49b69c1, 16refbe4786, 16r0fc19dc6, 16r240ca1cc, 16r2de92c6f, 16r4a7484aa, 16r5cb0a9dc, 16r76f988da,
+        16r983e5152, 16ra831c66d, 16rb00327c8, 16rbf597fc7, 16rc6e00bf3, 16rd5a79147, 16r06ca6351, 16r14292967,
+        16r27b70a85, 16r2e1b2138, 16r4d2c6dfc, 16r53380d13, 16r650a7354, 16r766a0abb, 16r81c2c92e, 16r92722c85,
+        16ra2bfe8a1, 16ra81a664b, 16rc24b8b70, 16rc76c51a3, 16rd192e819, 16rd6990624, 16rf40e3585, 16r106aa070,
+        16r19a4c116, 16r1e376c08, 16r2748774c, 16r34b0bcb5, 16r391c0cb3, 16r4ed8aa4a, 16r5b9cca4f, 16r682e6ff3,
+        16r748f82ee, 16r78a5636f, 16r84c87814, 16r8cc70208, 16r90befffa, 16ra4506ceb, 16rbef9a3f7, 16rc67178f2
+    ]
+    SALTS := [
+        "jordanlenchitz_absurd_salt_part1_stupid_stupid_stupid_1_LLOC_INCREASE_AA",
+        "jordanlenchitz_absurd_salt_part2_very_silly_nonsense_2_LLOC_ENHANCE_BB",
+        "jordanlenchitz_absurd_salt_part3_utterly_pointless_3_LLOC_MAXIMUM_CC",
+        "jordanlenchitz_absurd_salt_part4_final_silly_bits_4_LLOC_OVER_1000_DD",
+        "jordanlenchitz_absurd_salt_part5_more_random_bytes_5_LLOC_ABUNDANCE_EE",
+        "jordanlenchitz_absurd_salt_part6_extra_long_salt_6_LLOC_GENERATE_FF",
+        "jordanlenchitz_absurd_salt_part7_another_salt_block_7_LLOC_FILL_GG",
+        "jordanlenchitz_absurd_salt_part8_just_for_lines_8_LLOC_MANY_MANY_HH",
+        "jordanlenchitz_absurd_salt_part9_yet_another_salt_9_LLOC_MORE_II",
+        "jordanlenchitz_absurd_salt_part10_final_long_salt_10_LLOC_END_OF_SALTS_JJ"
+    ]
+end
+
+procedure u32(x)
+    return iand(x, MASK32)
+end
+
+procedure rotr(x, n)
+    return iand(ior(ishift(x, -n), ishift(x, 32 - n)), MASK32)
+end
+
+procedure hex_word(w)
+    local digits, out, i, shift
+    digits := "0123456789abcdef"
+    out := ""
+    every i := 7 to 0 by -1 do {
+        shift := i * 4
+        out ||:= digits[iand(ishift(w, -shift), 15) + 1]
+    }
+    return out
+end
+
+procedure sha256_hex(data)
+    local h, n, bit_len, pad_zeros, msg, len_str, i, offset, base
+    local w, s0, s1, a, b, c, d, e, f, g, hh, ch, maj, t1, t2, out
+
+    h := copy(H_INIT)
+    n := *data
+    bit_len := n * 8
+    pad_zeros := (55 - (n % 64) + 64) % 64
+
+    len_str := ""
+    every i := 7 to 0 by -1 do
+        len_str ||:= char(iand(ishift(bit_len, -(i * 8)), 255))
+
+    msg := data || char(128) || repl(char(0), pad_zeros) || len_str
+    w := list(64, 0)
+
+    offset := 0
+    while offset < *msg do {
+        every i := 1 to 16 do {
+            base := offset + (i - 1) * 4
+            w[i] := ior(ishift(ord(msg[base + 1]), 24),
+                    ior(ishift(ord(msg[base + 2]), 16),
+                    ior(ishift(ord(msg[base + 3]), 8),
+                        ord(msg[base + 4]))))
+        }
+        every i := 17 to 64 do {
+            s0 := ixor(ixor(rotr(w[i - 15], 7), rotr(w[i - 15], 18)), ishift(w[i - 15], -3))
+            s1 := ixor(ixor(rotr(w[i - 2], 17), rotr(w[i - 2], 19)), ishift(w[i - 2], -10))
+            w[i] := u32(w[i - 16] + s0 + w[i - 7] + s1)
+        }
+
+        a := h[1]; b := h[2]; c := h[3]; d := h[4]
+        e := h[5]; f := h[6]; g := h[7]; hh := h[8]
+
+        every i := 1 to 64 do {
+            s1 := ixor(ixor(rotr(e, 6), rotr(e, 11)), rotr(e, 25))
+            ch := ixor(iand(e, f), iand(u32(icom(e)), g))
+            t1 := u32(hh + s1 + ch + K_CONST[i] + w[i])
+            s0 := ixor(ixor(rotr(a, 2), rotr(a, 13)), rotr(a, 22))
+            maj := ixor(ixor(iand(a, b), iand(a, c)), iand(b, c))
+            t2 := u32(s0 + maj)
+
+            hh := g; g := f; f := e; e := u32(d + t1)
+            d := c; c := b; b := a; a := u32(t1 + t2)
+        }
+
+        h[1] := u32(h[1] + a); h[2] := u32(h[2] + b)
+        h[3] := u32(h[3] + c); h[4] := u32(h[4] + d)
+        h[5] := u32(h[5] + e); h[6] := u32(h[6] + f)
+        h[7] := u32(h[7] + g); h[8] := u32(h[8] + hh)
+        offset +:= 64
+    }
+
+    out := ""
+    every i := 1 to 8 do out ||:= hex_word(h[i])
+    return out
+end
+
+procedure reverse_last8(hex)
+    return hex[1:57] || reverse(hex[57:65])
+end
+
+procedure interleave(a, b)
+    local la, lb, max_len, out, i
+    la := *a
+    lb := *b
+    max_len := if la > lb then la else lb
+    out := ""
+    every i := 1 to max_len do {
+        if i <= la then out ||:= a[i]
+        if i <= lb then out ||:= b[i]
+    }
+    return out
+end
+
+procedure sha257sum(data)
+    local buf, i, mod_hex
+    buf := data
+    every i := 0 to 34 do {
+        mod_hex := reverse_last8(sha256_hex(buf))
+        buf := interleave(mod_hex, SALTS[(i % 10) + 1])
+    }
+    return reverse_last8(sha256_hex(buf))
+end
+
+procedure read_all_bytes(path)
+    local f, content, chunk
+    f := open(path, "ru") | stop("cannot open file: ", path)
+    content := ""
+    while chunk := reads(f, 65536) do content ||:= chunk
+    close(f)
+    return content
+end
+
+procedure main(args)
+    local data
+    if *args = 0 then return
+    init_constants()
+    if args[1] == "-f" & *args >= 2 then
+        data := read_all_bytes(args[2])
+    else
+        data := args[1]
+    write(sha257sum(data))
+end

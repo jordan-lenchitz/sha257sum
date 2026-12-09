@@ -197,6 +197,23 @@ if should_run "solidity"; then
     rm -f _t.bin
   else skip "solidity" "solc/evm"; fi
 fi
+if should_run "objective-c"; then
+  if [[ "$(uname -s)" == "Darwin" ]] && require clang; then
+    compiled "objective-c" "clang -framework Foundation sha257sum_objc.m -o _t" "./_t kevin" "./_t -f kevin" './_t "$ANTICHEAT_INPUT"'
+    rm -f _t
+  elif require gcc && require gnustep-config; then
+    compiled "objective-c" 'gcc $(gnustep-config --objc-flags) sha257sum_objc.m -o _t $(gnustep-config --base-libs)' "./_t kevin" "./_t -f kevin" './_t "$ANTICHEAT_INPUT"'
+    rm -f _t _t.d
+  else skip "objective-c" "gobjc/gnustep-config or clang"; fi
+fi
+if should_run "standard ml"; then
+  if require mlton;    then compiled "standard ml" "mlton -output _t sha257sum.sml" "./_t kevin" "./_t -f kevin" './_t "$ANTICHEAT_INPUT"'; rm -f _t
+                       else skip "standard ml" "mlton"; fi
+fi
+if should_run "icon"; then
+  if require icont;    then compiled "icon" "icont -s -o _t sha257sum.icn" "./_t kevin" "./_t -f kevin" './_t "$ANTICHEAT_INPUT"'; rm -f _t
+                       else skip "icon" "icont"; fi
+fi
 
 # jvm
 if should_run "java"; then
@@ -210,6 +227,17 @@ if should_run "kotlin"; then
     compiled "kotlin" "kotlinc sha257sum.kt -include-runtime -d _t.jar"  "java -jar _t.jar kevin" "java -jar _t.jar -f kevin" 'java -jar _t.jar "$ANTICHEAT_INPUT"'
     rm -f _t.jar
   else skip "kotlin" "kotlinc"; fi
+fi
+if should_run "scala"; then
+  if require scalac && require java; then
+    _scala_lib="$(dirname "$(readlink -f "$(command -v scalac)")")/../lib/*"
+    compiled "scala" "mkdir -p _t_scala && scalac -d _t_scala sha257sum.scala" "java -cp \"_t_scala:$_scala_lib\" sha257sum kevin" "java -cp \"_t_scala:$_scala_lib\" sha257sum -f kevin" 'java -cp "_t_scala:$_scala_lib" sha257sum "$ANTICHEAT_INPUT"'
+    rm -rf _t_scala
+  else skip "scala" "scalac/java"; fi
+fi
+if should_run "groovy"; then
+  if require groovy; then interp "groovy" "groovy sha257sum.groovy kevin" "groovy sha257sum.groovy -f kevin" 'groovy sha257sum.groovy "$ANTICHEAT_INPUT"'
+                     else skip "groovy" "groovy"; fi
 fi
 
 # interpreted
@@ -472,6 +500,26 @@ if should_run "whitespace"; then
     _ws_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | wspace sha257sum.ws; }
     interp "whitespace" "_ws_str kevin" "_ws_file kevin" '_ws_str "$ANTICHEAT_INPUT"'
   else skip "whitespace" "wspace"; fi
+fi
+if should_run "r"; then
+  if require Rscript; then interp "r"      "Rscript sha257sum.r kevin"      "Rscript sha257sum.r -f kevin"      'Rscript sha257sum.r "$ANTICHEAT_INPUT"'
+                      else skip "r"      "Rscript"; fi
+fi
+if should_run "dart"; then
+  if require dart;    then interp "dart"   "dart run sha257sum.dart kevin"  "dart run sha257sum.dart -f kevin"  'dart run sha257sum.dart "$ANTICHEAT_INPUT"'
+                      else skip "dart"   "dart"; fi
+fi
+if should_run "racket"; then
+  if require racket;  then interp "racket" "racket sha257sum.rkt kevin"     "racket sha257sum.rkt -f kevin"     'racket sha257sum.rkt "$ANTICHEAT_INPUT"'
+                      else skip "racket" "racket"; fi
+fi
+if should_run "haxe"; then
+  if require haxe;    then interp "haxe"   "haxe --run Sha257sum kevin"     "haxe --run Sha257sum -f kevin"     'haxe --run Sha257sum "$ANTICHEAT_INPUT"'
+                      else skip "haxe"   "haxe"; fi
+fi
+if should_run "raku"; then
+  if require raku;    then interp "raku"   "raku sha257sum.raku kevin"      "raku sha257sum.raku -f kevin"      'raku sha257sum.raku "$ANTICHEAT_INPUT"'
+                      else skip "raku"   "raku"; fi
 fi
 
 # shell

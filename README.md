@@ -32,4 +32,4 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 `9ff58826adebeefe6377551831bd45896f940d828b37d5f04d79a6897e1b7382`
 
 ## ports and howto (run)
-see [docs/howto.md](docs/howto.md) for how to run all 80 implementations in `sha257/` (both string and file modes).
+see [docs/howto.md](docs/howto.md) for how to run all 90 implementations in `sha257/` (both string and file modes).

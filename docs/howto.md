@@ -57,6 +57,9 @@
 - **d**:
   - string: `gdc sha257sum.d -o sha257sum && sha257sum "kevin"`
   - file: `gdc sha257sum.d -o sha257sum && sha257sum -f kevin`
+- **dart**:
+  - string: `dart run sha257sum.dart "kevin"`
+  - file: `dart run sha257sum.dart -f kevin`
 - **dc**:
   - string: `(printf '%s' "kevin" | od -An -vtu1; echo 256) | dc sha257sum.dc`
   - file: `(od -An -vtu1 kevin; echo 256) | dc sha257sum.dc`
@@ -96,12 +99,21 @@
 - **groff**:
   - string: `troff -z -dINPUT_HEX="6b6576696e" sha257sum.roff 2>&1`
   - file: `troff -z -dINPUT_HEX="$(od -An -vtx1 kevin | tr -d ' \n')" sha257sum.roff 2>&1`
+- **groovy**:
+  - string: `groovy sha257sum.groovy "kevin"`
+  - file: `groovy sha257sum.groovy -f kevin`
 - **haskell**:
   - string: `ghc sha257sum.hs -o sha257sum && sha257sum "kevin"`
   - file: `ghc sha257sum.hs -o sha257sum && sha257sum -f kevin`
+- **haxe**:
+  - string: `haxe --run Sha257sum "kevin"`
+  - file: `haxe --run Sha257sum -f kevin`
 - **ibm z (s390x) assembly**:
   - string: `s390x-linux-gnu-as sha257sum_s390x.s -o sha257sum_s390x.o && s390x-linux-gnu-ld sha257sum_s390x.o -o sha257sum_s390x && qemu-s390x sha257sum_s390x "kevin"`
   - file: `s390x-linux-gnu-as sha257sum_s390x.s -o sha257sum_s390x.o && s390x-linux-gnu-ld sha257sum_s390x.o -o sha257sum_s390x && qemu-s390x sha257sum_s390x -f kevin`
+- **icon**:
+  - string: `icont -s -o sha257sum sha257sum.icn && sha257sum "kevin"`
+  - file: `icont -s -o sha257sum sha257sum.icn && sha257sum -f kevin`
 - **inform 6**:
   - string: `inform6 -v5 sha257sum.inf sha257sum.z5 && printf '%s\n' "6b6576696e" | /usr/games/dfrotz -p -m -w 100 sha257sum.z5`
   - file: `inform6 -v5 sha257sum.inf sha257sum.z5 && printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | /usr/games/dfrotz -p -m -w 100 sha257sum.z5`
@@ -153,6 +165,9 @@
 - **node.js**:
   - string: `node sha257sum.js "kevin"`
   - file: `node sha257sum.js -f kevin`
+- **objective-c**:
+  - string: `gcc $(gnustep-config --objc-flags) sha257sum_objc.m -o sha257sum $(gnustep-config --base-libs) && sha257sum "kevin"`
+  - file: `gcc $(gnustep-config --objc-flags) sha257sum_objc.m -o sha257sum $(gnustep-config --base-libs) && sha257sum -f kevin`
 - **ocaml**:
   - string: `ocamlopt sha257sum.ml -o sha257sum && sha257sum "kevin"`
   - file: `ocamlopt sha257sum.ml -o sha257sum && sha257sum -f kevin`
@@ -183,6 +198,15 @@
 - **python**:
   - string: `sha257sum.py "kevin"`
   - file: `sha257sum.py -f kevin`
+- **r**:
+  - string: `Rscript sha257sum.r "kevin"`
+  - file: `Rscript sha257sum.r -f kevin`
+- **racket**:
+  - string: `racket sha257sum.rkt "kevin"`
+  - file: `racket sha257sum.rkt -f kevin`
+- **raku**:
+  - string: `raku sha257sum.raku "kevin"`
+  - file: `raku sha257sum.raku -f kevin`
 - **rexx**:
   - string: `regina sha257sum.rexx "kevin"`
   - file: `regina sha257sum.rexx -f kevin`
@@ -195,6 +219,9 @@
 - **rust**:
   - string: `rustc sha257sum.rs -o sha257sum && sha257sum "kevin"`
   - file: `rustc sha257sum.rs -o sha257sum && sha257sum -f kevin`
+- **scala**:
+  - string: `scalac sha257sum.scala && scala sha257sum "kevin"`
+  - file: `scalac sha257sum.scala && scala sha257sum -f kevin`
 - **scheme**:
   - string: `guile --no-auto-compile sha257sum.scm "kevin"`
   - file: `guile --no-auto-compile sha257sum.scm -f kevin`
@@ -210,6 +237,9 @@
 - **sql (sqlite)**:
   - string: `sqlite3 :memory: -cmd ".param init" -cmd ".param set :mode 'str'" -cmd ".param set :arg 'kevin'" ".read sha257sum.sql"`
   - file: `sqlite3 :memory: -cmd ".param init" -cmd ".param set :mode 'file'" -cmd ".param set :arg 'kevin'" ".read sha257sum.sql"`
+- **standard ml**:
+  - string: `mlton -output sha257sum sha257sum.sml && sha257sum "kevin"`
+  - file: `mlton -output sha257sum sha257sum.sml && sha257sum -f kevin`
 - **swift**:
   - string: `swiftc sha257sum.swift -o sha257sum && sha257sum "kevin"`
   - file: `swiftc sha257sum.swift -o sha257sum && sha257sum -f kevin`

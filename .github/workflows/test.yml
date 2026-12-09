@@ -60,9 +60,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace"
-          MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript"
-          WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog"
+          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,r,objective-c,dart,racket,haxe,standard ml,icon,raku"
+          MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript,objective-c,dart,haxe"
+          WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog,dart"
 
           file_to_lang() {
             case "$1" in
@@ -145,6 +145,16 @@ jobs:
               sha257/sha257sum.vim)        echo "vimscript" ;;
               sha257/sha257sum.wat)        echo "webassembly" ;;
               sha257/sha257sum.zig)        echo "zig" ;;
+              sha257/sha257sum.scala)      echo "scala" ;;
+              sha257/sha257sum.r)          echo "r" ;;
+              sha257/sha257sum_objc.m)     echo "objective-c" ;;
+              sha257/sha257sum.dart)       echo "dart" ;;
+              sha257/sha257sum.groovy)     echo "groovy" ;;
+              sha257/sha257sum.rkt)        echo "racket" ;;
+              sha257/Sha257sum.hx)         echo "haxe" ;;
+              sha257/sha257sum.sml)        echo "standard ml" ;;
+              sha257/sha257sum.icn)        echo "icon" ;;
+              sha257/sha257sum.raku)       echo "raku" ;;
               *)                           echo "" ;;
             esac
           }
@@ -321,7 +331,7 @@ jobs:
           node-version: lts/*
 
       - uses: actions/setup-java@v5
-        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',java,') || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,') || contains(format(',{0},', needs.plan.outputs.lang), ',clojure,')
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',java,') || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,') || contains(format(',{0},', needs.plan.outputs.lang), ',clojure,') || contains(format(',{0},', needs.plan.outputs.lang), ',scala,') || contains(format(',{0},', needs.plan.outputs.lang), ',groovy,')
         with:
           distribution: temurin
           java-version: '21'
@@ -362,6 +372,18 @@ jobs:
           curl -fsSL "https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip" -o kotlin.zip
           unzip -q kotlin.zip -d "$RUNNER_TEMP/kotlin"
           echo "$RUNNER_TEMP/kotlin/kotlinc/bin" >> "$GITHUB_PATH"
+
+      - uses: dart-lang/setup-dart@v1
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',dart,')
+
+      - name: install groovy
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',groovy,')
+        env:
+          GROOVY_VERSION: '4.0.26'
+        run: |
+          curl -fsSL "https://archive.apache.org/dist/groovy/${GROOVY_VERSION}/distribution/apache-groovy-binary-${GROOVY_VERSION}.zip" -o groovy.zip
+          unzip -q groovy.zip -d "$RUNNER_TEMP/groovy"
+          echo "$RUNNER_TEMP/groovy/groovy-${GROOVY_VERSION}/bin" >> "$GITHUB_PATH"
 
       # --- os-specific package installs (gated on ONLY_RUN) ---
 
@@ -421,6 +443,13 @@ jobs:
           need "pov-ray"         && APT_PKGS+=(povray)
           need "csound"          && APT_PKGS+=(csound)
           need "clips"           && APT_PKGS+=(clips)
+          need "r"               && APT_PKGS+=(r-base-core)
+          need "objective-c"     && APT_PKGS+=(gobjc gnustep-devel)
+          need "racket"          && APT_PKGS+=(racket)
+          need "haxe"            && APT_PKGS+=(haxe)
+          need "standard ml"     && APT_PKGS+=(mlton)
+          need "icon"            && APT_PKGS+=(icont iconx)
+          need "raku"            && APT_PKGS+=(rakudo)
 
           if [[ ${#APT_PKGS[@]} -gt 0 ]]; then
             # Probe candidate Ubuntu mirrors in parallel and rank by download speed
@@ -573,6 +602,15 @@ jobs:
             sudo ln -sf /opt/pharo/pharo /usr/local/bin/pharo
           fi
 
+          if need "scala"; then
+            curl -fsSL https://github.com/scala/scala3/releases/download/3.6.4/scala3-3.6.4-x86_64-pc-linux.tar.gz -o /tmp/scala3.tar.gz
+            sudo tar -xzf /tmp/scala3.tar.gz -C /usr/local
+            sudo mv /usr/local/scala3-3.6.4-x86_64-pc-linux /usr/local/scala3
+            sudo ln -sf /usr/local/scala3/bin/scalac /usr/local/bin/scalac
+            sudo ln -sf /usr/local/scala3/bin/scala /usr/local/bin/scala
+            rm -f /tmp/scala3.tar.gz
+          fi
+
       - name: install tools (macos)
         if: runner.os == 'macOS'
         run: |
@@ -589,6 +627,7 @@ jobs:
           need "postscript"  && BREW_PKGS+=(ghostscript)
           need "webassembly" && BREW_PKGS+=(wasmtime)
           need "erlang"      && BREW_PKGS+=(erlang)
+          need "haxe"        && BREW_PKGS+=(haxe)
 
           if [[ ${#BREW_PKGS[@]} -gt 0 ]]; then
             brew install "${BREW_PKGS[@]}"
@@ -605,6 +644,12 @@ jobs:
             # tclsh is pre-installed on macOS, but fall back to homebrew tcl-tk if absent
             brew install tcl-tk
             echo "$(brew --prefix tcl-tk)/bin" >> "$GITHUB_PATH"
+          fi
+          if need "scala"; then
+            curl -fsSL https://github.com/scala/scala3/releases/download/3.6.4/scala3-3.6.4-aarch64-apple-darwin.tar.gz -o scala3.tar.gz
+            mkdir -p "$RUNNER_TEMP/scala3"
+            tar -xzf scala3.tar.gz -C "$RUNNER_TEMP/scala3"
+            echo "$RUNNER_TEMP/scala3/scala3-3.6.4-aarch64-apple-darwin/bin" >> "$GITHUB_PATH"
           fi
           # php was removed from macOS 12+; swiftc/ksh/perl are pre-installed
           # gnat excluded: arm64 homebrew support uncertain
@@ -654,19 +699,19 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,r,objective-c,dart,racket,haxe,standard ml,icon,raku" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'
         run: |
           # ksh/tclsh are pre-installed on macos runners; ada/mumps/octave/vhdl excluded (ghdl cask disabled by gatekeeper)
-          echo "MUST_RUN=c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,powershell,prolog" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,powershell,prolog,objective-c,dart,haxe" >> "$GITHUB_ENV"
 
       - name: set required langs (windows)
         if: runner.os == 'Windows'
         run: |
           # swift/ada/ksh/mumps/tcl: not conveniently available on windows — genuinely excluded
-          echo "MUST_RUN=c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,powershell,prolog" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,rust,haskell,java,kotlin,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,powershell,prolog,dart" >> "$GITHUB_ENV"
 
       # --- run it ---
 

@@ -395,9 +395,9 @@
 
         <div class="section">
             <div class="section-title">ports</div>
-            <p style="margin-bottom: 10px;">sha257sum has been ported to 80 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
+            <p style="margin-bottom: 10px;">sha257sum has been ported to 90 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
             <p class="ports-note">note: run from <code>sha257/</code> (<code>cd sha257</code>). commands omit <code>./</code> for readability — <code>chmod +x</code> scripts and prefix <code>./</code> (or add <code>.</code> to <code>PATH</code>) as needed. for file mode, run <code>touch kevin</code> first.</p>
-            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 80 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
+            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 90 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
             <div class="ports-grid" id="ports-list">
                 <!-- Port cards will be injected here -->
             </div>
@@ -531,6 +531,7 @@
             { name: "Crystal", cmd: "crystal build sha257sum.cr -o sha257sum && sha257sum \"kevin\"", fileCmd: "crystal build sha257sum.cr -o sha257sum && sha257sum -f kevin", badge: "CERTIFIED" },
             { name: "Csound", cmd: "csound -n -m0 -d --omacro:INPUT_HEX=\"6b6576696e\" sha257sum.csd", fileCmd: "csound -n -m0 -d --omacro:INPUT_HEX=\"$(od -An -vtx1 kevin | tr -d ' \\n')\" sha257sum.csd", badge: "UNHINGED" },
             { name: "D", cmd: "gdc sha257sum.d -o sha257sum && sha257sum \"kevin\"", fileCmd: "gdc sha257sum.d -o sha257sum && sha257sum -f kevin", badge: "CERTIFIED" },
+            { name: "Dart", cmd: "dart run sha257sum.dart \"kevin\"", fileCmd: "dart run sha257sum.dart -f kevin", badge: "CERTIFIED" },
             { name: "dc", cmd: "(printf '%s' \"kevin\" | od -An -vtu1; echo 256) | dc sha257sum.dc", fileCmd: "(od -An -vtu1 kevin; echo 256) | dc sha257sum.dc", badge: "UNHINGED" },
             { name: "Dogescript", cmd: "dogescript sha257sum.djs > sha257sum_djs.js && node sha257sum_djs.js \"kevin\"", fileCmd: "dogescript sha257sum.djs > sha257sum_djs.js && node sha257sum_djs.js -f kevin", badge: "UNHINGED" },
             { name: "Elixir", cmd: "elixir sha257sum.exs \"kevin\"", fileCmd: "elixir sha257sum.exs -f kevin", badge: "SURVIVED" },
@@ -544,8 +545,11 @@
             { name: "GDB Script", cmd: "gdb -batch -nx -ex 'set $in_hex = \"6b6576696e\"' -x sha257sum.gdb", fileCmd: "gdb -batch -nx -ex \"set \\$in_hex = \\\"$(od -An -vtx1 kevin | tr -d ' \\n')\\\"\" -x sha257sum.gdb", badge: "UNHINGED" },
             { name: "Go", cmd: "go run sha257sum.go \"kevin\"", fileCmd: "go run sha257sum.go -f kevin", badge: "CERTIFIED" },
             { name: "groff", cmd: "troff -z -dINPUT_HEX=\"6b6576696e\" sha257sum.roff 2>&1", fileCmd: "troff -z -dINPUT_HEX=\"$(od -An -vtx1 kevin | tr -d ' \\n')\" sha257sum.roff 2>&1", badge: "UNHINGED" },
+            { name: "Groovy", cmd: "groovy sha257sum.groovy \"kevin\"", fileCmd: "groovy sha257sum.groovy -f kevin", badge: "SURVIVED" },
             { name: "Haskell", cmd: "ghc sha257sum.hs -o sha257sum && sha257sum \"kevin\"", fileCmd: "ghc sha257sum.hs -o sha257sum && sha257sum -f kevin", badge: "SURVIVED" },
+            { name: "Haxe", cmd: "haxe --run Sha257sum \"kevin\"", fileCmd: "haxe --run Sha257sum -f kevin", badge: "SURVIVED" },
             { name: "IBM Z (s390x) Assembly", cmd: "s390x-linux-gnu-as sha257sum_s390x.s -o sha257sum_s390x.o && s390x-linux-gnu-ld sha257sum_s390x.o -o sha257sum_s390x && qemu-s390x sha257sum_s390x \"kevin\"", fileCmd: "s390x-linux-gnu-as sha257sum_s390x.s -o sha257sum_s390x.o && s390x-linux-gnu-ld sha257sum_s390x.o -o sha257sum_s390x && qemu-s390x sha257sum_s390x -f kevin", badge: "UNHINGED" },
+            { name: "Icon", cmd: "icont -s -o sha257sum sha257sum.icn && sha257sum \"kevin\"", fileCmd: "icont -s -o sha257sum sha257sum.icn && sha257sum -f kevin", badge: "UNHINGED" },
             { name: "Inform 6", cmd: "inform6 -v5 sha257sum.inf sha257sum.z5 && printf '%s\\n' \"6b6576696e\" | /usr/games/dfrotz -p -m -w 100 sha257sum.z5", fileCmd: "inform6 -v5 sha257sum.inf sha257sum.z5 && printf '%s\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | /usr/games/dfrotz -p -m -w 100 sha257sum.z5", badge: "UNHINGED" },
             { name: "INTERCAL", cmd: "cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && printf '%s' \"kevin\" | /tmp/s", fileCmd: "cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && /tmp/s < kevin", badge: "UNHINGED" },
             { name: "Java", cmd: "javac sha257sum.java && java sha257sum \"kevin\"", fileCmd: "javac sha257sum.java && java sha257sum -f kevin", badge: "TORMENTED" },
@@ -563,6 +567,7 @@
             { name: "Mumps", cmd: "mumps -run sha257sum \"kevin\"", fileCmd: "mumps -run sha257sum -f kevin", badge: "UNHINGED" },
             { name: "Nim", cmd: "nim c -d:release sha257sum.nim && sha257sum \"kevin\"", fileCmd: "nim c -d:release sha257sum.nim && sha257sum -f kevin", badge: "CERTIFIED" },
             { name: "Node.js", cmd: "node sha257sum.js \"kevin\"", fileCmd: "node sha257sum.js -f kevin", badge: "CERTIFIED" },
+            { name: "Objective-C", cmd: "gcc $(gnustep-config --objc-flags) sha257sum_objc.m -o sha257sum $(gnustep-config --base-libs) && sha257sum \"kevin\"", fileCmd: "gcc $(gnustep-config --objc-flags) sha257sum_objc.m -o sha257sum $(gnustep-config --base-libs) && sha257sum -f kevin", badge: "TORMENTED" },
             { name: "OCaml", cmd: "ocamlopt sha257sum.ml -o sha257sum && sha257sum \"kevin\"", fileCmd: "ocamlopt sha257sum.ml -o sha257sum && sha257sum -f kevin", badge: "CERTIFIED" },
             { name: "Octave", cmd: "octave --quiet --eval \"sha257sum_matlab('kevin')\"", fileCmd: "octave --quiet --eval \"sha257sum_matlab('kevin', true)\"", badge: "UNHINGED" },
             { name: "Pascal", cmd: "fpc -O3 sha257sum.pas && sha257sum \"kevin\"", fileCmd: "fpc -O3 sha257sum.pas && sha257sum -f kevin", badge: "TORMENTED" },
@@ -573,15 +578,20 @@
             { name: "PowerShell", cmd: "pwsh -File sha257sum.ps1 -InputString \"kevin\"", fileCmd: "pwsh -File sha257sum.ps1 -InputString kevin -IsFile", badge: "SURVIVED" },
             { name: "Prolog", cmd: "swipl -q sha257sum.pro -- \"kevin\"", fileCmd: "swipl -q sha257sum.pro -- -f kevin", badge: "UNHINGED" },
             { name: "Python", cmd: "sha257sum.py \"kevin\"", fileCmd: "sha257sum.py -f kevin", badge: "CERTIFIED" },
+            { name: "R", cmd: "Rscript sha257sum.r \"kevin\"", fileCmd: "Rscript sha257sum.r -f kevin", badge: "TORMENTED" },
+            { name: "Racket", cmd: "racket sha257sum.rkt \"kevin\"", fileCmd: "racket sha257sum.rkt -f kevin", badge: "SURVIVED" },
+            { name: "Raku", cmd: "raku sha257sum.raku \"kevin\"", fileCmd: "raku sha257sum.raku -f kevin", badge: "SURVIVED" },
             { name: "REXX", cmd: "regina sha257sum.rexx \"kevin\"", fileCmd: "regina sha257sum.rexx -f kevin", badge: "UNHINGED" },
             { name: "RISC-V Assembly", cmd: "riscv64-linux-gnu-as sha257sum.s -o sha257sum.o && riscv64-linux-gnu-ld sha257sum.o -o sha257sum && qemu-riscv64 sha257sum \"kevin\"", fileCmd: "riscv64-linux-gnu-as sha257sum.s -o sha257sum.o && riscv64-linux-gnu-ld sha257sum.o -o sha257sum && qemu-riscv64 sha257sum -f kevin", badge: "UNHINGED" },
             { name: "Ruby", cmd: "ruby sha257sum.rb \"kevin\"", fileCmd: "ruby sha257sum.rb -f kevin", badge: "SURVIVED" },
             { name: "Rust", cmd: "rustc sha257sum.rs -o sha257sum && sha257sum \"kevin\"", fileCmd: "rustc sha257sum.rs -o sha257sum && sha257sum -f kevin", badge: "CERTIFIED" },
+            { name: "Scala", cmd: "scalac sha257sum.scala && scala sha257sum \"kevin\"", fileCmd: "scalac sha257sum.scala && scala sha257sum -f kevin", badge: "TORMENTED" },
             { name: "Scheme", cmd: "guile --no-auto-compile sha257sum.scm \"kevin\"", fileCmd: "guile --no-auto-compile sha257sum.scm -f kevin", badge: "SURVIVED" },
             { name: "Sed", cmd: "sha257sum.sed \"kevin\"", fileCmd: "sha257sum.sed -f kevin", badge: "UNHINGED" },
             { name: "Smalltalk", cmd: "pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st \"kevin\"", fileCmd: "pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st -- -f kevin", badge: "UNHINGED" },
             { name: "Solidity", cmd: "solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input \"$(printf '%s' \"kevin\" | od -An -vtx1 | tr -d ' \\n')\" | tail -n 1 | sed 's/^0x//' | xxd -r -p", fileCmd: "solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | tail -n 1 | sed 's/^0x//' | xxd -r -p", badge: "UNHINGED" },
             { name: "SQL (SQLite)", cmd: "sqlite3 :memory: -cmd \".param init\" -cmd \".param set :mode 'str'\" -cmd \".param set :arg 'kevin'\" \".read sha257sum.sql\"", fileCmd: "sqlite3 :memory: -cmd \".param init\" -cmd \".param set :mode 'file'\" -cmd \".param set :arg 'kevin'\" \".read sha257sum.sql\"", badge: "UNHINGED" },
+            { name: "Standard ML", cmd: "mlton -output sha257sum sha257sum.sml && sha257sum \"kevin\"", fileCmd: "mlton -output sha257sum sha257sum.sml && sha257sum -f kevin", badge: "CERTIFIED" },
             { name: "Swift", cmd: "swiftc sha257sum.swift -o sha257sum && sha257sum \"kevin\"", fileCmd: "swiftc sha257sum.swift -o sha257sum && sha257sum -f kevin", badge: "TORMENTED" },
             { name: "Tcl", cmd: "tclsh sha257sum.tcl \"kevin\"", fileCmd: "tclsh sha257sum.tcl -f kevin", badge: "UNHINGED" },
             { name: "TypeScript", cmd: "npx ts-node sha257sum.ts \"kevin\"", fileCmd: "npx ts-node sha257sum.ts -f kevin", badge: "CERTIFIED" },
