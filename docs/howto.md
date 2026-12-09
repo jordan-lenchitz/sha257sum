@@ -1,0 +1,233 @@
+# ports and howto (run)
+
+> **note:** all source code is located in the `sha257/` directory of this repo (`cd sha257` first).
+>
+> commands omit `./` for readability, please `chmod +x` any script you want to run directly and prefix `./` (or add `.` to `PATH`) iff your shell doesn't search the current directory.
+>
+> for file examples, create an empty file first with `touch kevin`.
+
+- **ada**:
+  - string: `gnatmake sha257sum.adb -o sha257sum && sha257sum "kevin"`
+  - file: `gnatmake sha257sum.adb -o sha257sum && sha257sum -f kevin`
+- **algol 68**:
+  - string: `a68g --script sha257sum.a68 "kevin"`
+  - file: `a68g --script sha257sum.a68 -f kevin`
+- **bash and awk**:
+  - string: `sha257sum.sh "kevin"`
+  - file: `sha257sum.sh -f kevin`
+- **basic**:
+  - string: `yabasic sha257sum.bas -- "kevin"`
+  - file: `yabasic sha257sum.bas -- -f kevin`
+- **brainfuck**:
+  - string: `printf '%s' "kevin" | beef sha257sum.bf`
+  - file: `beef sha257sum.bf < kevin`
+- **c**:
+  - string: `gcc sha257sum.c -o sha257sum && sha257sum "kevin"`
+  - file: `gcc sha257sum.c -o sha257sum && sha257sum -f kevin`
+- **c++**:
+  - string: `g++ sha257sum.cpp -o sha257sum && sha257sum "kevin"`
+  - file: `g++ sha257sum.cpp -o sha257sum && sha257sum -f kevin`
+- **clips**:
+  - string: `printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "6b6576696e"))\n(run)\n(exit)\n' | clips`
+  - file: `printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "%s"))\n(run)\n(exit)\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | clips`
+- **clojure**:
+  - string: `java -cp /usr/share/java/clojure.jar clojure.main sha257sum.clj "kevin"`
+  - file: `java -cp /usr/share/java/clojure.jar clojure.main sha257sum.clj -f kevin`
+- **cmake**:
+  - string: `cmake -DINPUT="kevin" -P sha257sum.cmake`
+  - file: `cmake -DFILE=kevin -P sha257sum.cmake`
+- **coffeescript**:
+  - string: `coffee sha257sum.coffee "kevin"`
+  - file: `coffee sha257sum.coffee -f kevin`
+- **common lisp**:
+  - string: `sbcl --script sha257sum.cl "kevin"`
+  - file: `sbcl --script sha257sum.cl -f kevin`
+- **crystal**:
+  - string: `crystal build sha257sum.cr -o sha257sum && sha257sum "kevin"`
+  - file: `crystal build sha257sum.cr -o sha257sum && sha257sum -f kevin`
+- **csound**:
+  - string: `csound -n -m0 -d --omacro:INPUT_HEX="6b6576696e" sha257sum.csd`
+  - file: `csound -n -m0 -d --omacro:INPUT_HEX="$(od -An -vtx1 kevin | tr -d ' \n')" sha257sum.csd`
+- **c#**:
+  - string: `echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > sha257sum.csproj && dotnet run -v q -- "kevin"`
+  - file: `echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > sha257sum.csproj && dotnet run -v q -- -f kevin`
+- **cobol**:
+  - string: `cobc -x -F sha257sum.cob -o sha257sum && sha257sum "kevin"`
+  - file: `cobc -x -F sha257sum.cob -o sha257sum && sha257sum -f kevin`
+- **d**:
+  - string: `gdc sha257sum.d -o sha257sum && sha257sum "kevin"`
+  - file: `gdc sha257sum.d -o sha257sum && sha257sum -f kevin`
+- **dc**:
+  - string: `(printf '%s' "kevin" | od -An -vtu1; echo 256) | dc sha257sum.dc`
+  - file: `(od -An -vtu1 kevin; echo 256) | dc sha257sum.dc`
+- **elixir**:
+  - string: `elixir sha257sum.exs "kevin"`
+  - file: `elixir sha257sum.exs -f kevin`
+- **emacs lisp**:
+  - string: `emacs -Q --batch --script sha257sum.el -- "kevin"`
+  - file: `emacs -Q --batch --script sha257sum.el -- -f kevin`
+- **erlang**:
+  - string: `escript sha257sum.erl "kevin"`
+  - file: `escript sha257sum.erl -f kevin`
+- **f#**:
+  - string: `dotnet fsi sha257sum.fsx -- "kevin"`
+  - file: `dotnet fsi sha257sum.fsx -- -f kevin`
+- **fish**:
+  - string: `fish sha257sum.fish "kevin"`
+  - file: `fish sha257sum.fish -f kevin`
+- **forth**:
+  - string: `gforth sha257sum.fs "kevin"`
+  - file: `gforth sha257sum.fs -f kevin`
+- **fortran**:
+  - string: `gfortran sha257sum.f90 -o sha257sum && sha257sum "kevin"`
+  - file: `gfortran sha257sum.f90 -o sha257sum && sha257sum -f kevin`
+- **gdb script**:
+  - string: `gdb -batch -nx -ex 'set $in_hex = "6b6576696e"' -x sha257sum.gdb`
+  - file: `gdb -batch -nx -ex "set \$in_hex = \"$(od -An -vtx1 kevin | tr -d ' \n')\"" -x sha257sum.gdb`
+- **go**:
+  - string: `go run sha257sum.go "kevin"`
+  - file: `go run sha257sum.go -f kevin`
+- **groff**:
+  - string: `troff -z -dINPUT_HEX="6b6576696e" sha257sum.roff 2>&1`
+  - file: `troff -z -dINPUT_HEX="$(od -An -vtx1 kevin | tr -d ' \n')" sha257sum.roff 2>&1`
+- **haskell**:
+  - string: `ghc sha257sum.hs -o sha257sum && sha257sum "kevin"`
+  - file: `ghc sha257sum.hs -o sha257sum && sha257sum -f kevin`
+- **ibm z (s390x) assembly**:
+  - string: `s390x-linux-gnu-as sha257sum_s390x.s -o sha257sum_s390x.o && s390x-linux-gnu-ld sha257sum_s390x.o -o sha257sum_s390x && qemu-s390x sha257sum_s390x "kevin"`
+  - file: `s390x-linux-gnu-as sha257sum_s390x.s -o sha257sum_s390x.o && s390x-linux-gnu-ld sha257sum_s390x.o -o sha257sum_s390x && qemu-s390x sha257sum_s390x -f kevin`
+- **inform 6**:
+  - string: `inform6 -v5 sha257sum.inf sha257sum.z5 && printf '%s\n' "6b6576696e" | /usr/games/dfrotz -p -m -w 100 sha257sum.z5`
+  - file: `inform6 -v5 sha257sum.inf sha257sum.z5 && printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | /usr/games/dfrotz -p -m -w 100 sha257sum.z5`
+- **intercal**:
+  - string: `cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && printf '%s' "kevin" | /tmp/s`
+  - file: `cp sha257sum.i /tmp/s.i && (cd /tmp && ick -b s.i) && /tmp/s < kevin`
+- **java**:
+  - string: `javac sha257sum.java && java sha257sum "kevin"`
+  - file: `javac sha257sum.java && java sha257sum -f kevin`
+- **jq**:
+  - string: `jq -rn --arg input "kevin" -f sha257sum.jq`
+  - file: `jq -rn --rawfile input kevin -f sha257sum.jq`
+- **julia**:
+  - string: `julia sha257sum.jl "kevin"`
+  - file: `julia sha257sum.jl -f kevin`
+- **ksh**:
+  - string: `ksh sha257sum.ksh "kevin"`
+  - file: `ksh sha257sum.ksh -f kevin`
+- **kotlin**:
+  - string: `kotlinc sha257sum.kt -include-runtime -d sha257sum.jar && java -jar sha257sum.jar "kevin"`
+  - file: `kotlinc sha257sum.kt -include-runtime -d sha257sum.jar && java -jar sha257sum.jar -f kevin`
+- **llvm ir**:
+  - string: `clang -Wno-override-module sha257sum.ll -o sha257sum && sha257sum "kevin"`
+  - file: `clang -Wno-override-module sha257sum.ll -o sha257sum && sha257sum -f kevin`
+- **lua**:
+  - string: `sha257sum.lua "kevin"`
+  - file: `sha257sum.lua -f kevin`
+- **m4**:
+  - string: `m4 -DINPUT_HEX="6b6576696e" sha257sum.m4`
+  - file: `m4 -DINPUT_HEX="$(od -An -vtx1 kevin | tr -d ' \n')" sha257sum.m4`
+- **matlab**:
+  - string: `matlab -batch "sha257sum_matlab('kevin')"`
+  - file: `matlab -batch "sha257sum_matlab('kevin', true)"`
+- **modula-2**:
+  - string: `gm2 -O2 sha257sum.mod -o sha257sum && sha257sum "kevin"`
+  - file: `gm2 -O2 sha257sum.mod -o sha257sum && sha257sum -f kevin`
+- **mumps**:
+  - string: `mumps -run sha257sum "kevin"`
+  - file: `mumps -run sha257sum -f kevin`
+- **nim**:
+  - string: `nim c -d:release sha257sum.nim && sha257sum "kevin"`
+  - file: `nim c -d:release sha257sum.nim && sha257sum -f kevin`
+- **node.js**:
+  - string: `node sha257sum.js "kevin"`
+  - file: `node sha257sum.js -f kevin`
+- **ocaml**:
+  - string: `ocamlopt sha257sum.ml -o sha257sum && sha257sum "kevin"`
+  - file: `ocamlopt sha257sum.ml -o sha257sum && sha257sum -f kevin`
+- **octave**:
+  - string: `octave --quiet --eval "sha257sum_matlab('kevin')"`
+  - file: `octave --quiet --eval "sha257sum_matlab('kevin', true)"`
+- **pascal**:
+  - string: `fpc -O3 sha257sum.pas && sha257sum "kevin"`
+  - file: `fpc -O3 sha257sum.pas && sha257sum -f kevin`
+- **perl**:
+  - string: `sha257sum.pl "kevin"`
+  - file: `sha257sum.pl -f kevin`
+- **php**:
+  - string: `php sha257sum.php "kevin"`
+  - file: `php sha257sum.php -f kevin`
+- **postscript**:
+  - string: `gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "kevin"`
+  - file: `gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps -f kevin`
+- **pov-ray sdl**:
+  - string: `printf '#declare INPUT_HEX = "6b6576696e";\n' > _pov_in.inc && povray +Isha257sum.pov +W1 +H1 -D -F +GD_pov_out.txt && cat _pov_out.txt`
+  - file: `printf '#declare INPUT_HEX = "%s";\n' "$(od -An -vtx1 kevin | tr -d ' \n')" > _pov_in.inc && povray +Isha257sum.pov +W1 +H1 -D -F +GD_pov_out.txt && cat _pov_out.txt`
+- **powershell**:
+  - string: `pwsh -File sha257sum.ps1 -InputString "kevin"`
+  - file: `pwsh -File sha257sum.ps1 -InputString kevin -IsFile`
+- **prolog**:
+  - string: `swipl -q sha257sum.pro -- "kevin"`
+  - file: `swipl -q sha257sum.pro -- -f kevin`
+- **python**:
+  - string: `sha257sum.py "kevin"`
+  - file: `sha257sum.py -f kevin`
+- **rexx**:
+  - string: `regina sha257sum.rexx "kevin"`
+  - file: `regina sha257sum.rexx -f kevin`
+- **risc-v assembly**:
+  - string: `riscv64-linux-gnu-as sha257sum.s -o sha257sum.o && riscv64-linux-gnu-ld sha257sum.o -o sha257sum && qemu-riscv64 sha257sum "kevin"`
+  - file: `riscv64-linux-gnu-as sha257sum.s -o sha257sum.o && riscv64-linux-gnu-ld sha257sum.o -o sha257sum && qemu-riscv64 sha257sum -f kevin`
+- **ruby**:
+  - string: `ruby sha257sum.rb "kevin"`
+  - file: `ruby sha257sum.rb -f kevin`
+- **rust**:
+  - string: `rustc sha257sum.rs -o sha257sum && sha257sum "kevin"`
+  - file: `rustc sha257sum.rs -o sha257sum && sha257sum -f kevin`
+- **scheme**:
+  - string: `guile --no-auto-compile sha257sum.scm "kevin"`
+  - file: `guile --no-auto-compile sha257sum.scm -f kevin`
+- **sed**:
+  - string: `sha257sum.sed "kevin"`
+  - file: `sha257sum.sed -f kevin`
+- **smalltalk**:
+  - string: `pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st "kevin"`
+  - file: `pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st -- -f kevin`
+- **solidity**:
+  - string: `solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input "$(printf '%s' "kevin" | od -An -vtx1 | tr -d ' \n')" | tail -n 1 | sed 's/^0x//' | xxd -r -p`
+  - file: `solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input "$(od -An -vtx1 kevin | tr -d ' \n')" | tail -n 1 | sed 's/^0x//' | xxd -r -p`
+- **sql (sqlite)**:
+  - string: `sqlite3 :memory: -cmd ".param init" -cmd ".param set :mode 'str'" -cmd ".param set :arg 'kevin'" ".read sha257sum.sql"`
+  - file: `sqlite3 :memory: -cmd ".param init" -cmd ".param set :mode 'file'" -cmd ".param set :arg 'kevin'" ".read sha257sum.sql"`
+- **swift**:
+  - string: `swiftc sha257sum.swift -o sha257sum && sha257sum "kevin"`
+  - file: `swiftc sha257sum.swift -o sha257sum && sha257sum -f kevin`
+- **tcl**:
+  - string: `tclsh sha257sum.tcl "kevin"`
+  - file: `tclsh sha257sum.tcl -f kevin`
+- **typescript**:
+  - string: `npx ts-node sha257sum.ts "kevin"`
+  - file: `npx ts-node sha257sum.ts -f kevin`
+- **unlambda** (requires Scott-encoded input bytes):
+  - string: ```python3 -c 'P="``s``s`ks``s`kk``s`ks``s`k`sik`kk";N="`k``si`ki";C="``s``s`ks``s`kk``s`ks``s`k`s`ks``s`k`s``s`ksk``s`kkk`k``s`kkk";b=lambda x:"k" if x else "`ki";n=lambda v:f"``{P}``{P}{b((v>>3)&1)}{b((v>>2)&1)}``{P}{b((v>>1)&1)}{b(v&1)}";y=lambda v:f"``{P}{n(v>>4)}{n(v&15)}";r=N;[r:=f"``{C}{y(c)}{r}" for c in reversed(b"kevin")];open("_u.unl","w").write("`"+open("sha257sum.unl").read()+r)' && unlambda _u.unl```
+  - file: ```python3 -c 'P="``s``s`ks``s`kk``s`ks``s`k`sik`kk";N="`k``si`ki";C="``s``s`ks``s`kk``s`ks``s`k`s`ks``s`k`s``s`ksk``s`kkk`k``s`kkk";b=lambda x:"k" if x else "`ki";n=lambda v:f"``{P}``{P}{b((v>>3)&1)}{b((v>>2)&1)}``{P}{b((v>>1)&1)}{b(v&1)}";y=lambda v:f"``{P}{n(v>>4)}{n(v&15)}";r=N;[r:=f"``{C}{y(c)}{r}" for c in reversed(open("kevin","rb").read())];open("_u.unl","w").write("`"+open("sha257sum.unl").read()+r)' && unlambda _u.unl```
+- **vala**:
+  - string: `valac sha257sum.vala -o sha257sum && sha257sum "kevin"`
+  - file: `valac sha257sum.vala -o sha257sum && sha257sum -f kevin`
+- **verilog**:
+  - string: `iverilog -o sha257sum.vvp sha257sum.v && vvp sha257sum.vvp +INPUT=kevin`
+  - file: `iverilog -o sha257sum.vvp sha257sum.v && vvp sha257sum.vvp +FILE=kevin`
+- **vhdl**:
+  - string: `ghdl -a sha257sum.vhd && ghdl -e sha257sum && ghdl -r sha257sum -gINPUT=kevin`
+  - file: `ghdl -a sha257sum.vhd && ghdl -e sha257sum && ghdl -r sha257sum -gFILE_NAME=kevin`
+- **vimscript**:
+  - string: `vim --clean -Es -S sha257sum.vim -- "kevin"`
+  - file: `vim --clean -Es -S sha257sum.vim -- -f kevin`
+- **webassembly (wat)**:
+  - string: `wasmtime --dir=. sha257sum.wat "kevin"`
+  - file: `wasmtime --dir=. sha257sum.wat -f kevin`
+- **x86 assembly**:
+  - string: `nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && sha257sum "kevin"`
+  - file: `nasm -f elf64 sha257sum.asm -o sha257sum.o && ld sha257sum.o -o sha257sum && sha257sum -f kevin`
+- **zig**:
+  - string: `zig build-exe sha257sum.zig -O ReleaseSafe && sha257sum "kevin"`
+  - file: `zig build-exe sha257sum.zig -O ReleaseSafe && sha257sum -f kevin`
