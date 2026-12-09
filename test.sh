@@ -419,6 +419,29 @@ if should_run "clips"; then
     interp "clips" "_clp_str kevin" "_clp_file kevin" '_clp_str "$ANTICHEAT_INPUT"'
   else skip "clips" "clips"; fi
 fi
+if should_run "unlambda"; then
+  if require unlambda && require python3; then
+    _unl_run() {
+      python3 -c '
+import sys
+P = "``s``s`ks``s`kk``s`ks``s`k`sik`kk"
+N = "`k``si`ki"
+C = "``s``s`ks``s`kk``s`ks``s`k`s`ks``s`k`s``s`ksk``s`kkk`k``s`kkk"
+bit = lambda b: "k" if b else "`ki"
+nib = lambda v: f"``{P}``{P}{bit((v>>3)&1)}{bit((v>>2)&1)}``{P}{bit((v>>1)&1)}{bit(v&1)}"
+byt = lambda v: f"``{P}{nib((v>>4)&15)}{nib(v&15)}"
+data = open(sys.argv[2], "rb").read() if sys.argv[1] == "-f" else sys.argv[2].encode()
+r = N
+for b in reversed(data):
+    r = f"``{C}{byt(b)}{r}"
+with open("_sha257_unl.unl", "w") as out:
+    out.write("`" + open("sha257sum.unl").read() + r)
+' "$1" "$2" && unlambda _sha257_unl.unl
+    }
+    interp "unlambda" "_unl_run -s kevin" "_unl_run -f kevin" '_unl_run -s "$ANTICHEAT_INPUT"'
+    rm -f _sha257_unl.unl
+  else skip "unlambda" "unlambda"; fi
+fi
 
 # shell
 if should_run "bash/awk"; then

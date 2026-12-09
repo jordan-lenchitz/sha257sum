@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips"
+          UBUNTU_LANGS="c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda"
           MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript"
           WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog"
 
@@ -133,6 +133,7 @@ jobs:
               sha257/sha257sum.swift)      echo "swift" ;;
               sha257/sha257sum.tcl)        echo "tcl" ;;
               sha257/sha257sum.ts)         echo "typescript" ;;
+              sha257/sha257sum.unl)        echo "unlambda" ;;
               sha257/sha257sum.v)          echo "verilog" ;;
               sha257/sha257sum.vala)       echo "vala" ;;
               sha257/sha257sum.vhd)        echo "vhdl" ;;
@@ -149,11 +150,19 @@ jobs:
             LANG_LIST=$(printf '%s' "$INPUT_LANG" | sed -E 's/[[:space:]]*,[[:space:]]*/,/g; s/^[[:space:]]+//; s/[[:space:]]+$//')
             [[ -z "$LANG_LIST" ]] && LANG_LIST="all"
           else
+            BASE_REF=""
+            HEAD_REF="$HEAD_SHA"
             if [[ "$EVENT_NAME" == "pull_request" && -n "$PR_BASE_SHA" && -n "$PR_HEAD_SHA" ]]; then
-              CHANGED=$(git diff --name-only "$PR_BASE_SHA" "$PR_HEAD_SHA")
+              BASE_REF="$PR_BASE_SHA"
+              HEAD_REF="$PR_HEAD_SHA"
+              CHANGED=$(git diff --name-only "$BASE_REF" "$HEAD_REF")
             elif [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
-              CHANGED=$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")
+              BASE_REF="$BEFORE_SHA"
+              CHANGED=$(git diff --name-only "$BASE_REF" "$HEAD_REF")
             else
+              if git rev-parse --verify "${HEAD_SHA}^" >/dev/null 2>&1; then
+                BASE_REF="${HEAD_SHA}^"
+              fi
               CHANGED=$(git diff-tree --no-commit-id --name-only -r "$HEAD_SHA")
             fi
 
@@ -165,8 +174,69 @@ jobs:
             while IFS= read -r f; do
               [[ -z "$f" ]] && continue
               if [[ "$f" == "test.sh" ]]; then
-                FORCE_ALL=1
-                break
+                if [[ -z "$BASE_REF" ]]; then
+                  FORCE_ALL=1
+                  break
+                fi
+                # Attribute test.sh diff hunks strictly to top-level `if should_run "..."; then ... fi` blocks.
+                # Any change outside those blocks (shared harness, check(), summary) fail-safes to FORCE_ALL=1.
+                ATTR=$(python3 - "$BASE_REF" "$HEAD_REF" <<'PY'
+          import re, subprocess, sys
+          base, head = sys.argv[1], sys.argv[2]
+          lines = open("test.sh").read().splitlines()
+          spans = []
+          i = 0
+          while i < len(lines):
+              m = re.match(r'^if should_run ', lines[i])
+              if m:
+                  langs = re.findall(r'should_run "([^"]+)"', lines[i])
+                  start = i + 1
+                  j = i + 1
+                  while j < len(lines) and lines[j] != 'fi':
+                      j += 1
+                  end = j + 1
+                  spans.append((start, end, langs))
+                  i = j + 1
+              else:
+                  i += 1
+          if not spans:
+              print("FORCE_ALL")
+              sys.exit(0)
+          diff = subprocess.check_output(["git", "diff", "-U0", base, head, "--", "test.sh"], text=True)
+          matched = set()
+          for h in re.finditer(r'^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@', diff, re.M):
+              s = int(h.group(1))
+              c = int(h.group(2)) if h.group(2) is not None else 1
+              rng = [s] if c == 0 else list(range(s, s + c))
+              for ln in rng:
+                  hit = False
+                  for a, b, langs in spans:
+                      if a <= ln <= b:
+                          matched.update(langs)
+                          hit = True
+                          break
+                  if not hit:
+                      txt = lines[ln - 1].strip() if 1 <= ln <= len(lines) else ""
+                      if ln > spans[0][0] and ln < spans[-1][1] and (txt == "" or txt.startswith("#")):
+                          continue
+                      print("FORCE_ALL")
+                      sys.exit(0)
+          if not matched:
+              print("FORCE_ALL")
+          else:
+              for l in sorted(matched):
+                  print(l)
+          PY
+                ) || ATTR="FORCE_ALL"
+                if [[ "$ATTR" == "FORCE_ALL" ]]; then
+                  echo "test.sh change outside should_run blocks -> falling back to all languages"
+                  FORCE_ALL=1
+                  break
+                fi
+                while IFS= read -r l; do
+                  [[ -n "$l" ]] && FOUND+=("$l")
+                done <<< "$ATTR"
+                continue
               fi
               if [[ "$f" == sha257/* ]]; then
                 l=$(file_to_lang "$f")
@@ -404,6 +474,13 @@ jobs:
             sudo ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
           fi
 
+          if need "unlambda"; then
+            curl -fsSL "http://ftp.madore.org/pub/madore/unlambda/contrib/mandelson-unlambda.c" -o /tmp/mandelson-unlambda.c
+            gcc -O3 -include stdlib.h -include string.h -include unistd.h -Wno-implicit-function-declaration -Wno-return-type /tmp/mandelson-unlambda.c -o /tmp/unlambda
+            sudo install -m 755 /tmp/unlambda /usr/local/bin/unlambda
+            rm -f /tmp/mandelson-unlambda.c /tmp/unlambda
+          fi
+
           if need "powershell" && ! command -v pwsh &>/dev/null; then
             source /etc/os-release
             wget -q "https://packages.microsoft.com/config/ubuntu/${VERSION_ID}/packages-microsoft-prod.deb"
@@ -543,7 +620,7 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,fortran,ada,rust,swift,haskell,java,kotlin,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'

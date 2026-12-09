@@ -358,8 +358,8 @@
 
         <div class="section">
             <div class="section-title">ports</div>
-            <p style="margin-bottom: 16px;">sha257sum has been ported to 74 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
-            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 74 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
+            <p style="margin-bottom: 16px;">sha257sum has been ported to 75 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
+            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 75 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
             <div class="ports-grid" id="ports-list">
                 <!-- Port cards will be injected here -->
             </div>
@@ -543,6 +543,7 @@
             { name: "Swift", cmd: "swiftc sha257sum.swift -o sha257sum && ./sha257sum \"kevin\"", badge: "TORMENTED" },
             { name: "Tcl", cmd: "tclsh sha257sum.tcl \"kevin\"", badge: "UNHINGED" },
             { name: "TypeScript", cmd: "npx ts-node sha257sum.ts \"kevin\"", badge: "CERTIFIED" },
+            { name: "Unlambda", cmd: "ONLY_RUN=\"unlambda\" bash ../test.sh", badge: "UNHINGED" },
             { name: "Vala", cmd: "valac sha257sum.vala -o sha257sum && ./sha257sum \"kevin\"", badge: "CERTIFIED" },
             { name: "Verilog", cmd: "iverilog -o sha257sum.vvp sha257sum.v && vvp sha257sum.vvp +INPUT=kevin", badge: "UNHINGED" },
             { name: "VHDL", cmd: "ghdl -a sha257sum.vhd && ghdl -e sha257sum && ghdl -r sha257sum -gINPUT=kevin", badge: "UNHINGED" },

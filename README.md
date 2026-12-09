@@ -87,6 +87,7 @@ we are porting `sha257sum` to as many languages as possible and would love your 
 - **swift**: `swiftc sha257sum.swift -o sha257sum && ./sha257sum "kevin"`
 - **tcl**: `tclsh sha257sum.tcl "kevin"` or `tclsh sha257sum.tcl -f kevin`
 - **typescript**: `npx ts-node sha257sum.ts "kevin"`
+- **unlambda**: `ONLY_RUN="unlambda" bash ../test.sh` (pure SKI combinator function in `sha257sum.unl` applied to Scott-encoded input bytes and run with `unlambda`)
 - **vala**: `valac sha257sum.vala -o sha257sum && ./sha257sum "kevin"` or `./sha257sum -f kevin`
 - **verilog**: `iverilog -o sha257sum.vvp sha257sum.v && vvp sha257sum.vvp +INPUT=kevin` or `vvp sha257sum.vvp +FILE=kevin`
 - **vhdl**: `ghdl -a sha257sum.vhd && ghdl -e sha257sum && ghdl -r sha257sum -gINPUT=kevin` or `ghdl -r sha257sum -gFILE_NAME=kevin`
