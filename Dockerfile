@@ -1,80 +1,87 @@
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
-# Prevent interactive prompts
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Update and install basic tools and repositories
-RUN apt-get update && apt-get install -y \
-    wget curl git gnupg software-properties-common apt-transport-https build-essential \
-    unzip pkg-config libelf-dev libssl-dev libicu-dev libjansson-dev \
+# Base utilities and build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl wget git gnupg unzip xz-utils file \
+    build-essential pkg-config libreadline-dev libgc-dev libevent-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Add repos for specific languages
-# Node.js
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
-# .NET & PowerShell
-RUN wget https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb -O packages-microsoft-prod.deb \
-    && dpkg -i packages-microsoft-prod.deb \
-    && rm packages-microsoft-prod.deb
+# External apt repositories: Node.js LTS & Microsoft (.NET 8 + PowerShell)
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && wget -q https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -O /tmp/packages-microsoft-prod.deb \
+    && dpkg -i /tmp/packages-microsoft-prod.deb \
+    && rm -f /tmp/packages-microsoft-prod.deb
 
-# Install everything from apt
-RUN apt-get update && apt-get install -y \
-    gcc g++ gfortran \
-    ghc \
-    gnat \
-    gnucobol \
-    openjdk-17-jdk \
-    kotlin \
-    golang \
-    nodejs \
-    python3 python3-pip \
-    ruby \
-    perl \
-    swi-prolog \
-    php-cli \
-    lua5.4 \
-    dotnet-sdk-8.0 \
-    powershell \
-    octave \
-    ksh \
-    gawk \
-    tcl \
-    yabasic \
-    nasm \
-    iverilog \
-    gforth \
-    ocaml-nox \
-    guile-3.0 \
-    valac \
-    jq \
-    sqlite3 \
-    clang \
-    ghostscript \
-    ghdl \
-    erlang-base \
-    algol68g \
-    binutils-riscv64-linux-gnu \
-    qemu-user \
-    gm2 \
-    regina-rexx \
-    emacs-nox \
-    fish \
-    vim \
-    intercal \
-    beef \
-    m4 \
-    dc \
-    groff \
-    gdb \
-    cmake \
+# Apt-packaged compilers, interpreters, and runtimes (mirrors .github/workflows/test.yml)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc g++ gfortran gnat gnucobol gdc fp-compiler nim crystal \
+    ghc sbcl elixir erlang-base clojure \
+    openjdk-21-jdk golang-go nodejs python3 ruby perl php-cli lua5.4 \
+    swi-prolog-nox octave dotnet-sdk-8.0 powershell \
+    ksh gawk fish tcl yabasic nasm iverilog gforth ocaml-nox guile-3.0 \
+    valac jq sqlite3 clang ghostscript ghdl algol68g \
+    binutils-riscv64-linux-gnu binutils-s390x-linux-gnu qemu-user \
+    gm2 regina-rexx emacs-nox vim \
+    intercal beef m4 dc groff gdb cmake \
+    inform6-compiler frotz povray csound clips \
+    r-base-core gobjc gnustep-devel racket haxe mlton icont iconx rakudo \
+    && ln -sf /usr/bin/lua5.4 /usr/local/bin/lua \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v27.0.0/wasmtime-v27.0.0-x86_64-linux.tar.xz -o /tmp/wasmtime.tar.xz \
+# Node-based languages (TypeScript, CoffeeScript, Dogescript)
+RUN npm install -g ts-node typescript@^5 coffeescript dogescript
+
+# Rust
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+# Swift (Ubuntu 24.04)
+RUN curl -fsSL https://download.swift.org/swift-6.0.3-release/ubuntu2404/swift-6.0.3-RELEASE/swift-6.0.3-RELEASE-ubuntu24.04.tar.gz -o /tmp/swift.tar.gz \
+    && tar -xzf /tmp/swift.tar.gz -C /usr/local \
+    && mv /usr/local/swift-6.0.3-RELEASE-ubuntu24.04 /usr/local/swift \
+    && rm -f /tmp/swift.tar.gz
+ENV PATH="/usr/local/swift/usr/bin:${PATH}"
+
+# JVM languages: Kotlin, Scala 3, Groovy 4
+RUN curl -fsSL https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o /tmp/kotlin.zip \
+    && unzip -q /tmp/kotlin.zip -d /usr/local/kotlin \
+    && ln -sf /usr/local/kotlin/kotlinc/bin/kotlinc /usr/local/bin/kotlinc \
+    && rm -f /tmp/kotlin.zip \
+    && curl -fsSL https://github.com/scala/scala3/releases/download/3.6.4/scala3-3.6.4-x86_64-pc-linux.tar.gz -o /tmp/scala3.tar.gz \
+    && tar -xzf /tmp/scala3.tar.gz -C /usr/local \
+    && mv /usr/local/scala3-3.6.4-x86_64-pc-linux /usr/local/scala3 \
+    && ln -sf /usr/local/scala3/bin/scalac /usr/local/bin/scalac \
+    && ln -sf /usr/local/scala3/bin/scala /usr/local/bin/scala \
+    && rm -f /tmp/scala3.tar.gz \
+    && curl -fsSL https://archive.apache.org/dist/groovy/4.0.26/distribution/apache-groovy-binary-4.0.26.zip -o /tmp/groovy.zip \
+    && unzip -q /tmp/groovy.zip -d /usr/local \
+    && mv /usr/local/groovy-4.0.26 /usr/local/groovy \
+    && ln -sf /usr/local/groovy/bin/groovy /usr/local/bin/groovy \
+    && rm -f /tmp/groovy.zip
+
+# Dart, Zig, Julia, Wasmtime
+RUN curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/latest/sdk/dartsdk-linux-x64-release.zip -o /tmp/dart.zip \
+    && unzip -q /tmp/dart.zip -d /usr/local \
+    && ln -sf /usr/local/dart-sdk/bin/dart /usr/local/bin/dart \
+    && rm -f /tmp/dart.zip \
+    && curl -fsSL https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz -o /tmp/zig.tar.xz \
+    && tar -xJf /tmp/zig.tar.xz -C /usr/local \
+    && mv /usr/local/zig-linux-x86_64-0.13.0 /usr/local/zig \
+    && ln -sf /usr/local/zig/zig /usr/local/bin/zig \
+    && rm -f /tmp/zig.tar.xz \
+    && curl -fsSL https://julialang-s3.julialang.org/bin/linux/x64/1.10/julia-1.10.4-linux-x86_64.tar.gz -o /tmp/julia.tar.gz \
+    && tar -xzf /tmp/julia.tar.gz -C /usr/local \
+    && mv /usr/local/julia-1.10.4 /usr/local/julia \
+    && ln -sf /usr/local/julia/bin/julia /usr/local/bin/julia \
+    && rm -f /tmp/julia.tar.gz \
+    && curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v27.0.0/wasmtime-v27.0.0-x86_64-linux.tar.xz -o /tmp/wasmtime.tar.xz \
     && tar -xJf /tmp/wasmtime.tar.xz -C /tmp \
-    && mv /tmp/wasmtime-v27.0.0-x86_64-linux/wasmtime /usr/local/bin/wasmtime \
+    && install -m 755 /tmp/wasmtime-v27.0.0-x86_64-linux/wasmtime /usr/local/bin/wasmtime \
     && rm -rf /tmp/wasmtime.tar.xz /tmp/wasmtime-v27.0.0-x86_64-linux
 
-# Install Solidity (solc) and go-ethereum EVM
+# Solidity (solc + go-ethereum evm)
 RUN curl -fsSL https://github.com/argotorg/solidity/releases/download/v0.8.28/solc-static-linux -o /usr/local/bin/solc \
     && chmod +x /usr/local/bin/solc \
     && curl -fsSL https://gethstore.blob.core.windows.net/builds/geth-alltools-linux-amd64-1.17.10-1df30b18.tar.gz -o /tmp/geth-alltools.tar.gz \
@@ -82,57 +89,50 @@ RUN curl -fsSL https://github.com/argotorg/solidity/releases/download/v0.8.28/so
     && chmod +x /usr/local/bin/evm \
     && rm -f /tmp/geth-alltools.tar.gz
 
-# Install Pharo 12 (Smalltalk)
+# Pharo 12 (Smalltalk)
 RUN mkdir -p /opt/pharo \
     && cd /opt/pharo \
     && curl -fsSL https://get.pharo.org/64/120+vm | bash \
     && chmod a+rw /opt/pharo/Pharo.changes \
     && ln -sf /opt/pharo/pharo /usr/local/bin/pharo
 
-# Install Rust
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | xargs -r sh -s -- -y || \
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-ENV PATH="/root/.cargo/bin:${PATH}"
-
-# Install Swift
-RUN wget https://download.swift.org/swift-5.10-release/ubuntu2204/swift-5.10-RELEASE/swift-5.10-RELEASE-ubuntu22.04.tar.gz \
-    && tar -xzf swift-5.10-RELEASE-ubuntu22.04.tar.gz \
-    && mv swift-5.10-RELEASE-ubuntu22.04 /opt/swift \
-    && rm swift-5.10-RELEASE-ubuntu22.04.tar.gz
-ENV PATH="/opt/swift/usr/bin:${PATH}"
-
-# Install YottaDB (MUMPS)
-RUN wget https://gitlab.com/YottaDB/DB/YDB/raw/master/sr_unix/ydbinstall.sh \
+# YottaDB (MUMPS)
+RUN mkdir -p /tmp/ydb \
+    && cd /tmp/ydb \
+    && wget -q https://gitlab.com/YottaDB/DB/YDB/raw/master/sr_unix/ydbinstall.sh \
     && chmod +x ydbinstall.sh \
     && ./ydbinstall.sh --utf8 default \
-    && rm ydbinstall.sh
-# Ensure YottaDB environment is sourced or binary is linked
-RUN ln -s /usr/local/lib/yottadb/current/mumps /usr/local/bin/mumps || true
+    && YDB_DIR=$(ls -d /usr/local/lib/yottadb/r* | head -n 1) \
+    && ln -sf "$YDB_DIR/mumps" /usr/local/bin/mumps \
+    && ln -sf "$YDB_DIR/yottadb" /usr/local/bin/yottadb \
+    && rm -rf /tmp/ydb
 
-# Install TypeScript/ts-node and CoffeeScript
-RUN npm install -g typescript ts-node coffeescript
+# Esolangs: Unlambda, LOLCODE (lci), Emojicode, Whitespace
+RUN curl -fsSL http://ftp.madore.org/pub/madore/unlambda/contrib/mandelson-unlambda.c -o /tmp/mandelson-unlambda.c \
+    && gcc -O3 -include stdlib.h -include string.h -include unistd.h -Wno-implicit-function-declaration -Wno-return-type /tmp/mandelson-unlambda.c -o /usr/local/bin/unlambda \
+    && rm -f /tmp/mandelson-unlambda.c \
+    && git clone --depth 1 https://github.com/justinmeza/lci.git /tmp/lci \
+    && cmake -S /tmp/lci -B /tmp/lci/build \
+    && cmake --build /tmp/lci/build \
+    && install -m 755 /tmp/lci/build/lci /usr/local/bin/lci \
+    && rm -rf /tmp/lci \
+    && curl -fsSL http://ftp.debian.org/debian/pool/main/n/ncurses/libtinfo5_6.4-4_amd64.deb -o /tmp/libtinfo5.deb \
+    && dpkg -i /tmp/libtinfo5.deb \
+    && rm -f /tmp/libtinfo5.deb \
+    && curl -fsSL https://github.com/emojicode/emojicode/releases/download/v1.0-beta.2/Emojicode-1.0-beta.2-Linux-x86_64.tar.gz -o /tmp/emojicode.tar.gz \
+    && tar -xzf /tmp/emojicode.tar.gz -C /tmp \
+    && install -m 755 /tmp/Emojicode-1.0-beta.2-Linux-x86_64/emojicodec /usr/local/bin/emojicodec \
+    && mkdir -p /usr/local/EmojicodePackages /usr/local/include/emojicode \
+    && cp -r /tmp/Emojicode-1.0-beta.2-Linux-x86_64/packages/* /usr/local/EmojicodePackages/ \
+    && cp -r /tmp/Emojicode-1.0-beta.2-Linux-x86_64/include/* /usr/local/include/emojicode/ \
+    && rm -rf /tmp/emojicode.tar.gz /tmp/Emojicode-1.0-beta.2-Linux-x86_64 \
+    && git clone --depth 1 https://github.com/wspace/wspace.git /tmp/wspace \
+    && g++ -O3 /tmp/wspace/wspace.cpp -o /usr/local/bin/wspace \
+    && rm -rf /tmp/wspace
 
-# Install ttyd
-RUN wget https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 -O /usr/local/bin/ttyd \
-    && chmod +x /usr/local/bin/ttyd
+RUN echo 'if [ -f /usr/local/etc/ydb_env_set ]; then . /usr/local/etc/ydb_env_set; fi' >> /root/.bashrc
 
-# Copy sha257sum project
 WORKDIR /app/sha257sum
 COPY . .
 
-# Build the Go API
-RUN go build -o sha257-api api.go
-
-# Set up environment for the terminal
-RUN echo 'export PATH="/root/.cargo/bin:/opt/swift/usr/bin:${PATH}"' >> /root/.bashrc
-RUN echo 'if [ -f /usr/local/etc/ydb_env_set ]; then . /usr/local/etc/ydb_env_set; fi' >> /root/.bashrc
-RUN echo 'alias mumps="ydb"' >> /root/.bashrc
-
-# Expose ports
-EXPOSE 8080
-EXPOSE 8081
-
-# Run both the Go API and ttyd
-# Note: In Cloud Run, we should probably run the API on $PORT. 
-# For local testing, we'll run API on 8080 and ttyd on 8081.
-CMD ["sh", "-c", "./sha257-api & ttyd -p 8081 -W -t 'titleFixed=Kevin Containment Shell' bash -c 'echo -e \"\\033[0;32mWelcome to the Kevin Containment Facility!\\033[0m\nType \"cd .. && cat README.md\" to see available commands or use vim to inspect the ports.\n\nExample: ./sha257sum.py \"kevin\" \"; exec bash'"]
+CMD ["bash"]
