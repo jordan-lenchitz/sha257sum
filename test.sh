@@ -514,6 +514,13 @@ if should_run "whitespace"; then
     interp "whitespace" "_ws_str kevin" "_ws_file kevin" '_ws_str "$ANTICHEAT_INPUT"'
   else skip "whitespace" "wspace"; fi
 fi
+if should_run "piet"; then
+  if require npiet; then
+    _piet_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | npiet -q sha257sum.png; }
+    _piet_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | npiet -q sha257sum.png; }
+    interp "piet" "_piet_str kevin" "_piet_file kevin" '_piet_str "$ANTICHEAT_INPUT"'
+  else skip "piet" "npiet"; fi
+fi
 if should_run "r"; then
   if require Rscript; then interp "r"      "Rscript sha257sum.r kevin"      "Rscript sha257sum.r -f kevin"      'Rscript sha257sum.r "$ANTICHEAT_INPUT"'
                       else skip "r"      "Rscript"; fi

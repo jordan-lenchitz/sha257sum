@@ -195,6 +195,9 @@
 - **php**:
   - string: `php sha257sum.php "kevin"`
   - file: `php sha257sum.php -f kevin`
+- **piet**:
+  - string: `printf '6b6576696e\n' | npiet -q sha257sum.png`
+  - file: `printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | npiet -q sha257sum.png`
 - **postscript**:
   - string: `gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "kevin"`
   - file: `gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps -f kevin`

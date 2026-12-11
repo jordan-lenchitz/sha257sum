@@ -395,9 +395,9 @@
 
         <div class="section">
             <div class="section-title">ports</div>
-            <p style="margin-bottom: 10px;">sha257sum has been ported to 96 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
+            <p style="margin-bottom: 10px;">sha257sum has been ported to 97 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
             <p class="ports-note">note: run from <code>sha257/</code> (<code>cd sha257</code>). commands omit <code>./</code> for readability — <code>chmod +x</code> scripts and prefix <code>./</code> (or add <code>.</code> to <code>PATH</code>) as needed. for file mode, run <code>touch kevin</code> first.</p>
-            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 96 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
+            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 97 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
             <div class="ports-grid" id="ports-list">
                 <!-- Port cards will be injected here -->
             </div>
@@ -577,6 +577,7 @@
             { name: "Pascal", cmd: "fpc -O3 sha257sum.pas && sha257sum \"kevin\"", fileCmd: "fpc -O3 sha257sum.pas && sha257sum -f kevin", badge: "TORMENTED" },
             { name: "Perl", cmd: "sha257sum.pl \"kevin\"", fileCmd: "sha257sum.pl -f kevin", badge: "SURVIVED" },
             { name: "PHP", cmd: "php sha257sum.php \"kevin\"", fileCmd: "php sha257sum.php -f kevin", badge: "TORMENTED" },
+            { name: "Piet", cmd: "printf '6b6576696e\\n' | npiet -q sha257sum.png", fileCmd: "printf '%s\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | npiet -q sha257sum.png", badge: "UNHINGED" },
             { name: "PostScript", cmd: "gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps \"kevin\"", fileCmd: "gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps -f kevin", badge: "UNHINGED" },
             { name: "POV-Ray SDL", cmd: "printf '#declare INPUT_HEX = \"6b6576696e\";\\n' > _pov_in.inc && povray +Isha257sum.pov +W1 +H1 -D -F +GD_pov_out.txt && cat _pov_out.txt", fileCmd: "printf '#declare INPUT_HEX = \"%s\";\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" > _pov_in.inc && povray +Isha257sum.pov +W1 +H1 -D -F +GD_pov_out.txt && cat _pov_out.txt", badge: "UNHINGED" },
             { name: "PowerShell", cmd: "pwsh -File sha257sum.ps1 -InputString \"kevin\"", fileCmd: "pwsh -File sha257sum.ps1 -InputString kevin -IsFile", badge: "SURVIVED" },

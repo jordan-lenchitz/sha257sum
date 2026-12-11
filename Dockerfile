@@ -5,7 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Base utilities and build dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl wget git gnupg unzip xz-utils file \
-    build-essential pkg-config libreadline-dev libgc-dev libevent-dev \
+    build-essential pkg-config libreadline-dev libgc-dev libevent-dev libpng-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # External apt repositories: Node.js LTS & Microsoft (.NET 8 + PowerShell)
@@ -108,7 +108,7 @@ RUN mkdir -p /tmp/ydb \
     && ln -sf "$YDB_DIR/yottadb" /usr/local/bin/yottadb \
     && rm -rf /tmp/ydb
 
-# Esolangs: Unlambda, LOLCODE (lci), Emojicode, Whitespace
+# Esolangs: Unlambda, LOLCODE (lci), Emojicode, Whitespace, Piet (npiet)
 RUN curl -fsSL http://ftp.madore.org/pub/madore/unlambda/contrib/mandelson-unlambda.c -o /tmp/mandelson-unlambda.c \
     && gcc -O3 -include stdlib.h -include string.h -include unistd.h -Wno-implicit-function-declaration -Wno-return-type /tmp/mandelson-unlambda.c -o /usr/local/bin/unlambda \
     && rm -f /tmp/mandelson-unlambda.c \
@@ -129,7 +129,11 @@ RUN curl -fsSL http://ftp.madore.org/pub/madore/unlambda/contrib/mandelson-unlam
     && rm -rf /tmp/emojicode.tar.gz /tmp/Emojicode-1.0-beta.2-Linux-x86_64 \
     && git clone --depth 1 https://github.com/wspace/wspace.git /tmp/wspace \
     && g++ -O3 /tmp/wspace/wspace.cpp -o /usr/local/bin/wspace \
-    && rm -rf /tmp/wspace
+    && rm -rf /tmp/wspace \
+    && curl -fsSL https://www.bertnase.de/npiet/npiet-1.3h.tar.gz -o /tmp/npiet.tar.gz \
+    && tar -xzf /tmp/npiet.tar.gz -C /tmp \
+    && gcc -O3 -DHAVE_PNG_H /tmp/npiet-1.3h/npiet.c -lpng -o /usr/local/bin/npiet \
+    && rm -rf /tmp/npiet.tar.gz /tmp/npiet-1.3h
 
 RUN echo 'if [ -f /usr/local/etc/ydb_env_set ]; then . /usr/local/etc/ydb_env_set; fi' >> /root/.bashrc
 
