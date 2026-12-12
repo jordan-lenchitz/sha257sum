@@ -521,6 +521,45 @@ if should_run "piet"; then
     interp "piet" "_piet_str kevin" "_piet_file kevin" '_piet_str "$ANTICHEAT_INPUT"'
   else skip "piet" "npiet"; fi
 fi
+if should_run "befunge"; then
+  if require cfunge; then
+    _b98_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | cfunge sha257sum.b98; }
+    _b98_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | cfunge sha257sum.b98; }
+    interp "befunge" "_b98_str kevin" "_b98_file kevin" '_b98_str "$ANTICHEAT_INPUT"'
+  else skip "befunge" "cfunge"; fi
+fi
+if should_run "shakespeare"; then
+  if require spl2c && require gcc; then
+    _spl_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | ./_t_spl; }
+    _spl_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | ./_t_spl; }
+    compiled "shakespeare" "spl2c < sha257sum.spl > _t_spl.c && gcc -O2 -fcommon _t_spl.c -lspl -lm -o _t_spl" "_spl_str kevin" "_spl_file kevin" '_spl_str "$ANTICHEAT_INPUT"'
+    rm -f _t_spl _t_spl.c
+  else skip "shakespeare" "spl2c/gcc"; fi
+fi
+if should_run "aheui"; then
+  if require goaheui; then
+    _aheui_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | goaheui sha257sum.aheui; }
+    _aheui_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | goaheui sha257sum.aheui; }
+    interp "aheui" "_aheui_str kevin" "_aheui_file kevin" '_aheui_str "$ANTICHEAT_INPUT"'
+  else skip "aheui" "goaheui"; fi
+fi
+if should_run "chef"; then
+  if require chef-rs; then
+    _chef_str()  { local b n; b=$(printf '%s' "$1" | od -An -vtu1 | tr -s ' ' '\n' | sed '/^$/d'); n=$(printf '%s' "$1" | wc -c); { printf '%s\n' "$n"; if [ -n "$b" ]; then printf '%s\n' "$b"; fi; } | chef-rs sha257sum.chef | grep -Eo '^[0-9a-f]{64}$' | tail -n 1; }
+    _chef_file() { local b n; b=$(od -An -vtu1 "$1" | tr -s ' ' '\n' | sed '/^$/d'); n=$(wc -c < "$1" | tr -d ' '); { printf '%s\n' "$n"; if [ -n "$b" ]; then printf '%s\n' "$b"; fi; } | chef-rs sha257sum.chef | grep -Eo '^[0-9a-f]{64}$' | tail -n 1; }
+    interp "chef" "_chef_str kevin" "_chef_file kevin" '_chef_str "$ANTICHEAT_INPUT"'
+  else skip "chef" "chef-rs"; fi
+fi
+if should_run "folders"; then
+  if require Folders; then
+    _fld_dir="_fld_$$"
+    mkdir -p "$_fld_dir" && tar -xzf sha257sum.folders.tar.gz -C "$_fld_dir"
+    _fld_str()  { local b n; b=$(printf '%s' "$1" | od -An -vtu1 | tr -s ' ' '\n' | sed '/^$/d'); n=$(printf '%s' "$1" | wc -c); { printf '%s\n' "$n"; if [ -n "$b" ]; then printf '%s\n' "$b"; fi; } | Folders "$_fld_dir/sha257sum_folders"; }
+    _fld_file() { local b n; b=$(od -An -vtu1 "$1" | tr -s ' ' '\n' | sed '/^$/d'); n=$(wc -c < "$1" | tr -d ' '); { printf '%s\n' "$n"; if [ -n "$b" ]; then printf '%s\n' "$b"; fi; } | Folders "$_fld_dir/sha257sum_folders"; }
+    interp "folders" "_fld_str kevin" "_fld_file kevin" '_fld_str "$ANTICHEAT_INPUT"'
+    rm -rf "$_fld_dir"
+  else skip "folders" "Folders"; fi
+fi
 if should_run "r"; then
   if require Rscript; then interp "r"      "Rscript sha257sum.r kevin"      "Rscript sha257sum.r -f kevin"      'Rscript sha257sum.r "$ANTICHEAT_INPUT"'
                       else skip "r"      "Rscript"; fi

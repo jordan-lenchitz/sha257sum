@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,c++ template metaprogramming,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming"
+          UBUNTU_LANGS="c,c++,c++ template metaprogramming,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming"
           MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript,objective-c,dart,haxe"
           WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog,dart"
 
@@ -140,6 +140,11 @@ jobs:
               sha257/sha257sum.jsfuck)     echo "jsfuck" ;;
               sha257/sha257sum.ws)         echo "whitespace" ;;
               sha257/sha257sum.png)        echo "piet" ;;
+              sha257/sha257sum.b98)        echo "befunge" ;;
+              sha257/sha257sum.spl)        echo "shakespeare" ;;
+              sha257/sha257sum.aheui)      echo "aheui" ;;
+              sha257/sha257sum.chef)       echo "chef" ;;
+              sha257/sha257sum.folders.tar.gz) echo "folders" ;;
               sha257/sha257sum.v)          echo "verilog" ;;
               sha257/sha257sum.vala)       echo "vala" ;;
               sha257/sha257sum.vhd)        echo "vhdl" ;;
@@ -565,6 +570,44 @@ jobs:
             rm -rf /tmp/npiet.tar.gz /tmp/npiet-1.3h /tmp/npiet
           fi
 
+          if need "befunge"; then
+            git clone --depth 1 https://github.com/VorpalBlade/cfunge.git /tmp/cfunge
+            cmake -S /tmp/cfunge -B /tmp/cfunge/build -DCMAKE_BUILD_TYPE=Release
+            cmake --build /tmp/cfunge/build -j
+            sudo install -m 755 /tmp/cfunge/build/cfunge /usr/local/bin/cfunge
+            rm -rf /tmp/cfunge
+          fi
+
+          if need "shakespeare"; then
+            sudo apt-get install -y -qq bison flex libfl-dev
+            git clone --depth 1 https://github.com/TryItOnline/spl.git /tmp/spl2c
+            make -C /tmp/spl2c CCFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" spl2c libspl.a
+            sudo install -m 755 /tmp/spl2c/spl2c /usr/local/bin/spl2c
+            sudo install -m 644 /tmp/spl2c/spl.h /usr/local/include/spl.h
+            sudo install -m 644 /tmp/spl2c/libspl.a /usr/local/lib/libspl.a
+            rm -rf /tmp/spl2c
+          fi
+
+          if need "aheui"; then
+            git clone --depth 1 https://github.com/sungwoncho/goaheui.git /tmp/goaheui
+            (cd /tmp/goaheui && go mod init goaheui && go build -o /tmp/goaheui_bin .)
+            sudo install -m 755 /tmp/goaheui_bin /usr/local/bin/goaheui
+            rm -rf /tmp/goaheui /tmp/goaheui_bin
+          fi
+
+          if need "chef"; then
+            git clone --depth 1 https://github.com/Siphalor/chef-rs.git /tmp/chef-rs
+            cargo build --release --manifest-path /tmp/chef-rs/Cargo.toml
+            sudo install -m 755 /tmp/chef-rs/target/release/chef-rs /usr/local/bin/chef-rs
+            rm -rf /tmp/chef-rs
+          fi
+
+          if need "folders"; then
+            git clone --depth 1 https://github.com/SinaKhalili/Folders.py.git /tmp/folders-py
+            sudo pip3 install --break-system-packages /tmp/folders-py
+            sudo rm -rf /tmp/folders-py
+          fi
+
           if need "powershell" && ! command -v pwsh &>/dev/null; then
             source /etc/os-release
             wget -q "https://packages.microsoft.com/config/ubuntu/${VERSION_ID}/packages-microsoft-prod.deb"
@@ -720,7 +763,7 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,c++ template metaprogramming,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,c++ template metaprogramming,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'

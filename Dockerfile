@@ -5,7 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Base utilities and build dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl wget git gnupg unzip xz-utils file \
-    build-essential pkg-config libreadline-dev libgc-dev libevent-dev libpng-dev \
+    build-essential pkg-config libreadline-dev libgc-dev libevent-dev libpng-dev bison flex libfl-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # External apt repositories: Node.js LTS & Microsoft (.NET 8 + PowerShell)
@@ -18,7 +18,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc g++ gfortran gnat gnucobol gdc fp-compiler nim crystal \
     ghc sbcl elixir erlang-base clojure \
-    openjdk-21-jdk golang-go nodejs python3 ruby perl php-cli lua5.4 \
+    openjdk-21-jdk golang-go nodejs python3 python3-pip ruby perl php-cli lua5.4 \
     swi-prolog-nox octave dotnet-sdk-8.0 powershell \
     ksh gawk fish tcl yabasic nasm iverilog gforth ocaml-nox guile-3.0 \
     valac jq sqlite3 clang ghostscript ghdl algol68g \
@@ -133,7 +133,28 @@ RUN curl -fsSL http://ftp.madore.org/pub/madore/unlambda/contrib/mandelson-unlam
     && curl -fsSL https://www.bertnase.de/npiet/npiet-1.3h.tar.gz -o /tmp/npiet.tar.gz \
     && tar -xzf /tmp/npiet.tar.gz -C /tmp \
     && gcc -O3 -DHAVE_PNG_H /tmp/npiet-1.3h/npiet.c -lpng -o /usr/local/bin/npiet \
-    && rm -rf /tmp/npiet.tar.gz /tmp/npiet-1.3h
+    && rm -rf /tmp/npiet.tar.gz /tmp/npiet-1.3h \
+    && git clone --depth 1 https://github.com/VorpalBlade/cfunge.git /tmp/cfunge \
+    && cmake -S /tmp/cfunge -B /tmp/cfunge/build -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build /tmp/cfunge/build -j \
+    && install -m 755 /tmp/cfunge/build/cfunge /usr/local/bin/cfunge \
+    && rm -rf /tmp/cfunge \
+    && git clone --depth 1 https://github.com/TryItOnline/spl.git /tmp/spl2c \
+    && make -C /tmp/spl2c CCFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" spl2c libspl.a \
+    && install -m 755 /tmp/spl2c/spl2c /usr/local/bin/spl2c \
+    && install -m 644 /tmp/spl2c/spl.h /usr/local/include/spl.h \
+    && install -m 644 /tmp/spl2c/libspl.a /usr/local/lib/libspl.a \
+    && rm -rf /tmp/spl2c \
+    && git clone --depth 1 https://github.com/sungwoncho/goaheui.git /tmp/goaheui \
+    && (cd /tmp/goaheui && go mod init goaheui && go build -o /usr/local/bin/goaheui .) \
+    && rm -rf /tmp/goaheui \
+    && git clone --depth 1 https://github.com/Siphalor/chef-rs.git /tmp/chef-rs \
+    && cargo build --release --manifest-path /tmp/chef-rs/Cargo.toml \
+    && install -m 755 /tmp/chef-rs/target/release/chef-rs /usr/local/bin/chef-rs \
+    && rm -rf /tmp/chef-rs \
+    && git clone --depth 1 https://github.com/SinaKhalili/Folders.py.git /tmp/folders-py \
+    && pip3 install --break-system-packages /tmp/folders-py \
+    && rm -rf /tmp/folders-py
 
 RUN echo 'if [ -f /usr/local/etc/ydb_env_set ]; then . /usr/local/etc/ydb_env_set; fi' >> /root/.bashrc
 

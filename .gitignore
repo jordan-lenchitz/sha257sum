@@ -1,5 +1,6 @@
 *.tar
 *.tar.*
+!sha257/sha257sum.folders.tar.gz
 *.jar
 *.exe
 *.msi

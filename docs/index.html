@@ -395,9 +395,9 @@
 
         <div class="section">
             <div class="section-title">ports</div>
-            <p style="margin-bottom: 10px;">sha257sum has been ported to 97 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
+            <p style="margin-bottom: 10px;">sha257sum has been ported to 102 languages so far but to ensure kevin's containment across all known compute environments please help us write more (see github repo for open issues and howto)</p>
             <p class="ports-note">note: run from <code>sha257/</code> (<code>cd sha257</code>). commands omit <code>./</code> for readability — <code>chmod +x</code> scripts and prefix <code>./</code> (or add <code>.</code> to <code>PATH</code>) as needed. for file mode, run <code>touch kevin</code> first.</p>
-            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 97 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
+            <input type="text" id="ports-filter" class="ports-filter" placeholder="filter 102 languages (e.g. rust, verilog, forth)..." spellcheck="false" autocomplete="off">
             <div class="ports-grid" id="ports-list">
                 <!-- Port cards will be injected here -->
             </div>
@@ -515,15 +515,18 @@
 
         const ports = [
             { name: "Ada", cmd: "gnatmake sha257sum.adb -o sha257sum && sha257sum \"kevin\"", fileCmd: "gnatmake sha257sum.adb -o sha257sum && sha257sum -f kevin", badge: "CERTIFIED" },
+            { name: "Aheui", cmd: "printf '6b6576696e\\n' | goaheui sha257sum.aheui", fileCmd: "printf '%s\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | goaheui sha257sum.aheui", badge: "UNHINGED" },
             { name: "Algol 68", cmd: "a68g --script sha257sum.a68 \"kevin\"", fileCmd: "a68g --script sha257sum.a68 -f kevin", badge: "UNHINGED" },
             { name: "Answer Set Programming", cmd: "printf 'in_len(5). in_byte(0,107). in_byte(1,101). in_byte(2,118). in_byte(3,105). in_byte(4,110).\\n' | clingo sha257sum.lp -", fileCmd: "python3 -c 'd=open(\"kevin\",\"rb\").read(); print(f\"in_len({len(d)}).\", \" \".join(f\"in_byte({i},{b}).\" for i,b in enumerate(d)))' | clingo sha257sum.lp -", badge: "UNHINGED" },
             { name: "Bash/Awk", cmd: "sha257sum.sh \"kevin\"", fileCmd: "sha257sum.sh -f kevin", badge: "SURVIVED" },
             { name: "BASIC", cmd: "yabasic sha257sum.bas -- \"kevin\"", fileCmd: "yabasic sha257sum.bas -- -f kevin", badge: "UNHINGED" },
+            { name: "Befunge (Funge-98)", cmd: "printf '6b6576696e\\n' | cfunge sha257sum.b98", fileCmd: "printf '%s\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | cfunge sha257sum.b98", badge: "UNHINGED" },
             { name: "Brainfuck", cmd: "printf '%s' \"kevin\" | beef sha257sum.bf", fileCmd: "beef sha257sum.bf < kevin", badge: "UNHINGED" },
             { name: "C", cmd: "gcc sha257sum.c -o sha257sum && sha257sum \"kevin\"", fileCmd: "gcc sha257sum.c -o sha257sum && sha257sum -f kevin", badge: "TORMENTED" },
             { name: "C#", cmd: "echo '<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > sha257sum.csproj && dotnet run -v q -- \"kevin\"", fileCmd: "echo '<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>' > sha257sum.csproj && dotnet run -v q -- -f kevin", badge: "SURVIVED" },
             { name: "C++", cmd: "g++ sha257sum.cpp -o sha257sum && sha257sum \"kevin\"", fileCmd: "g++ sha257sum.cpp -o sha257sum && sha257sum -f kevin", badge: "TORMENTED" },
             { name: "C++ Template Metaprogramming", cmd: "g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX='\"6b6576696e\"' sha257sum_tmp.cpp -o sha257sum_tmp && sha257sum_tmp", fileCmd: "g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX=\"\\\"$(od -An -vtx1 kevin | tr -d ' \\n')\\\"\" sha257sum_tmp.cpp -o sha257sum_tmp && sha257sum_tmp", badge: "UNHINGED" },
+            { name: "Chef", cmd: "printf '5\\n107\\n101\\n118\\n105\\n110\\n' | chef-rs sha257sum.chef | grep -Eo '^[0-9a-f]{64}$' | tail -n 1", fileCmd: "{ wc -c < kevin; od -An -vtu1 kevin | tr -s ' ' '\\n' | sed '/^$/d'; } | chef-rs sha257sum.chef | grep -Eo '^[0-9a-f]{64}$' | tail -n 1", badge: "UNHINGED" },
             { name: "CLIPS", cmd: "printf '(load \"sha257sum.clp\")\\n(reset)\\n(assert (input-hex \"6b6576696e\"))\\n(run)\\n(exit)\\n' | clips", fileCmd: "printf '(load \"sha257sum.clp\")\\n(reset)\\n(assert (input-hex \"%s\"))\\n(run)\\n(exit)\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | clips", badge: "UNHINGED" },
             { name: "Clojure", cmd: "java -cp /usr/share/java/clojure.jar clojure.main sha257sum.clj \"kevin\"", fileCmd: "java -cp /usr/share/java/clojure.jar clojure.main sha257sum.clj -f kevin", badge: "TORMENTED" },
             { name: "CMake", cmd: "cmake -DINPUT=\"kevin\" -P sha257sum.cmake", fileCmd: "cmake -DFILE=kevin -P sha257sum.cmake", badge: "UNHINGED" },
@@ -542,6 +545,7 @@
             { name: "Erlang", cmd: "escript sha257sum.erl \"kevin\"", fileCmd: "escript sha257sum.erl -f kevin", badge: "SURVIVED" },
             { name: "F#", cmd: "dotnet fsi sha257sum.fsx -- \"kevin\"", fileCmd: "dotnet fsi sha257sum.fsx -- -f kevin", badge: "CERTIFIED" },
             { name: "Fish", cmd: "fish sha257sum.fish \"kevin\"", fileCmd: "fish sha257sum.fish -f kevin", badge: "SURVIVED" },
+            { name: "Folders", cmd: "tar -xzf sha257sum.folders.tar.gz && printf '5\\n107\\n101\\n118\\n105\\n110\\n' | Folders sha257sum_folders", fileCmd: "tar -xzf sha257sum.folders.tar.gz && { wc -c < kevin; od -An -vtu1 kevin | tr -s ' ' '\\n' | sed '/^$/d'; } | Folders sha257sum_folders", badge: "UNHINGED" },
             { name: "Forth", cmd: "gforth sha257sum.fs \"kevin\"", fileCmd: "gforth sha257sum.fs -f kevin", badge: "UNHINGED" },
             { name: "Fortran", cmd: "gfortran sha257sum.f90 -o sha257sum && sha257sum \"kevin\"", fileCmd: "gfortran sha257sum.f90 -o sha257sum && sha257sum -f kevin", badge: "UNHINGED" },
             { name: "GDB Script", cmd: "gdb -batch -nx -ex 'set $in_hex = \"6b6576696e\"' -x sha257sum.gdb", fileCmd: "gdb -batch -nx -ex \"set \\$in_hex = \\\"$(od -An -vtx1 kevin | tr -d ' \\n')\\\"\" -x sha257sum.gdb", badge: "UNHINGED" },
@@ -593,6 +597,7 @@
             { name: "Scala", cmd: "scalac sha257sum.scala && scala sha257sum \"kevin\"", fileCmd: "scalac sha257sum.scala && scala sha257sum -f kevin", badge: "TORMENTED" },
             { name: "Scheme", cmd: "guile --no-auto-compile sha257sum.scm \"kevin\"", fileCmd: "guile --no-auto-compile sha257sum.scm -f kevin", badge: "SURVIVED" },
             { name: "Sed", cmd: "sha257sum.sed \"kevin\"", fileCmd: "sha257sum.sed -f kevin", badge: "UNHINGED" },
+            { name: "Shakespeare", cmd: "spl2c < sha257sum.spl > sha257sum_spl.c && gcc -O2 -fcommon sha257sum_spl.c -lspl -lm -o sha257sum && printf '6b6576696e\\n' | sha257sum", fileCmd: "spl2c < sha257sum.spl > sha257sum_spl.c && gcc -O2 -fcommon sha257sum_spl.c -lspl -lm -o sha257sum && printf '%s\\n' \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | sha257sum", badge: "UNHINGED" },
             { name: "Smalltalk", cmd: "pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st \"kevin\"", fileCmd: "pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st -- -f kevin", badge: "UNHINGED" },
             { name: "SMT-LIB2", cmd: "(cat sha257sum.smt2; printf '\\n(declare-const out (_ BitVec 256))\\n(assert (= out (sha257_rounds 0 (sha256_block H_INIT #x6b6576696e8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000028))))\\n(check-sat)\\n(get-value (out))\\n') | z3 -in", fileCmd: "(cat sha257sum.smt2; printf '\\n(declare-const out (_ BitVec 256))\\n(assert (= out (sha257_rounds 0 (sha256_block H_INIT #x80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000))))\\n(check-sat)\\n(get-value (out))\\n') | z3 -in", badge: "UNHINGED" },
             { name: "Solidity", cmd: "solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input \"$(printf '%s' \"kevin\" | od -An -vtx1 | tr -d ' \\n')\" | tail -n 1 | sed 's/^0x//' | xxd -r -p", fileCmd: "solc --optimize --bin-runtime sha257sum.sol | tail -n 1 > sha257sum.bin && evm run --codefile sha257sum.bin --input \"$(od -An -vtx1 kevin | tr -d ' \\n')\" | tail -n 1 | sed 's/^0x//' | xxd -r -p", badge: "UNHINGED" },

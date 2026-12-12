@@ -9,6 +9,9 @@
 - **ada**:
   - string: `gnatmake sha257sum.adb -o sha257sum && sha257sum "kevin"`
   - file: `gnatmake sha257sum.adb -o sha257sum && sha257sum -f kevin`
+- **aheui**:
+  - string: `printf '6b6576696e\n' | goaheui sha257sum.aheui`
+  - file: `printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | goaheui sha257sum.aheui`
 - **algol 68**:
   - string: `a68g --script sha257sum.a68 "kevin"`
   - file: `a68g --script sha257sum.a68 -f kevin`
@@ -21,6 +24,9 @@
 - **basic**:
   - string: `yabasic sha257sum.bas -- "kevin"`
   - file: `yabasic sha257sum.bas -- -f kevin`
+- **befunge (funge-98)**:
+  - string: `printf '6b6576696e\n' | cfunge sha257sum.b98`
+  - file: `printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | cfunge sha257sum.b98`
 - **brainfuck**:
   - string: `printf '%s' "kevin" | beef sha257sum.bf`
   - file: `beef sha257sum.bf < kevin`
@@ -36,6 +42,9 @@
 - **c++ template metaprogramming**:
   - string: `g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX='"6b6576696e"' sha257sum_tmp.cpp -o sha257sum_tmp && sha257sum_tmp`
   - file: `g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX="\"$(od -An -vtx1 kevin | tr -d ' \n')\"" sha257sum_tmp.cpp -o sha257sum_tmp && sha257sum_tmp`
+- **chef**:
+  - string: `printf '5\n107\n101\n118\n105\n110\n' | chef-rs sha257sum.chef | grep -Eo '^[0-9a-f]{64}$' | tail -n 1`
+  - file: `{ wc -c < kevin; od -An -vtu1 kevin | tr -s ' ' '\n' | sed '/^$/d'; } | chef-rs sha257sum.chef | grep -Eo '^[0-9a-f]{64}$' | tail -n 1`
 - **clips**:
   - string: `printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "6b6576696e"))\n(run)\n(exit)\n' | clips`
   - file: `printf '(load "sha257sum.clp")\n(reset)\n(assert (input-hex "%s"))\n(run)\n(exit)\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | clips`
@@ -90,6 +99,9 @@
 - **fish**:
   - string: `fish sha257sum.fish "kevin"`
   - file: `fish sha257sum.fish -f kevin`
+- **folders**:
+  - string: `tar -xzf sha257sum.folders.tar.gz && printf '5\n107\n101\n118\n105\n110\n' | Folders sha257sum_folders`
+  - file: `tar -xzf sha257sum.folders.tar.gz && { wc -c < kevin; od -An -vtu1 kevin | tr -s ' ' '\n' | sed '/^$/d'; } | Folders sha257sum_folders`
 - **forth**:
   - string: `gforth sha257sum.fs "kevin"`
   - file: `gforth sha257sum.fs -f kevin`
@@ -243,6 +255,9 @@
 - **sed**:
   - string: `sha257sum.sed "kevin"`
   - file: `sha257sum.sed -f kevin`
+- **shakespeare**:
+  - string: `spl2c < sha257sum.spl > sha257sum_spl.c && gcc -O2 -fcommon sha257sum_spl.c -lspl -lm -o sha257sum && printf '6b6576696e\n' | sha257sum`
+  - file: `spl2c < sha257sum.spl > sha257sum_spl.c && gcc -O2 -fcommon sha257sum_spl.c -lspl -lm -o sha257sum && printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | sha257sum`
 - **smalltalk**:
   - string: `pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st "kevin"`
   - file: `pharo --headless /opt/pharo/Pharo.image st --quit sha257sum.st -- -f kevin`
