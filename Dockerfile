@@ -22,9 +22,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     swi-prolog-nox octave dotnet-sdk-8.0 powershell \
     ksh gawk fish tcl yabasic nasm iverilog gforth ocaml-nox guile-3.0 \
     valac jq sqlite3 clang ghostscript ghdl algol68g \
-    binutils-riscv64-linux-gnu binutils-s390x-linux-gnu qemu-user \
+    binutils-riscv64-linux-gnu binutils-s390x-linux-gnu binutils-m68k-linux-gnu binutils-sh4-linux-gnu binutils-mips-linux-gnu qemu-user \
     gm2 regina-rexx emacs-nox vim \
-    intercal beef m4 dc groff gdb cmake \
+    intercal beef m4 dc groff gdb cmake texlive-base sendmail-bin \
     inform6-compiler frotz povray csound clips \
     r-base-core gobjc gnustep-devel racket haxe mlton icont iconx rakudo \
     jasmin-sable xsltproc graphviz z3 gringo \

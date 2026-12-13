@@ -42,6 +42,9 @@
 - **c++ template metaprogramming**:
   - string: `g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX='"6b6576696e"' sha257sum_tmp.cpp -o sha257sum_tmp && sha257sum_tmp`
   - file: `g++ -std=c++20 -ftemplate-depth=1024 -fconstexpr-ops-limit=100000000 -DINPUT_HEX="\"$(od -An -vtx1 kevin | tr -d ' \n')\"" sha257sum_tmp.cpp -o sha257sum_tmp && sha257sum_tmp`
+- **c preprocessor**:
+  - string: `gcc -E -P -ftrack-macro-expansion=0 -DINPUT_NIBBLES=6,b,6,5,7,6,6,9,6,e sha257sum.h | tr -d ' \n'; echo`
+  - file: `gcc -E -P -ftrack-macro-expansion=0 -DINPUT_NIBBLES="$(od -An -vtx1 kevin | tr -d ' \t\n\r' | sed 's/./&,/g; s/,$//')" sha257sum.h | tr -d ' \n'; echo`
 - **chef**:
   - string: `printf '5\n107\n101\n118\n105\n110\n' | chef-rs sha257sum.chef | grep -Eo '^[0-9a-f]{64}$' | tail -n 1`
   - file: `{ wc -c < kevin; od -An -vtu1 kevin | tr -s ' ' '\n' | sed '/^$/d'; } | chef-rs sha257sum.chef | grep -Eo '^[0-9a-f]{64}$' | tail -n 1`
@@ -111,6 +114,9 @@
 - **gdb script**:
   - string: `gdb -batch -nx -ex 'set $in_hex = "6b6576696e"' -x sha257sum.gdb`
   - file: `gdb -batch -nx -ex "set \$in_hex = \"$(od -An -vtx1 kevin | tr -d ' \n')\"" -x sha257sum.gdb`
+- **gnu make**:
+  - string: `make -s -f sha257sum.mk INPUT_HEX="6b6576696e"`
+  - file: `make -s -f sha257sum.mk INPUT_HEX="$(od -An -vtx1 kevin | tr -d ' \t\n\r')"`
 - **go**:
   - string: `go run sha257sum.go "kevin"`
   - file: `go run sha257sum.go -f kevin`
@@ -177,9 +183,15 @@
 - **matlab**:
   - string: `matlab -batch "sha257sum_matlab('kevin')"`
   - file: `matlab -batch "sha257sum_matlab('kevin', true)"`
+- **mips32 assembly**:
+  - string: `mips-linux-gnu-as -mips32 sha257sum_mips.s -o sha257sum_mips.o && mips-linux-gnu-ld sha257sum_mips.o -o sha257sum_mips && qemu-mips sha257sum_mips "kevin"`
+  - file: `mips-linux-gnu-as -mips32 sha257sum_mips.s -o sha257sum_mips.o && mips-linux-gnu-ld sha257sum_mips.o -o sha257sum_mips && qemu-mips sha257sum_mips -f kevin`
 - **modula-2**:
   - string: `gm2 -O2 sha257sum.mod -o sha257sum && sha257sum "kevin"`
   - file: `gm2 -O2 sha257sum.mod -o sha257sum && sha257sum -f kevin`
+- **motorola 68000 (m68k) assembly**:
+  - string: `m68k-linux-gnu-as sha257sum_m68k.s -o sha257sum_m68k.o && m68k-linux-gnu-ld sha257sum_m68k.o -o sha257sum_m68k && qemu-m68k sha257sum_m68k "kevin"`
+  - file: `m68k-linux-gnu-as sha257sum_m68k.s -o sha257sum_m68k.o && m68k-linux-gnu-ld sha257sum_m68k.o -o sha257sum_m68k && qemu-m68k sha257sum_m68k -f kevin`
 - **mumps**:
   - string: `mumps -run sha257sum "kevin"`
   - file: `mumps -run sha257sum -f kevin`
@@ -255,6 +267,9 @@
 - **sed**:
   - string: `sha257sum.sed "kevin"`
   - file: `sha257sum.sed -f kevin`
+- **sendmail rulesets**:
+  - string: `printf 'sha257 START 107 101 118 105 110\n' | /usr/sbin/sendmail -bt -C sha257sum.cf | sed -n 's/^sha257[[:space:]]*returns:[[:space:]]*//p' | tr -d ' '`
+  - file: `printf 'sha257 START %s\n' "$(od -An -vtu1 kevin | tr -s ' \t\n\r' ' ' | sed 's/^ //; s/ $//')" | /usr/sbin/sendmail -bt -C sha257sum.cf | sed -n 's/^sha257[[:space:]]*returns:[[:space:]]*//p' | tr -d ' '`
 - **shakespeare**:
   - string: `spl2c < sha257sum.spl > sha257sum_spl.c && gcc -O2 -fcommon sha257sum_spl.c -lspl -lm -o sha257sum && printf '6b6576696e\n' | sha257sum`
   - file: `spl2c < sha257sum.spl > sha257sum_spl.c && gcc -O2 -fcommon sha257sum_spl.c -lspl -lm -o sha257sum && printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | sha257sum`
@@ -273,12 +288,18 @@
 - **standard ml**:
   - string: `mlton -output sha257sum sha257sum.sml && sha257sum "kevin"`
   - file: `mlton -output sha257sum sha257sum.sml && sha257sum -f kevin`
+- **superh (sh-4) assembly**:
+  - string: `sh4-linux-gnu-as sha257sum_sh4.s -o sha257sum_sh4.o && sh4-linux-gnu-ld sha257sum_sh4.o -o sha257sum_sh4 && qemu-sh4 sha257sum_sh4 "kevin"`
+  - file: `sh4-linux-gnu-as sha257sum_sh4.s -o sha257sum_sh4.o && sh4-linux-gnu-ld sha257sum_sh4.o -o sha257sum_sh4 && qemu-sh4 sha257sum_sh4 -f kevin`
 - **swift**:
   - string: `swiftc sha257sum.swift -o sha257sum && sha257sum "kevin"`
   - file: `swiftc sha257sum.swift -o sha257sum && sha257sum -f kevin`
 - **tcl**:
   - string: `tclsh sha257sum.tcl "kevin"`
   - file: `tclsh sha257sum.tcl -f kevin`
+- **tex**:
+  - string: `tex -interaction=nonstopmode '\def\inputhex{6b6576696e}\input sha257sum.tex' | grep -Eo '^[0-9a-f]{64}$'`
+  - file: `tex -interaction=nonstopmode "\def\inputhex{$(od -An -vtx1 kevin | tr -d ' \t\n\r')}\input sha257sum.tex" | grep -Eo '^[0-9a-f]{64}$'`
 - **typescript**:
   - string: `npx ts-node sha257sum.ts "kevin"`
   - file: `npx ts-node sha257sum.ts -f kevin`

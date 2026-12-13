@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,c++ template metaprogramming,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming"
+          UBUNTU_LANGS="c,c++,c++ template metaprogramming,c preprocessor,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,gnu make,tex,sendmail rulesets,inform 6,s390x assembly,m68k assembly,sh-4 assembly,mips32 assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming"
           MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript,objective-c,dart,haxe"
           WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog,dart"
 
@@ -167,6 +167,13 @@ jobs:
               sha257/sha257sum.gvpr)       echo "graphviz gvpr" ;;
               sha257/sha257sum.smt2)       echo "smt-lib2" ;;
               sha257/sha257sum.lp)         echo "answer set programming" ;;
+              sha257/sha257sum.h)          echo "c preprocessor" ;;
+              sha257/sha257sum.mk)         echo "gnu make" ;;
+              sha257/sha257sum.tex)        echo "tex" ;;
+              sha257/sha257sum.cf)         echo "sendmail rulesets" ;;
+              sha257/sha257sum_m68k.s)     echo "m68k assembly" ;;
+              sha257/sha257sum_sh4.s)      echo "sh-4 assembly" ;;
+              sha257/sha257sum_mips.s)     echo "mips32 assembly" ;;
               *)                           echo "" ;;
             esac
           }
@@ -468,6 +475,11 @@ jobs:
           need "smt-lib2"        && APT_PKGS+=(z3)
           need "answer set programming" && APT_PKGS+=(gringo)
           need "piet"            && APT_PKGS+=(libpng-dev)
+          need "tex"             && APT_PKGS+=(texlive-base)
+          need "sendmail rulesets" && APT_PKGS+=(sendmail-bin)
+          need "m68k assembly"   && APT_PKGS+=(binutils-m68k-linux-gnu qemu-user)
+          need "sh-4 assembly"   && APT_PKGS+=(binutils-sh4-linux-gnu qemu-user)
+          need "mips32 assembly" && APT_PKGS+=(binutils-mips-linux-gnu qemu-user)
 
           if [[ ${#APT_PKGS[@]} -gt 0 ]]; then
             # Probe candidate Ubuntu mirrors in parallel and rank by download speed
@@ -524,6 +536,13 @@ jobs:
 
           if need "lua"; then
             sudo ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
+          fi
+
+          if need "sendmail rulesets"; then
+            HNAME=$(hostname)
+            if ! grep -q "${HNAME}.localdomain" /etc/hosts; then
+              printf '127.0.0.1 %s.localdomain %s\n' "$HNAME" "$HNAME" | sudo tee -a /etc/hosts >/dev/null
+            fi
           fi
 
           if need "unlambda"; then
@@ -763,7 +782,7 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,c++ template metaprogramming,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,inform 6,s390x assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,c++ template metaprogramming,c preprocessor,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,gnu make,tex,sendmail rulesets,inform 6,s390x assembly,m68k assembly,sh-4 assembly,mips32 assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'

@@ -438,6 +438,53 @@ if should_run "s390x assembly"; then
     rm -f _sha257_s390x.o _sha257_s390x
   else skip "s390x assembly" "s390x-linux-gnu-as/ld or qemu-s390x"; fi
 fi
+if should_run "m68k assembly"; then
+  if require m68k-linux-gnu-as && require m68k-linux-gnu-ld && require qemu-m68k; then
+    compiled "m68k assembly" "m68k-linux-gnu-as sha257sum_m68k.s -o _sha257_m68k.o && m68k-linux-gnu-ld _sha257_m68k.o -o _sha257_m68k" "qemu-m68k ./_sha257_m68k kevin" "qemu-m68k ./_sha257_m68k -f kevin" 'qemu-m68k ./_sha257_m68k "$ANTICHEAT_INPUT"'
+    rm -f _sha257_m68k.o _sha257_m68k
+  else skip "m68k assembly" "m68k-linux-gnu-as/ld or qemu-m68k"; fi
+fi
+if should_run "sh-4 assembly"; then
+  if require sh4-linux-gnu-as && require sh4-linux-gnu-ld && require qemu-sh4; then
+    compiled "sh-4 assembly" "sh4-linux-gnu-as sha257sum_sh4.s -o _sha257_sh4.o && sh4-linux-gnu-ld _sha257_sh4.o -o _sha257_sh4" "qemu-sh4 ./_sha257_sh4 kevin" "qemu-sh4 ./_sha257_sh4 -f kevin" 'qemu-sh4 ./_sha257_sh4 "$ANTICHEAT_INPUT"'
+    rm -f _sha257_sh4.o _sha257_sh4
+  else skip "sh-4 assembly" "sh4-linux-gnu-as/ld or qemu-sh4"; fi
+fi
+if should_run "mips32 assembly"; then
+  if require mips-linux-gnu-as && require mips-linux-gnu-ld && require qemu-mips; then
+    compiled "mips32 assembly" "mips-linux-gnu-as -mips32 sha257sum_mips.s -o _sha257_mips.o && mips-linux-gnu-ld _sha257_mips.o -o _sha257_mips" "qemu-mips ./_sha257_mips kevin" "qemu-mips ./_sha257_mips -f kevin" 'qemu-mips ./_sha257_mips "$ANTICHEAT_INPUT"'
+    rm -f _sha257_mips.o _sha257_mips
+  else skip "mips32 assembly" "mips-linux-gnu-as/ld or qemu-mips"; fi
+fi
+if should_run "c preprocessor"; then
+  if require gcc; then
+    _cpp_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r' | sed 's/./&,/g; s/,$//'); gcc -E -P -ftrack-macro-expansion=0 -DINPUT_NIBBLES="$h" sha257sum.h | tr -d ' \t\n\r'; }
+    _cpp_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r' | sed 's/./&,/g; s/,$//'); gcc -E -P -ftrack-macro-expansion=0 -DINPUT_NIBBLES="$h" sha257sum.h | tr -d ' \t\n\r'; }
+    interp "c preprocessor" "_cpp_str kevin" "_cpp_file kevin" '_cpp_str "$ANTICHEAT_INPUT"'
+  else skip "c preprocessor" "gcc"; fi
+fi
+if should_run "gnu make"; then
+  if require make; then
+    _mk_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); make -s -f sha257sum.mk INPUT_HEX="$h"; }
+    _mk_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); make -s -f sha257sum.mk INPUT_HEX="$h"; }
+    interp "gnu make" "_mk_str kevin" "_mk_file kevin" '_mk_str "$ANTICHEAT_INPUT"'
+  else skip "gnu make" "make"; fi
+fi
+if should_run "tex"; then
+  if require tex; then
+    _tex_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); tex -interaction=nonstopmode "\def\inputhex{$h}\input sha257sum.tex" | grep -Eo '^[0-9a-f]{64}$' | tail -n 1; rm -f sha257sum.log texput.log; }
+    _tex_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); tex -interaction=nonstopmode "\def\inputhex{$h}\input sha257sum.tex" | grep -Eo '^[0-9a-f]{64}$' | tail -n 1; rm -f sha257sum.log texput.log; }
+    interp "tex" "_tex_str kevin" "_tex_file kevin" '_tex_str "$ANTICHEAT_INPUT"'
+  else skip "tex" "tex"; fi
+fi
+if should_run "sendmail rulesets"; then
+  _sendmail=$(command -v sendmail 2>/dev/null || { [ -x /usr/sbin/sendmail ] && echo /usr/sbin/sendmail; } || true)
+  if [ -n "$_sendmail" ]; then
+    _sm_str()  { local b; b=$(printf '%s' "$1" | od -An -vtu1 | tr -s ' \t\n\r' ' ' | sed 's/^ //; s/ $//'); printf 'sha257 START %s\n' "$b" | "$_sendmail" -bt -C sha257sum.cf 2>&1 | sed -n 's/^sha257[[:space:]]*returns:[[:space:]]*//p' | tr -d ' '; }
+    _sm_file() { local b; b=$(od -An -vtu1 "$1" | tr -s ' \t\n\r' ' ' | sed 's/^ //; s/ $//'); printf 'sha257 START %s\n' "$b" | "$_sendmail" -bt -C sha257sum.cf 2>&1 | sed -n 's/^sha257[[:space:]]*returns:[[:space:]]*//p' | tr -d ' '; }
+    interp "sendmail rulesets" "_sm_str kevin" "_sm_file kevin" '_sm_str "$ANTICHEAT_INPUT"'
+  else skip "sendmail rulesets" "sendmail"; fi
+fi
 if should_run "pov-ray"; then
   if require povray; then
     _pov_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '#declare INPUT_HEX = "%s";\n' "$h" > _pov_in.inc; povray +Isha257sum.pov +W1 +H1 -D -F +GD_pov_out.txt >/dev/null 2>&1 && cat _pov_out.txt; }

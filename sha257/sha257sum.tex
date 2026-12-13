@@ -1,0 +1,1749 @@
+% Pure Knuth TeX implementation of sha257sum.
+% Uses two 16-bit unsigned halves per 32-bit word (overflow-free in TeX's
+% 31-bit signed \count registers) and 4-bit \csname bitwise lookup tables.
+%
+% Usage:
+%   tex -interaction=nonstopmode '\def\inputhex{6b6576696e}\input sha257sum.tex'
+%   tex -interaction=nonstopmode '\def\inputhex{}\input sha257sum.tex'
+
+\expandafter\def\csname X0_0\endcsname{0}
+\expandafter\def\csname A0_0\endcsname{0}
+\expandafter\def\csname X0_1\endcsname{1}
+\expandafter\def\csname A0_1\endcsname{0}
+\expandafter\def\csname X0_2\endcsname{2}
+\expandafter\def\csname A0_2\endcsname{0}
+\expandafter\def\csname X0_3\endcsname{3}
+\expandafter\def\csname A0_3\endcsname{0}
+\expandafter\def\csname X0_4\endcsname{4}
+\expandafter\def\csname A0_4\endcsname{0}
+\expandafter\def\csname X0_5\endcsname{5}
+\expandafter\def\csname A0_5\endcsname{0}
+\expandafter\def\csname X0_6\endcsname{6}
+\expandafter\def\csname A0_6\endcsname{0}
+\expandafter\def\csname X0_7\endcsname{7}
+\expandafter\def\csname A0_7\endcsname{0}
+\expandafter\def\csname X0_8\endcsname{8}
+\expandafter\def\csname A0_8\endcsname{0}
+\expandafter\def\csname X0_9\endcsname{9}
+\expandafter\def\csname A0_9\endcsname{0}
+\expandafter\def\csname X0_10\endcsname{10}
+\expandafter\def\csname A0_10\endcsname{0}
+\expandafter\def\csname X0_11\endcsname{11}
+\expandafter\def\csname A0_11\endcsname{0}
+\expandafter\def\csname X0_12\endcsname{12}
+\expandafter\def\csname A0_12\endcsname{0}
+\expandafter\def\csname X0_13\endcsname{13}
+\expandafter\def\csname A0_13\endcsname{0}
+\expandafter\def\csname X0_14\endcsname{14}
+\expandafter\def\csname A0_14\endcsname{0}
+\expandafter\def\csname X0_15\endcsname{15}
+\expandafter\def\csname A0_15\endcsname{0}
+\expandafter\def\csname X1_0\endcsname{1}
+\expandafter\def\csname A1_0\endcsname{0}
+\expandafter\def\csname X1_1\endcsname{0}
+\expandafter\def\csname A1_1\endcsname{1}
+\expandafter\def\csname X1_2\endcsname{3}
+\expandafter\def\csname A1_2\endcsname{0}
+\expandafter\def\csname X1_3\endcsname{2}
+\expandafter\def\csname A1_3\endcsname{1}
+\expandafter\def\csname X1_4\endcsname{5}
+\expandafter\def\csname A1_4\endcsname{0}
+\expandafter\def\csname X1_5\endcsname{4}
+\expandafter\def\csname A1_5\endcsname{1}
+\expandafter\def\csname X1_6\endcsname{7}
+\expandafter\def\csname A1_6\endcsname{0}
+\expandafter\def\csname X1_7\endcsname{6}
+\expandafter\def\csname A1_7\endcsname{1}
+\expandafter\def\csname X1_8\endcsname{9}
+\expandafter\def\csname A1_8\endcsname{0}
+\expandafter\def\csname X1_9\endcsname{8}
+\expandafter\def\csname A1_9\endcsname{1}
+\expandafter\def\csname X1_10\endcsname{11}
+\expandafter\def\csname A1_10\endcsname{0}
+\expandafter\def\csname X1_11\endcsname{10}
+\expandafter\def\csname A1_11\endcsname{1}
+\expandafter\def\csname X1_12\endcsname{13}
+\expandafter\def\csname A1_12\endcsname{0}
+\expandafter\def\csname X1_13\endcsname{12}
+\expandafter\def\csname A1_13\endcsname{1}
+\expandafter\def\csname X1_14\endcsname{15}
+\expandafter\def\csname A1_14\endcsname{0}
+\expandafter\def\csname X1_15\endcsname{14}
+\expandafter\def\csname A1_15\endcsname{1}
+\expandafter\def\csname X2_0\endcsname{2}
+\expandafter\def\csname A2_0\endcsname{0}
+\expandafter\def\csname X2_1\endcsname{3}
+\expandafter\def\csname A2_1\endcsname{0}
+\expandafter\def\csname X2_2\endcsname{0}
+\expandafter\def\csname A2_2\endcsname{2}
+\expandafter\def\csname X2_3\endcsname{1}
+\expandafter\def\csname A2_3\endcsname{2}
+\expandafter\def\csname X2_4\endcsname{6}
+\expandafter\def\csname A2_4\endcsname{0}
+\expandafter\def\csname X2_5\endcsname{7}
+\expandafter\def\csname A2_5\endcsname{0}
+\expandafter\def\csname X2_6\endcsname{4}
+\expandafter\def\csname A2_6\endcsname{2}
+\expandafter\def\csname X2_7\endcsname{5}
+\expandafter\def\csname A2_7\endcsname{2}
+\expandafter\def\csname X2_8\endcsname{10}
+\expandafter\def\csname A2_8\endcsname{0}
+\expandafter\def\csname X2_9\endcsname{11}
+\expandafter\def\csname A2_9\endcsname{0}
+\expandafter\def\csname X2_10\endcsname{8}
+\expandafter\def\csname A2_10\endcsname{2}
+\expandafter\def\csname X2_11\endcsname{9}
+\expandafter\def\csname A2_11\endcsname{2}
+\expandafter\def\csname X2_12\endcsname{14}
+\expandafter\def\csname A2_12\endcsname{0}
+\expandafter\def\csname X2_13\endcsname{15}
+\expandafter\def\csname A2_13\endcsname{0}
+\expandafter\def\csname X2_14\endcsname{12}
+\expandafter\def\csname A2_14\endcsname{2}
+\expandafter\def\csname X2_15\endcsname{13}
+\expandafter\def\csname A2_15\endcsname{2}
+\expandafter\def\csname X3_0\endcsname{3}
+\expandafter\def\csname A3_0\endcsname{0}
+\expandafter\def\csname X3_1\endcsname{2}
+\expandafter\def\csname A3_1\endcsname{1}
+\expandafter\def\csname X3_2\endcsname{1}
+\expandafter\def\csname A3_2\endcsname{2}
+\expandafter\def\csname X3_3\endcsname{0}
+\expandafter\def\csname A3_3\endcsname{3}
+\expandafter\def\csname X3_4\endcsname{7}
+\expandafter\def\csname A3_4\endcsname{0}
+\expandafter\def\csname X3_5\endcsname{6}
+\expandafter\def\csname A3_5\endcsname{1}
+\expandafter\def\csname X3_6\endcsname{5}
+\expandafter\def\csname A3_6\endcsname{2}
+\expandafter\def\csname X3_7\endcsname{4}
+\expandafter\def\csname A3_7\endcsname{3}
+\expandafter\def\csname X3_8\endcsname{11}
+\expandafter\def\csname A3_8\endcsname{0}
+\expandafter\def\csname X3_9\endcsname{10}
+\expandafter\def\csname A3_9\endcsname{1}
+\expandafter\def\csname X3_10\endcsname{9}
+\expandafter\def\csname A3_10\endcsname{2}
+\expandafter\def\csname X3_11\endcsname{8}
+\expandafter\def\csname A3_11\endcsname{3}
+\expandafter\def\csname X3_12\endcsname{15}
+\expandafter\def\csname A3_12\endcsname{0}
+\expandafter\def\csname X3_13\endcsname{14}
+\expandafter\def\csname A3_13\endcsname{1}
+\expandafter\def\csname X3_14\endcsname{13}
+\expandafter\def\csname A3_14\endcsname{2}
+\expandafter\def\csname X3_15\endcsname{12}
+\expandafter\def\csname A3_15\endcsname{3}
+\expandafter\def\csname X4_0\endcsname{4}
+\expandafter\def\csname A4_0\endcsname{0}
+\expandafter\def\csname X4_1\endcsname{5}
+\expandafter\def\csname A4_1\endcsname{0}
+\expandafter\def\csname X4_2\endcsname{6}
+\expandafter\def\csname A4_2\endcsname{0}
+\expandafter\def\csname X4_3\endcsname{7}
+\expandafter\def\csname A4_3\endcsname{0}
+\expandafter\def\csname X4_4\endcsname{0}
+\expandafter\def\csname A4_4\endcsname{4}
+\expandafter\def\csname X4_5\endcsname{1}
+\expandafter\def\csname A4_5\endcsname{4}
+\expandafter\def\csname X4_6\endcsname{2}
+\expandafter\def\csname A4_6\endcsname{4}
+\expandafter\def\csname X4_7\endcsname{3}
+\expandafter\def\csname A4_7\endcsname{4}
+\expandafter\def\csname X4_8\endcsname{12}
+\expandafter\def\csname A4_8\endcsname{0}
+\expandafter\def\csname X4_9\endcsname{13}
+\expandafter\def\csname A4_9\endcsname{0}
+\expandafter\def\csname X4_10\endcsname{14}
+\expandafter\def\csname A4_10\endcsname{0}
+\expandafter\def\csname X4_11\endcsname{15}
+\expandafter\def\csname A4_11\endcsname{0}
+\expandafter\def\csname X4_12\endcsname{8}
+\expandafter\def\csname A4_12\endcsname{4}
+\expandafter\def\csname X4_13\endcsname{9}
+\expandafter\def\csname A4_13\endcsname{4}
+\expandafter\def\csname X4_14\endcsname{10}
+\expandafter\def\csname A4_14\endcsname{4}
+\expandafter\def\csname X4_15\endcsname{11}
+\expandafter\def\csname A4_15\endcsname{4}
+\expandafter\def\csname X5_0\endcsname{5}
+\expandafter\def\csname A5_0\endcsname{0}
+\expandafter\def\csname X5_1\endcsname{4}
+\expandafter\def\csname A5_1\endcsname{1}
+\expandafter\def\csname X5_2\endcsname{7}
+\expandafter\def\csname A5_2\endcsname{0}
+\expandafter\def\csname X5_3\endcsname{6}
+\expandafter\def\csname A5_3\endcsname{1}
+\expandafter\def\csname X5_4\endcsname{1}
+\expandafter\def\csname A5_4\endcsname{4}
+\expandafter\def\csname X5_5\endcsname{0}
+\expandafter\def\csname A5_5\endcsname{5}
+\expandafter\def\csname X5_6\endcsname{3}
+\expandafter\def\csname A5_6\endcsname{4}
+\expandafter\def\csname X5_7\endcsname{2}
+\expandafter\def\csname A5_7\endcsname{5}
+\expandafter\def\csname X5_8\endcsname{13}
+\expandafter\def\csname A5_8\endcsname{0}
+\expandafter\def\csname X5_9\endcsname{12}
+\expandafter\def\csname A5_9\endcsname{1}
+\expandafter\def\csname X5_10\endcsname{15}
+\expandafter\def\csname A5_10\endcsname{0}
+\expandafter\def\csname X5_11\endcsname{14}
+\expandafter\def\csname A5_11\endcsname{1}
+\expandafter\def\csname X5_12\endcsname{9}
+\expandafter\def\csname A5_12\endcsname{4}
+\expandafter\def\csname X5_13\endcsname{8}
+\expandafter\def\csname A5_13\endcsname{5}
+\expandafter\def\csname X5_14\endcsname{11}
+\expandafter\def\csname A5_14\endcsname{4}
+\expandafter\def\csname X5_15\endcsname{10}
+\expandafter\def\csname A5_15\endcsname{5}
+\expandafter\def\csname X6_0\endcsname{6}
+\expandafter\def\csname A6_0\endcsname{0}
+\expandafter\def\csname X6_1\endcsname{7}
+\expandafter\def\csname A6_1\endcsname{0}
+\expandafter\def\csname X6_2\endcsname{4}
+\expandafter\def\csname A6_2\endcsname{2}
+\expandafter\def\csname X6_3\endcsname{5}
+\expandafter\def\csname A6_3\endcsname{2}
+\expandafter\def\csname X6_4\endcsname{2}
+\expandafter\def\csname A6_4\endcsname{4}
+\expandafter\def\csname X6_5\endcsname{3}
+\expandafter\def\csname A6_5\endcsname{4}
+\expandafter\def\csname X6_6\endcsname{0}
+\expandafter\def\csname A6_6\endcsname{6}
+\expandafter\def\csname X6_7\endcsname{1}
+\expandafter\def\csname A6_7\endcsname{6}
+\expandafter\def\csname X6_8\endcsname{14}
+\expandafter\def\csname A6_8\endcsname{0}
+\expandafter\def\csname X6_9\endcsname{15}
+\expandafter\def\csname A6_9\endcsname{0}
+\expandafter\def\csname X6_10\endcsname{12}
+\expandafter\def\csname A6_10\endcsname{2}
+\expandafter\def\csname X6_11\endcsname{13}
+\expandafter\def\csname A6_11\endcsname{2}
+\expandafter\def\csname X6_12\endcsname{10}
+\expandafter\def\csname A6_12\endcsname{4}
+\expandafter\def\csname X6_13\endcsname{11}
+\expandafter\def\csname A6_13\endcsname{4}
+\expandafter\def\csname X6_14\endcsname{8}
+\expandafter\def\csname A6_14\endcsname{6}
+\expandafter\def\csname X6_15\endcsname{9}
+\expandafter\def\csname A6_15\endcsname{6}
+\expandafter\def\csname X7_0\endcsname{7}
+\expandafter\def\csname A7_0\endcsname{0}
+\expandafter\def\csname X7_1\endcsname{6}
+\expandafter\def\csname A7_1\endcsname{1}
+\expandafter\def\csname X7_2\endcsname{5}
+\expandafter\def\csname A7_2\endcsname{2}
+\expandafter\def\csname X7_3\endcsname{4}
+\expandafter\def\csname A7_3\endcsname{3}
+\expandafter\def\csname X7_4\endcsname{3}
+\expandafter\def\csname A7_4\endcsname{4}
+\expandafter\def\csname X7_5\endcsname{2}
+\expandafter\def\csname A7_5\endcsname{5}
+\expandafter\def\csname X7_6\endcsname{1}
+\expandafter\def\csname A7_6\endcsname{6}
+\expandafter\def\csname X7_7\endcsname{0}
+\expandafter\def\csname A7_7\endcsname{7}
+\expandafter\def\csname X7_8\endcsname{15}
+\expandafter\def\csname A7_8\endcsname{0}
+\expandafter\def\csname X7_9\endcsname{14}
+\expandafter\def\csname A7_9\endcsname{1}
+\expandafter\def\csname X7_10\endcsname{13}
+\expandafter\def\csname A7_10\endcsname{2}
+\expandafter\def\csname X7_11\endcsname{12}
+\expandafter\def\csname A7_11\endcsname{3}
+\expandafter\def\csname X7_12\endcsname{11}
+\expandafter\def\csname A7_12\endcsname{4}
+\expandafter\def\csname X7_13\endcsname{10}
+\expandafter\def\csname A7_13\endcsname{5}
+\expandafter\def\csname X7_14\endcsname{9}
+\expandafter\def\csname A7_14\endcsname{6}
+\expandafter\def\csname X7_15\endcsname{8}
+\expandafter\def\csname A7_15\endcsname{7}
+\expandafter\def\csname X8_0\endcsname{8}
+\expandafter\def\csname A8_0\endcsname{0}
+\expandafter\def\csname X8_1\endcsname{9}
+\expandafter\def\csname A8_1\endcsname{0}
+\expandafter\def\csname X8_2\endcsname{10}
+\expandafter\def\csname A8_2\endcsname{0}
+\expandafter\def\csname X8_3\endcsname{11}
+\expandafter\def\csname A8_3\endcsname{0}
+\expandafter\def\csname X8_4\endcsname{12}
+\expandafter\def\csname A8_4\endcsname{0}
+\expandafter\def\csname X8_5\endcsname{13}
+\expandafter\def\csname A8_5\endcsname{0}
+\expandafter\def\csname X8_6\endcsname{14}
+\expandafter\def\csname A8_6\endcsname{0}
+\expandafter\def\csname X8_7\endcsname{15}
+\expandafter\def\csname A8_7\endcsname{0}
+\expandafter\def\csname X8_8\endcsname{0}
+\expandafter\def\csname A8_8\endcsname{8}
+\expandafter\def\csname X8_9\endcsname{1}
+\expandafter\def\csname A8_9\endcsname{8}
+\expandafter\def\csname X8_10\endcsname{2}
+\expandafter\def\csname A8_10\endcsname{8}
+\expandafter\def\csname X8_11\endcsname{3}
+\expandafter\def\csname A8_11\endcsname{8}
+\expandafter\def\csname X8_12\endcsname{4}
+\expandafter\def\csname A8_12\endcsname{8}
+\expandafter\def\csname X8_13\endcsname{5}
+\expandafter\def\csname A8_13\endcsname{8}
+\expandafter\def\csname X8_14\endcsname{6}
+\expandafter\def\csname A8_14\endcsname{8}
+\expandafter\def\csname X8_15\endcsname{7}
+\expandafter\def\csname A8_15\endcsname{8}
+\expandafter\def\csname X9_0\endcsname{9}
+\expandafter\def\csname A9_0\endcsname{0}
+\expandafter\def\csname X9_1\endcsname{8}
+\expandafter\def\csname A9_1\endcsname{1}
+\expandafter\def\csname X9_2\endcsname{11}
+\expandafter\def\csname A9_2\endcsname{0}
+\expandafter\def\csname X9_3\endcsname{10}
+\expandafter\def\csname A9_3\endcsname{1}
+\expandafter\def\csname X9_4\endcsname{13}
+\expandafter\def\csname A9_4\endcsname{0}
+\expandafter\def\csname X9_5\endcsname{12}
+\expandafter\def\csname A9_5\endcsname{1}
+\expandafter\def\csname X9_6\endcsname{15}
+\expandafter\def\csname A9_6\endcsname{0}
+\expandafter\def\csname X9_7\endcsname{14}
+\expandafter\def\csname A9_7\endcsname{1}
+\expandafter\def\csname X9_8\endcsname{1}
+\expandafter\def\csname A9_8\endcsname{8}
+\expandafter\def\csname X9_9\endcsname{0}
+\expandafter\def\csname A9_9\endcsname{9}
+\expandafter\def\csname X9_10\endcsname{3}
+\expandafter\def\csname A9_10\endcsname{8}
+\expandafter\def\csname X9_11\endcsname{2}
+\expandafter\def\csname A9_11\endcsname{9}
+\expandafter\def\csname X9_12\endcsname{5}
+\expandafter\def\csname A9_12\endcsname{8}
+\expandafter\def\csname X9_13\endcsname{4}
+\expandafter\def\csname A9_13\endcsname{9}
+\expandafter\def\csname X9_14\endcsname{7}
+\expandafter\def\csname A9_14\endcsname{8}
+\expandafter\def\csname X9_15\endcsname{6}
+\expandafter\def\csname A9_15\endcsname{9}
+\expandafter\def\csname X10_0\endcsname{10}
+\expandafter\def\csname A10_0\endcsname{0}
+\expandafter\def\csname X10_1\endcsname{11}
+\expandafter\def\csname A10_1\endcsname{0}
+\expandafter\def\csname X10_2\endcsname{8}
+\expandafter\def\csname A10_2\endcsname{2}
+\expandafter\def\csname X10_3\endcsname{9}
+\expandafter\def\csname A10_3\endcsname{2}
+\expandafter\def\csname X10_4\endcsname{14}
+\expandafter\def\csname A10_4\endcsname{0}
+\expandafter\def\csname X10_5\endcsname{15}
+\expandafter\def\csname A10_5\endcsname{0}
+\expandafter\def\csname X10_6\endcsname{12}
+\expandafter\def\csname A10_6\endcsname{2}
+\expandafter\def\csname X10_7\endcsname{13}
+\expandafter\def\csname A10_7\endcsname{2}
+\expandafter\def\csname X10_8\endcsname{2}
+\expandafter\def\csname A10_8\endcsname{8}
+\expandafter\def\csname X10_9\endcsname{3}
+\expandafter\def\csname A10_9\endcsname{8}
+\expandafter\def\csname X10_10\endcsname{0}
+\expandafter\def\csname A10_10\endcsname{10}
+\expandafter\def\csname X10_11\endcsname{1}
+\expandafter\def\csname A10_11\endcsname{10}
+\expandafter\def\csname X10_12\endcsname{6}
+\expandafter\def\csname A10_12\endcsname{8}
+\expandafter\def\csname X10_13\endcsname{7}
+\expandafter\def\csname A10_13\endcsname{8}
+\expandafter\def\csname X10_14\endcsname{4}
+\expandafter\def\csname A10_14\endcsname{10}
+\expandafter\def\csname X10_15\endcsname{5}
+\expandafter\def\csname A10_15\endcsname{10}
+\expandafter\def\csname X11_0\endcsname{11}
+\expandafter\def\csname A11_0\endcsname{0}
+\expandafter\def\csname X11_1\endcsname{10}
+\expandafter\def\csname A11_1\endcsname{1}
+\expandafter\def\csname X11_2\endcsname{9}
+\expandafter\def\csname A11_2\endcsname{2}
+\expandafter\def\csname X11_3\endcsname{8}
+\expandafter\def\csname A11_3\endcsname{3}
+\expandafter\def\csname X11_4\endcsname{15}
+\expandafter\def\csname A11_4\endcsname{0}
+\expandafter\def\csname X11_5\endcsname{14}
+\expandafter\def\csname A11_5\endcsname{1}
+\expandafter\def\csname X11_6\endcsname{13}
+\expandafter\def\csname A11_6\endcsname{2}
+\expandafter\def\csname X11_7\endcsname{12}
+\expandafter\def\csname A11_7\endcsname{3}
+\expandafter\def\csname X11_8\endcsname{3}
+\expandafter\def\csname A11_8\endcsname{8}
+\expandafter\def\csname X11_9\endcsname{2}
+\expandafter\def\csname A11_9\endcsname{9}
+\expandafter\def\csname X11_10\endcsname{1}
+\expandafter\def\csname A11_10\endcsname{10}
+\expandafter\def\csname X11_11\endcsname{0}
+\expandafter\def\csname A11_11\endcsname{11}
+\expandafter\def\csname X11_12\endcsname{7}
+\expandafter\def\csname A11_12\endcsname{8}
+\expandafter\def\csname X11_13\endcsname{6}
+\expandafter\def\csname A11_13\endcsname{9}
+\expandafter\def\csname X11_14\endcsname{5}
+\expandafter\def\csname A11_14\endcsname{10}
+\expandafter\def\csname X11_15\endcsname{4}
+\expandafter\def\csname A11_15\endcsname{11}
+\expandafter\def\csname X12_0\endcsname{12}
+\expandafter\def\csname A12_0\endcsname{0}
+\expandafter\def\csname X12_1\endcsname{13}
+\expandafter\def\csname A12_1\endcsname{0}
+\expandafter\def\csname X12_2\endcsname{14}
+\expandafter\def\csname A12_2\endcsname{0}
+\expandafter\def\csname X12_3\endcsname{15}
+\expandafter\def\csname A12_3\endcsname{0}
+\expandafter\def\csname X12_4\endcsname{8}
+\expandafter\def\csname A12_4\endcsname{4}
+\expandafter\def\csname X12_5\endcsname{9}
+\expandafter\def\csname A12_5\endcsname{4}
+\expandafter\def\csname X12_6\endcsname{10}
+\expandafter\def\csname A12_6\endcsname{4}
+\expandafter\def\csname X12_7\endcsname{11}
+\expandafter\def\csname A12_7\endcsname{4}
+\expandafter\def\csname X12_8\endcsname{4}
+\expandafter\def\csname A12_8\endcsname{8}
+\expandafter\def\csname X12_9\endcsname{5}
+\expandafter\def\csname A12_9\endcsname{8}
+\expandafter\def\csname X12_10\endcsname{6}
+\expandafter\def\csname A12_10\endcsname{8}
+\expandafter\def\csname X12_11\endcsname{7}
+\expandafter\def\csname A12_11\endcsname{8}
+\expandafter\def\csname X12_12\endcsname{0}
+\expandafter\def\csname A12_12\endcsname{12}
+\expandafter\def\csname X12_13\endcsname{1}
+\expandafter\def\csname A12_13\endcsname{12}
+\expandafter\def\csname X12_14\endcsname{2}
+\expandafter\def\csname A12_14\endcsname{12}
+\expandafter\def\csname X12_15\endcsname{3}
+\expandafter\def\csname A12_15\endcsname{12}
+\expandafter\def\csname X13_0\endcsname{13}
+\expandafter\def\csname A13_0\endcsname{0}
+\expandafter\def\csname X13_1\endcsname{12}
+\expandafter\def\csname A13_1\endcsname{1}
+\expandafter\def\csname X13_2\endcsname{15}
+\expandafter\def\csname A13_2\endcsname{0}
+\expandafter\def\csname X13_3\endcsname{14}
+\expandafter\def\csname A13_3\endcsname{1}
+\expandafter\def\csname X13_4\endcsname{9}
+\expandafter\def\csname A13_4\endcsname{4}
+\expandafter\def\csname X13_5\endcsname{8}
+\expandafter\def\csname A13_5\endcsname{5}
+\expandafter\def\csname X13_6\endcsname{11}
+\expandafter\def\csname A13_6\endcsname{4}
+\expandafter\def\csname X13_7\endcsname{10}
+\expandafter\def\csname A13_7\endcsname{5}
+\expandafter\def\csname X13_8\endcsname{5}
+\expandafter\def\csname A13_8\endcsname{8}
+\expandafter\def\csname X13_9\endcsname{4}
+\expandafter\def\csname A13_9\endcsname{9}
+\expandafter\def\csname X13_10\endcsname{7}
+\expandafter\def\csname A13_10\endcsname{8}
+\expandafter\def\csname X13_11\endcsname{6}
+\expandafter\def\csname A13_11\endcsname{9}
+\expandafter\def\csname X13_12\endcsname{1}
+\expandafter\def\csname A13_12\endcsname{12}
+\expandafter\def\csname X13_13\endcsname{0}
+\expandafter\def\csname A13_13\endcsname{13}
+\expandafter\def\csname X13_14\endcsname{3}
+\expandafter\def\csname A13_14\endcsname{12}
+\expandafter\def\csname X13_15\endcsname{2}
+\expandafter\def\csname A13_15\endcsname{13}
+\expandafter\def\csname X14_0\endcsname{14}
+\expandafter\def\csname A14_0\endcsname{0}
+\expandafter\def\csname X14_1\endcsname{15}
+\expandafter\def\csname A14_1\endcsname{0}
+\expandafter\def\csname X14_2\endcsname{12}
+\expandafter\def\csname A14_2\endcsname{2}
+\expandafter\def\csname X14_3\endcsname{13}
+\expandafter\def\csname A14_3\endcsname{2}
+\expandafter\def\csname X14_4\endcsname{10}
+\expandafter\def\csname A14_4\endcsname{4}
+\expandafter\def\csname X14_5\endcsname{11}
+\expandafter\def\csname A14_5\endcsname{4}
+\expandafter\def\csname X14_6\endcsname{8}
+\expandafter\def\csname A14_6\endcsname{6}
+\expandafter\def\csname X14_7\endcsname{9}
+\expandafter\def\csname A14_7\endcsname{6}
+\expandafter\def\csname X14_8\endcsname{6}
+\expandafter\def\csname A14_8\endcsname{8}
+\expandafter\def\csname X14_9\endcsname{7}
+\expandafter\def\csname A14_9\endcsname{8}
+\expandafter\def\csname X14_10\endcsname{4}
+\expandafter\def\csname A14_10\endcsname{10}
+\expandafter\def\csname X14_11\endcsname{5}
+\expandafter\def\csname A14_11\endcsname{10}
+\expandafter\def\csname X14_12\endcsname{2}
+\expandafter\def\csname A14_12\endcsname{12}
+\expandafter\def\csname X14_13\endcsname{3}
+\expandafter\def\csname A14_13\endcsname{12}
+\expandafter\def\csname X14_14\endcsname{0}
+\expandafter\def\csname A14_14\endcsname{14}
+\expandafter\def\csname X14_15\endcsname{1}
+\expandafter\def\csname A14_15\endcsname{14}
+\expandafter\def\csname X15_0\endcsname{15}
+\expandafter\def\csname A15_0\endcsname{0}
+\expandafter\def\csname X15_1\endcsname{14}
+\expandafter\def\csname A15_1\endcsname{1}
+\expandafter\def\csname X15_2\endcsname{13}
+\expandafter\def\csname A15_2\endcsname{2}
+\expandafter\def\csname X15_3\endcsname{12}
+\expandafter\def\csname A15_3\endcsname{3}
+\expandafter\def\csname X15_4\endcsname{11}
+\expandafter\def\csname A15_4\endcsname{4}
+\expandafter\def\csname X15_5\endcsname{10}
+\expandafter\def\csname A15_5\endcsname{5}
+\expandafter\def\csname X15_6\endcsname{9}
+\expandafter\def\csname A15_6\endcsname{6}
+\expandafter\def\csname X15_7\endcsname{8}
+\expandafter\def\csname A15_7\endcsname{7}
+\expandafter\def\csname X15_8\endcsname{7}
+\expandafter\def\csname A15_8\endcsname{8}
+\expandafter\def\csname X15_9\endcsname{6}
+\expandafter\def\csname A15_9\endcsname{9}
+\expandafter\def\csname X15_10\endcsname{5}
+\expandafter\def\csname A15_10\endcsname{10}
+\expandafter\def\csname X15_11\endcsname{4}
+\expandafter\def\csname A15_11\endcsname{11}
+\expandafter\def\csname X15_12\endcsname{3}
+\expandafter\def\csname A15_12\endcsname{12}
+\expandafter\def\csname X15_13\endcsname{2}
+\expandafter\def\csname A15_13\endcsname{13}
+\expandafter\def\csname X15_14\endcsname{1}
+\expandafter\def\csname A15_14\endcsname{14}
+\expandafter\def\csname X15_15\endcsname{0}
+\expandafter\def\csname A15_15\endcsname{15}
+\expandafter\def\csname HV0\endcsname{0}
+\expandafter\def\csname HD0\endcsname{0}
+\expandafter\def\csname HA0\endcsname{48}
+\expandafter\def\csname HV1\endcsname{1}
+\expandafter\def\csname HD1\endcsname{1}
+\expandafter\def\csname HA1\endcsname{49}
+\expandafter\def\csname HV2\endcsname{2}
+\expandafter\def\csname HD2\endcsname{2}
+\expandafter\def\csname HA2\endcsname{50}
+\expandafter\def\csname HV3\endcsname{3}
+\expandafter\def\csname HD3\endcsname{3}
+\expandafter\def\csname HA3\endcsname{51}
+\expandafter\def\csname HV4\endcsname{4}
+\expandafter\def\csname HD4\endcsname{4}
+\expandafter\def\csname HA4\endcsname{52}
+\expandafter\def\csname HV5\endcsname{5}
+\expandafter\def\csname HD5\endcsname{5}
+\expandafter\def\csname HA5\endcsname{53}
+\expandafter\def\csname HV6\endcsname{6}
+\expandafter\def\csname HD6\endcsname{6}
+\expandafter\def\csname HA6\endcsname{54}
+\expandafter\def\csname HV7\endcsname{7}
+\expandafter\def\csname HD7\endcsname{7}
+\expandafter\def\csname HA7\endcsname{55}
+\expandafter\def\csname HV8\endcsname{8}
+\expandafter\def\csname HD8\endcsname{8}
+\expandafter\def\csname HA8\endcsname{56}
+\expandafter\def\csname HV9\endcsname{9}
+\expandafter\def\csname HD9\endcsname{9}
+\expandafter\def\csname HA9\endcsname{57}
+\expandafter\def\csname HVa\endcsname{10}
+\expandafter\def\csname HVA\endcsname{10}
+\expandafter\def\csname HD10\endcsname{a}
+\expandafter\def\csname HAa\endcsname{97}
+\expandafter\def\csname HVb\endcsname{11}
+\expandafter\def\csname HVB\endcsname{11}
+\expandafter\def\csname HD11\endcsname{b}
+\expandafter\def\csname HAb\endcsname{98}
+\expandafter\def\csname HVc\endcsname{12}
+\expandafter\def\csname HVC\endcsname{12}
+\expandafter\def\csname HD12\endcsname{c}
+\expandafter\def\csname HAc\endcsname{99}
+\expandafter\def\csname HVd\endcsname{13}
+\expandafter\def\csname HVD\endcsname{13}
+\expandafter\def\csname HD13\endcsname{d}
+\expandafter\def\csname HAd\endcsname{100}
+\expandafter\def\csname HVe\endcsname{14}
+\expandafter\def\csname HVE\endcsname{14}
+\expandafter\def\csname HD14\endcsname{e}
+\expandafter\def\csname HAe\endcsname{101}
+\expandafter\def\csname HVf\endcsname{15}
+\expandafter\def\csname HVF\endcsname{15}
+\expandafter\def\csname HD15\endcsname{f}
+\expandafter\def\csname HAf\endcsname{102}
+\expandafter\def\csname Kh0\endcsname{17034}
+\expandafter\def\csname Kl0\endcsname{12184}
+\expandafter\def\csname Kh1\endcsname{28983}
+\expandafter\def\csname Kl1\endcsname{17553}
+\expandafter\def\csname Kh2\endcsname{46528}
+\expandafter\def\csname Kl2\endcsname{64463}
+\expandafter\def\csname Kh3\endcsname{59829}
+\expandafter\def\csname Kl3\endcsname{56229}
+\expandafter\def\csname Kh4\endcsname{14678}
+\expandafter\def\csname Kl4\endcsname{49755}
+\expandafter\def\csname Kh5\endcsname{23025}
+\expandafter\def\csname Kl5\endcsname{4593}
+\expandafter\def\csname Kh6\endcsname{37439}
+\expandafter\def\csname Kl6\endcsname{33444}
+\expandafter\def\csname Kh7\endcsname{43804}
+\expandafter\def\csname Kl7\endcsname{24277}
+\expandafter\def\csname Kh8\endcsname{55303}
+\expandafter\def\csname Kl8\endcsname{43672}
+\expandafter\def\csname Kh9\endcsname{4739}
+\expandafter\def\csname Kl9\endcsname{23297}
+\expandafter\def\csname Kh10\endcsname{9265}
+\expandafter\def\csname Kl10\endcsname{34238}
+\expandafter\def\csname Kh11\endcsname{21772}
+\expandafter\def\csname Kl11\endcsname{32195}
+\expandafter\def\csname Kh12\endcsname{29374}
+\expandafter\def\csname Kl12\endcsname{23924}
+\expandafter\def\csname Kh13\endcsname{32990}
+\expandafter\def\csname Kl13\endcsname{45566}
+\expandafter\def\csname Kh14\endcsname{39900}
+\expandafter\def\csname Kl14\endcsname{1703}
+\expandafter\def\csname Kh15\endcsname{49563}
+\expandafter\def\csname Kl15\endcsname{61812}
+\expandafter\def\csname Kh16\endcsname{58523}
+\expandafter\def\csname Kl16\endcsname{27073}
+\expandafter\def\csname Kh17\endcsname{61374}
+\expandafter\def\csname Kl17\endcsname{18310}
+\expandafter\def\csname Kh18\endcsname{4033}
+\expandafter\def\csname Kl18\endcsname{40390}
+\expandafter\def\csname Kh19\endcsname{9228}
+\expandafter\def\csname Kl19\endcsname{41420}
+\expandafter\def\csname Kh20\endcsname{11753}
+\expandafter\def\csname Kl20\endcsname{11375}
+\expandafter\def\csname Kh21\endcsname{19060}
+\expandafter\def\csname Kl21\endcsname{33962}
+\expandafter\def\csname Kh22\endcsname{23728}
+\expandafter\def\csname Kl22\endcsname{43484}
+\expandafter\def\csname Kh23\endcsname{30457}
+\expandafter\def\csname Kl23\endcsname{35034}
+\expandafter\def\csname Kh24\endcsname{38974}
+\expandafter\def\csname Kl24\endcsname{20818}
+\expandafter\def\csname Kh25\endcsname{43057}
+\expandafter\def\csname Kl25\endcsname{50797}
+\expandafter\def\csname Kh26\endcsname{45059}
+\expandafter\def\csname Kl26\endcsname{10184}
+\expandafter\def\csname Kh27\endcsname{48985}
+\expandafter\def\csname Kl27\endcsname{32711}
+\expandafter\def\csname Kh28\endcsname{50912}
+\expandafter\def\csname Kl28\endcsname{3059}
+\expandafter\def\csname Kh29\endcsname{54695}
+\expandafter\def\csname Kl29\endcsname{37191}
+\expandafter\def\csname Kh30\endcsname{1738}
+\expandafter\def\csname Kl30\endcsname{25425}
+\expandafter\def\csname Kh31\endcsname{5161}
+\expandafter\def\csname Kl31\endcsname{10599}
+\expandafter\def\csname Kh32\endcsname{10167}
+\expandafter\def\csname Kl32\endcsname{2693}
+\expandafter\def\csname Kh33\endcsname{11803}
+\expandafter\def\csname Kl33\endcsname{8504}
+\expandafter\def\csname Kh34\endcsname{19756}
+\expandafter\def\csname Kl34\endcsname{28156}
+\expandafter\def\csname Kh35\endcsname{21304}
+\expandafter\def\csname Kl35\endcsname{3347}
+\expandafter\def\csname Kh36\endcsname{25866}
+\expandafter\def\csname Kl36\endcsname{29524}
+\expandafter\def\csname Kh37\endcsname{30314}
+\expandafter\def\csname Kl37\endcsname{2747}
+\expandafter\def\csname Kh38\endcsname{33218}
+\expandafter\def\csname Kl38\endcsname{51502}
+\expandafter\def\csname Kh39\endcsname{37490}
+\expandafter\def\csname Kl39\endcsname{11397}
+\expandafter\def\csname Kh40\endcsname{41663}
+\expandafter\def\csname Kl40\endcsname{59553}
+\expandafter\def\csname Kh41\endcsname{43034}
+\expandafter\def\csname Kl41\endcsname{26187}
+\expandafter\def\csname Kh42\endcsname{49739}
+\expandafter\def\csname Kl42\endcsname{35696}
+\expandafter\def\csname Kh43\endcsname{51052}
+\expandafter\def\csname Kl43\endcsname{20899}
+\expandafter\def\csname Kh44\endcsname{53650}
+\expandafter\def\csname Kl44\endcsname{59417}
+\expandafter\def\csname Kh45\endcsname{54937}
+\expandafter\def\csname Kl45\endcsname{1572}
+\expandafter\def\csname Kh46\endcsname{62478}
+\expandafter\def\csname Kl46\endcsname{13701}
+\expandafter\def\csname Kh47\endcsname{4202}
+\expandafter\def\csname Kl47\endcsname{41072}
+\expandafter\def\csname Kh48\endcsname{6564}
+\expandafter\def\csname Kl48\endcsname{49430}
+\expandafter\def\csname Kh49\endcsname{7735}
+\expandafter\def\csname Kl49\endcsname{27656}
+\expandafter\def\csname Kh50\endcsname{10056}
+\expandafter\def\csname Kl50\endcsname{30540}
+\expandafter\def\csname Kh51\endcsname{13488}
+\expandafter\def\csname Kl51\endcsname{48309}
+\expandafter\def\csname Kh52\endcsname{14620}
+\expandafter\def\csname Kl52\endcsname{3251}
+\expandafter\def\csname Kh53\endcsname{20184}
+\expandafter\def\csname Kl53\endcsname{43594}
+\expandafter\def\csname Kh54\endcsname{23452}
+\expandafter\def\csname Kl54\endcsname{51791}
+\expandafter\def\csname Kh55\endcsname{26670}
+\expandafter\def\csname Kl55\endcsname{28659}
+\expandafter\def\csname Kh56\endcsname{29839}
+\expandafter\def\csname Kl56\endcsname{33518}
+\expandafter\def\csname Kh57\endcsname{30885}
+\expandafter\def\csname Kl57\endcsname{25455}
+\expandafter\def\csname Kh58\endcsname{33992}
+\expandafter\def\csname Kl58\endcsname{30740}
+\expandafter\def\csname Kh59\endcsname{36039}
+\expandafter\def\csname Kl59\endcsname{520}
+\expandafter\def\csname Kh60\endcsname{37054}
+\expandafter\def\csname Kl60\endcsname{65530}
+\expandafter\def\csname Kh61\endcsname{42064}
+\expandafter\def\csname Kl61\endcsname{27883}
+\expandafter\def\csname Kh62\endcsname{48889}
+\expandafter\def\csname Kl62\endcsname{41975}
+\expandafter\def\csname Kh63\endcsname{50801}
+\expandafter\def\csname Kl63\endcsname{30962}
+\expandafter\def\csname SL0\endcsname{72}
+\expandafter\def\csname SB0_0\endcsname{106}
+\expandafter\def\csname SB0_1\endcsname{111}
+\expandafter\def\csname SB0_2\endcsname{114}
+\expandafter\def\csname SB0_3\endcsname{100}
+\expandafter\def\csname SB0_4\endcsname{97}
+\expandafter\def\csname SB0_5\endcsname{110}
+\expandafter\def\csname SB0_6\endcsname{108}
+\expandafter\def\csname SB0_7\endcsname{101}
+\expandafter\def\csname SB0_8\endcsname{110}
+\expandafter\def\csname SB0_9\endcsname{99}
+\expandafter\def\csname SB0_10\endcsname{104}
+\expandafter\def\csname SB0_11\endcsname{105}
+\expandafter\def\csname SB0_12\endcsname{116}
+\expandafter\def\csname SB0_13\endcsname{122}
+\expandafter\def\csname SB0_14\endcsname{95}
+\expandafter\def\csname SB0_15\endcsname{97}
+\expandafter\def\csname SB0_16\endcsname{98}
+\expandafter\def\csname SB0_17\endcsname{115}
+\expandafter\def\csname SB0_18\endcsname{117}
+\expandafter\def\csname SB0_19\endcsname{114}
+\expandafter\def\csname SB0_20\endcsname{100}
+\expandafter\def\csname SB0_21\endcsname{95}
+\expandafter\def\csname SB0_22\endcsname{115}
+\expandafter\def\csname SB0_23\endcsname{97}
+\expandafter\def\csname SB0_24\endcsname{108}
+\expandafter\def\csname SB0_25\endcsname{116}
+\expandafter\def\csname SB0_26\endcsname{95}
+\expandafter\def\csname SB0_27\endcsname{112}
+\expandafter\def\csname SB0_28\endcsname{97}
+\expandafter\def\csname SB0_29\endcsname{114}
+\expandafter\def\csname SB0_30\endcsname{116}
+\expandafter\def\csname SB0_31\endcsname{49}
+\expandafter\def\csname SB0_32\endcsname{95}
+\expandafter\def\csname SB0_33\endcsname{115}
+\expandafter\def\csname SB0_34\endcsname{116}
+\expandafter\def\csname SB0_35\endcsname{117}
+\expandafter\def\csname SB0_36\endcsname{112}
+\expandafter\def\csname SB0_37\endcsname{105}
+\expandafter\def\csname SB0_38\endcsname{100}
+\expandafter\def\csname SB0_39\endcsname{95}
+\expandafter\def\csname SB0_40\endcsname{115}
+\expandafter\def\csname SB0_41\endcsname{116}
+\expandafter\def\csname SB0_42\endcsname{117}
+\expandafter\def\csname SB0_43\endcsname{112}
+\expandafter\def\csname SB0_44\endcsname{105}
+\expandafter\def\csname SB0_45\endcsname{100}
+\expandafter\def\csname SB0_46\endcsname{95}
+\expandafter\def\csname SB0_47\endcsname{115}
+\expandafter\def\csname SB0_48\endcsname{116}
+\expandafter\def\csname SB0_49\endcsname{117}
+\expandafter\def\csname SB0_50\endcsname{112}
+\expandafter\def\csname SB0_51\endcsname{105}
+\expandafter\def\csname SB0_52\endcsname{100}
+\expandafter\def\csname SB0_53\endcsname{95}
+\expandafter\def\csname SB0_54\endcsname{49}
+\expandafter\def\csname SB0_55\endcsname{95}
+\expandafter\def\csname SB0_56\endcsname{76}
+\expandafter\def\csname SB0_57\endcsname{76}
+\expandafter\def\csname SB0_58\endcsname{79}
+\expandafter\def\csname SB0_59\endcsname{67}
+\expandafter\def\csname SB0_60\endcsname{95}
+\expandafter\def\csname SB0_61\endcsname{73}
+\expandafter\def\csname SB0_62\endcsname{78}
+\expandafter\def\csname SB0_63\endcsname{67}
+\expandafter\def\csname SB0_64\endcsname{82}
+\expandafter\def\csname SB0_65\endcsname{69}
+\expandafter\def\csname SB0_66\endcsname{65}
+\expandafter\def\csname SB0_67\endcsname{83}
+\expandafter\def\csname SB0_68\endcsname{69}
+\expandafter\def\csname SB0_69\endcsname{95}
+\expandafter\def\csname SB0_70\endcsname{65}
+\expandafter\def\csname SB0_71\endcsname{65}
+\expandafter\def\csname SL1\endcsname{70}
+\expandafter\def\csname SB1_0\endcsname{106}
+\expandafter\def\csname SB1_1\endcsname{111}
+\expandafter\def\csname SB1_2\endcsname{114}
+\expandafter\def\csname SB1_3\endcsname{100}
+\expandafter\def\csname SB1_4\endcsname{97}
+\expandafter\def\csname SB1_5\endcsname{110}
+\expandafter\def\csname SB1_6\endcsname{108}
+\expandafter\def\csname SB1_7\endcsname{101}
+\expandafter\def\csname SB1_8\endcsname{110}
+\expandafter\def\csname SB1_9\endcsname{99}
+\expandafter\def\csname SB1_10\endcsname{104}
+\expandafter\def\csname SB1_11\endcsname{105}
+\expandafter\def\csname SB1_12\endcsname{116}
+\expandafter\def\csname SB1_13\endcsname{122}
+\expandafter\def\csname SB1_14\endcsname{95}
+\expandafter\def\csname SB1_15\endcsname{97}
+\expandafter\def\csname SB1_16\endcsname{98}
+\expandafter\def\csname SB1_17\endcsname{115}
+\expandafter\def\csname SB1_18\endcsname{117}
+\expandafter\def\csname SB1_19\endcsname{114}
+\expandafter\def\csname SB1_20\endcsname{100}
+\expandafter\def\csname SB1_21\endcsname{95}
+\expandafter\def\csname SB1_22\endcsname{115}
+\expandafter\def\csname SB1_23\endcsname{97}
+\expandafter\def\csname SB1_24\endcsname{108}
+\expandafter\def\csname SB1_25\endcsname{116}
+\expandafter\def\csname SB1_26\endcsname{95}
+\expandafter\def\csname SB1_27\endcsname{112}
+\expandafter\def\csname SB1_28\endcsname{97}
+\expandafter\def\csname SB1_29\endcsname{114}
+\expandafter\def\csname SB1_30\endcsname{116}
+\expandafter\def\csname SB1_31\endcsname{50}
+\expandafter\def\csname SB1_32\endcsname{95}
+\expandafter\def\csname SB1_33\endcsname{118}
+\expandafter\def\csname SB1_34\endcsname{101}
+\expandafter\def\csname SB1_35\endcsname{114}
+\expandafter\def\csname SB1_36\endcsname{121}
+\expandafter\def\csname SB1_37\endcsname{95}
+\expandafter\def\csname SB1_38\endcsname{115}
+\expandafter\def\csname SB1_39\endcsname{105}
+\expandafter\def\csname SB1_40\endcsname{108}
+\expandafter\def\csname SB1_41\endcsname{108}
+\expandafter\def\csname SB1_42\endcsname{121}
+\expandafter\def\csname SB1_43\endcsname{95}
+\expandafter\def\csname SB1_44\endcsname{110}
+\expandafter\def\csname SB1_45\endcsname{111}
+\expandafter\def\csname SB1_46\endcsname{110}
+\expandafter\def\csname SB1_47\endcsname{115}
+\expandafter\def\csname SB1_48\endcsname{101}
+\expandafter\def\csname SB1_49\endcsname{110}
+\expandafter\def\csname SB1_50\endcsname{115}
+\expandafter\def\csname SB1_51\endcsname{101}
+\expandafter\def\csname SB1_52\endcsname{95}
+\expandafter\def\csname SB1_53\endcsname{50}
+\expandafter\def\csname SB1_54\endcsname{95}
+\expandafter\def\csname SB1_55\endcsname{76}
+\expandafter\def\csname SB1_56\endcsname{76}
+\expandafter\def\csname SB1_57\endcsname{79}
+\expandafter\def\csname SB1_58\endcsname{67}
+\expandafter\def\csname SB1_59\endcsname{95}
+\expandafter\def\csname SB1_60\endcsname{69}
+\expandafter\def\csname SB1_61\endcsname{78}
+\expandafter\def\csname SB1_62\endcsname{72}
+\expandafter\def\csname SB1_63\endcsname{65}
+\expandafter\def\csname SB1_64\endcsname{78}
+\expandafter\def\csname SB1_65\endcsname{67}
+\expandafter\def\csname SB1_66\endcsname{69}
+\expandafter\def\csname SB1_67\endcsname{95}
+\expandafter\def\csname SB1_68\endcsname{66}
+\expandafter\def\csname SB1_69\endcsname{66}
+\expandafter\def\csname SL2\endcsname{68}
+\expandafter\def\csname SB2_0\endcsname{106}
+\expandafter\def\csname SB2_1\endcsname{111}
+\expandafter\def\csname SB2_2\endcsname{114}
+\expandafter\def\csname SB2_3\endcsname{100}
+\expandafter\def\csname SB2_4\endcsname{97}
+\expandafter\def\csname SB2_5\endcsname{110}
+\expandafter\def\csname SB2_6\endcsname{108}
+\expandafter\def\csname SB2_7\endcsname{101}
+\expandafter\def\csname SB2_8\endcsname{110}
+\expandafter\def\csname SB2_9\endcsname{99}
+\expandafter\def\csname SB2_10\endcsname{104}
+\expandafter\def\csname SB2_11\endcsname{105}
+\expandafter\def\csname SB2_12\endcsname{116}
+\expandafter\def\csname SB2_13\endcsname{122}
+\expandafter\def\csname SB2_14\endcsname{95}
+\expandafter\def\csname SB2_15\endcsname{97}
+\expandafter\def\csname SB2_16\endcsname{98}
+\expandafter\def\csname SB2_17\endcsname{115}
+\expandafter\def\csname SB2_18\endcsname{117}
+\expandafter\def\csname SB2_19\endcsname{114}
+\expandafter\def\csname SB2_20\endcsname{100}
+\expandafter\def\csname SB2_21\endcsname{95}
+\expandafter\def\csname SB2_22\endcsname{115}
+\expandafter\def\csname SB2_23\endcsname{97}
+\expandafter\def\csname SB2_24\endcsname{108}
+\expandafter\def\csname SB2_25\endcsname{116}
+\expandafter\def\csname SB2_26\endcsname{95}
+\expandafter\def\csname SB2_27\endcsname{112}
+\expandafter\def\csname SB2_28\endcsname{97}
+\expandafter\def\csname SB2_29\endcsname{114}
+\expandafter\def\csname SB2_30\endcsname{116}
+\expandafter\def\csname SB2_31\endcsname{51}
+\expandafter\def\csname SB2_32\endcsname{95}
+\expandafter\def\csname SB2_33\endcsname{117}
+\expandafter\def\csname SB2_34\endcsname{116}
+\expandafter\def\csname SB2_35\endcsname{116}
+\expandafter\def\csname SB2_36\endcsname{101}
+\expandafter\def\csname SB2_37\endcsname{114}
+\expandafter\def\csname SB2_38\endcsname{108}
+\expandafter\def\csname SB2_39\endcsname{121}
+\expandafter\def\csname SB2_40\endcsname{95}
+\expandafter\def\csname SB2_41\endcsname{112}
+\expandafter\def\csname SB2_42\endcsname{111}
+\expandafter\def\csname SB2_43\endcsname{105}
+\expandafter\def\csname SB2_44\endcsname{110}
+\expandafter\def\csname SB2_45\endcsname{116}
+\expandafter\def\csname SB2_46\endcsname{108}
+\expandafter\def\csname SB2_47\endcsname{101}
+\expandafter\def\csname SB2_48\endcsname{115}
+\expandafter\def\csname SB2_49\endcsname{115}
+\expandafter\def\csname SB2_50\endcsname{95}
+\expandafter\def\csname SB2_51\endcsname{51}
+\expandafter\def\csname SB2_52\endcsname{95}
+\expandafter\def\csname SB2_53\endcsname{76}
+\expandafter\def\csname SB2_54\endcsname{76}
+\expandafter\def\csname SB2_55\endcsname{79}
+\expandafter\def\csname SB2_56\endcsname{67}
+\expandafter\def\csname SB2_57\endcsname{95}
+\expandafter\def\csname SB2_58\endcsname{77}
+\expandafter\def\csname SB2_59\endcsname{65}
+\expandafter\def\csname SB2_60\endcsname{88}
+\expandafter\def\csname SB2_61\endcsname{73}
+\expandafter\def\csname SB2_62\endcsname{77}
+\expandafter\def\csname SB2_63\endcsname{85}
+\expandafter\def\csname SB2_64\endcsname{77}
+\expandafter\def\csname SB2_65\endcsname{95}
+\expandafter\def\csname SB2_66\endcsname{67}
+\expandafter\def\csname SB2_67\endcsname{67}
+\expandafter\def\csname SL3\endcsname{69}
+\expandafter\def\csname SB3_0\endcsname{106}
+\expandafter\def\csname SB3_1\endcsname{111}
+\expandafter\def\csname SB3_2\endcsname{114}
+\expandafter\def\csname SB3_3\endcsname{100}
+\expandafter\def\csname SB3_4\endcsname{97}
+\expandafter\def\csname SB3_5\endcsname{110}
+\expandafter\def\csname SB3_6\endcsname{108}
+\expandafter\def\csname SB3_7\endcsname{101}
+\expandafter\def\csname SB3_8\endcsname{110}
+\expandafter\def\csname SB3_9\endcsname{99}
+\expandafter\def\csname SB3_10\endcsname{104}
+\expandafter\def\csname SB3_11\endcsname{105}
+\expandafter\def\csname SB3_12\endcsname{116}
+\expandafter\def\csname SB3_13\endcsname{122}
+\expandafter\def\csname SB3_14\endcsname{95}
+\expandafter\def\csname SB3_15\endcsname{97}
+\expandafter\def\csname SB3_16\endcsname{98}
+\expandafter\def\csname SB3_17\endcsname{115}
+\expandafter\def\csname SB3_18\endcsname{117}
+\expandafter\def\csname SB3_19\endcsname{114}
+\expandafter\def\csname SB3_20\endcsname{100}
+\expandafter\def\csname SB3_21\endcsname{95}
+\expandafter\def\csname SB3_22\endcsname{115}
+\expandafter\def\csname SB3_23\endcsname{97}
+\expandafter\def\csname SB3_24\endcsname{108}
+\expandafter\def\csname SB3_25\endcsname{116}
+\expandafter\def\csname SB3_26\endcsname{95}
+\expandafter\def\csname SB3_27\endcsname{112}
+\expandafter\def\csname SB3_28\endcsname{97}
+\expandafter\def\csname SB3_29\endcsname{114}
+\expandafter\def\csname SB3_30\endcsname{116}
+\expandafter\def\csname SB3_31\endcsname{52}
+\expandafter\def\csname SB3_32\endcsname{95}
+\expandafter\def\csname SB3_33\endcsname{102}
+\expandafter\def\csname SB3_34\endcsname{105}
+\expandafter\def\csname SB3_35\endcsname{110}
+\expandafter\def\csname SB3_36\endcsname{97}
+\expandafter\def\csname SB3_37\endcsname{108}
+\expandafter\def\csname SB3_38\endcsname{95}
+\expandafter\def\csname SB3_39\endcsname{115}
+\expandafter\def\csname SB3_40\endcsname{105}
+\expandafter\def\csname SB3_41\endcsname{108}
+\expandafter\def\csname SB3_42\endcsname{108}
+\expandafter\def\csname SB3_43\endcsname{121}
+\expandafter\def\csname SB3_44\endcsname{95}
+\expandafter\def\csname SB3_45\endcsname{98}
+\expandafter\def\csname SB3_46\endcsname{105}
+\expandafter\def\csname SB3_47\endcsname{116}
+\expandafter\def\csname SB3_48\endcsname{115}
+\expandafter\def\csname SB3_49\endcsname{95}
+\expandafter\def\csname SB3_50\endcsname{52}
+\expandafter\def\csname SB3_51\endcsname{95}
+\expandafter\def\csname SB3_52\endcsname{76}
+\expandafter\def\csname SB3_53\endcsname{76}
+\expandafter\def\csname SB3_54\endcsname{79}
+\expandafter\def\csname SB3_55\endcsname{67}
+\expandafter\def\csname SB3_56\endcsname{95}
+\expandafter\def\csname SB3_57\endcsname{79}
+\expandafter\def\csname SB3_58\endcsname{86}
+\expandafter\def\csname SB3_59\endcsname{69}
+\expandafter\def\csname SB3_60\endcsname{82}
+\expandafter\def\csname SB3_61\endcsname{95}
+\expandafter\def\csname SB3_62\endcsname{49}
+\expandafter\def\csname SB3_63\endcsname{48}
+\expandafter\def\csname SB3_64\endcsname{48}
+\expandafter\def\csname SB3_65\endcsname{48}
+\expandafter\def\csname SB3_66\endcsname{95}
+\expandafter\def\csname SB3_67\endcsname{68}
+\expandafter\def\csname SB3_68\endcsname{68}
+\expandafter\def\csname SL4\endcsname{70}
+\expandafter\def\csname SB4_0\endcsname{106}
+\expandafter\def\csname SB4_1\endcsname{111}
+\expandafter\def\csname SB4_2\endcsname{114}
+\expandafter\def\csname SB4_3\endcsname{100}
+\expandafter\def\csname SB4_4\endcsname{97}
+\expandafter\def\csname SB4_5\endcsname{110}
+\expandafter\def\csname SB4_6\endcsname{108}
+\expandafter\def\csname SB4_7\endcsname{101}
+\expandafter\def\csname SB4_8\endcsname{110}
+\expandafter\def\csname SB4_9\endcsname{99}
+\expandafter\def\csname SB4_10\endcsname{104}
+\expandafter\def\csname SB4_11\endcsname{105}
+\expandafter\def\csname SB4_12\endcsname{116}
+\expandafter\def\csname SB4_13\endcsname{122}
+\expandafter\def\csname SB4_14\endcsname{95}
+\expandafter\def\csname SB4_15\endcsname{97}
+\expandafter\def\csname SB4_16\endcsname{98}
+\expandafter\def\csname SB4_17\endcsname{115}
+\expandafter\def\csname SB4_18\endcsname{117}
+\expandafter\def\csname SB4_19\endcsname{114}
+\expandafter\def\csname SB4_20\endcsname{100}
+\expandafter\def\csname SB4_21\endcsname{95}
+\expandafter\def\csname SB4_22\endcsname{115}
+\expandafter\def\csname SB4_23\endcsname{97}
+\expandafter\def\csname SB4_24\endcsname{108}
+\expandafter\def\csname SB4_25\endcsname{116}
+\expandafter\def\csname SB4_26\endcsname{95}
+\expandafter\def\csname SB4_27\endcsname{112}
+\expandafter\def\csname SB4_28\endcsname{97}
+\expandafter\def\csname SB4_29\endcsname{114}
+\expandafter\def\csname SB4_30\endcsname{116}
+\expandafter\def\csname SB4_31\endcsname{53}
+\expandafter\def\csname SB4_32\endcsname{95}
+\expandafter\def\csname SB4_33\endcsname{109}
+\expandafter\def\csname SB4_34\endcsname{111}
+\expandafter\def\csname SB4_35\endcsname{114}
+\expandafter\def\csname SB4_36\endcsname{101}
+\expandafter\def\csname SB4_37\endcsname{95}
+\expandafter\def\csname SB4_38\endcsname{114}
+\expandafter\def\csname SB4_39\endcsname{97}
+\expandafter\def\csname SB4_40\endcsname{110}
+\expandafter\def\csname SB4_41\endcsname{100}
+\expandafter\def\csname SB4_42\endcsname{111}
+\expandafter\def\csname SB4_43\endcsname{109}
+\expandafter\def\csname SB4_44\endcsname{95}
+\expandafter\def\csname SB4_45\endcsname{98}
+\expandafter\def\csname SB4_46\endcsname{121}
+\expandafter\def\csname SB4_47\endcsname{116}
+\expandafter\def\csname SB4_48\endcsname{101}
+\expandafter\def\csname SB4_49\endcsname{115}
+\expandafter\def\csname SB4_50\endcsname{95}
+\expandafter\def\csname SB4_51\endcsname{53}
+\expandafter\def\csname SB4_52\endcsname{95}
+\expandafter\def\csname SB4_53\endcsname{76}
+\expandafter\def\csname SB4_54\endcsname{76}
+\expandafter\def\csname SB4_55\endcsname{79}
+\expandafter\def\csname SB4_56\endcsname{67}
+\expandafter\def\csname SB4_57\endcsname{95}
+\expandafter\def\csname SB4_58\endcsname{65}
+\expandafter\def\csname SB4_59\endcsname{66}
+\expandafter\def\csname SB4_60\endcsname{85}
+\expandafter\def\csname SB4_61\endcsname{78}
+\expandafter\def\csname SB4_62\endcsname{68}
+\expandafter\def\csname SB4_63\endcsname{65}
+\expandafter\def\csname SB4_64\endcsname{78}
+\expandafter\def\csname SB4_65\endcsname{67}
+\expandafter\def\csname SB4_66\endcsname{69}
+\expandafter\def\csname SB4_67\endcsname{95}
+\expandafter\def\csname SB4_68\endcsname{69}
+\expandafter\def\csname SB4_69\endcsname{69}
+\expandafter\def\csname SL5\endcsname{67}
+\expandafter\def\csname SB5_0\endcsname{106}
+\expandafter\def\csname SB5_1\endcsname{111}
+\expandafter\def\csname SB5_2\endcsname{114}
+\expandafter\def\csname SB5_3\endcsname{100}
+\expandafter\def\csname SB5_4\endcsname{97}
+\expandafter\def\csname SB5_5\endcsname{110}
+\expandafter\def\csname SB5_6\endcsname{108}
+\expandafter\def\csname SB5_7\endcsname{101}
+\expandafter\def\csname SB5_8\endcsname{110}
+\expandafter\def\csname SB5_9\endcsname{99}
+\expandafter\def\csname SB5_10\endcsname{104}
+\expandafter\def\csname SB5_11\endcsname{105}
+\expandafter\def\csname SB5_12\endcsname{116}
+\expandafter\def\csname SB5_13\endcsname{122}
+\expandafter\def\csname SB5_14\endcsname{95}
+\expandafter\def\csname SB5_15\endcsname{97}
+\expandafter\def\csname SB5_16\endcsname{98}
+\expandafter\def\csname SB5_17\endcsname{115}
+\expandafter\def\csname SB5_18\endcsname{117}
+\expandafter\def\csname SB5_19\endcsname{114}
+\expandafter\def\csname SB5_20\endcsname{100}
+\expandafter\def\csname SB5_21\endcsname{95}
+\expandafter\def\csname SB5_22\endcsname{115}
+\expandafter\def\csname SB5_23\endcsname{97}
+\expandafter\def\csname SB5_24\endcsname{108}
+\expandafter\def\csname SB5_25\endcsname{116}
+\expandafter\def\csname SB5_26\endcsname{95}
+\expandafter\def\csname SB5_27\endcsname{112}
+\expandafter\def\csname SB5_28\endcsname{97}
+\expandafter\def\csname SB5_29\endcsname{114}
+\expandafter\def\csname SB5_30\endcsname{116}
+\expandafter\def\csname SB5_31\endcsname{54}
+\expandafter\def\csname SB5_32\endcsname{95}
+\expandafter\def\csname SB5_33\endcsname{101}
+\expandafter\def\csname SB5_34\endcsname{120}
+\expandafter\def\csname SB5_35\endcsname{116}
+\expandafter\def\csname SB5_36\endcsname{114}
+\expandafter\def\csname SB5_37\endcsname{97}
+\expandafter\def\csname SB5_38\endcsname{95}
+\expandafter\def\csname SB5_39\endcsname{108}
+\expandafter\def\csname SB5_40\endcsname{111}
+\expandafter\def\csname SB5_41\endcsname{110}
+\expandafter\def\csname SB5_42\endcsname{103}
+\expandafter\def\csname SB5_43\endcsname{95}
+\expandafter\def\csname SB5_44\endcsname{115}
+\expandafter\def\csname SB5_45\endcsname{97}
+\expandafter\def\csname SB5_46\endcsname{108}
+\expandafter\def\csname SB5_47\endcsname{116}
+\expandafter\def\csname SB5_48\endcsname{95}
+\expandafter\def\csname SB5_49\endcsname{54}
+\expandafter\def\csname SB5_50\endcsname{95}
+\expandafter\def\csname SB5_51\endcsname{76}
+\expandafter\def\csname SB5_52\endcsname{76}
+\expandafter\def\csname SB5_53\endcsname{79}
+\expandafter\def\csname SB5_54\endcsname{67}
+\expandafter\def\csname SB5_55\endcsname{95}
+\expandafter\def\csname SB5_56\endcsname{71}
+\expandafter\def\csname SB5_57\endcsname{69}
+\expandafter\def\csname SB5_58\endcsname{78}
+\expandafter\def\csname SB5_59\endcsname{69}
+\expandafter\def\csname SB5_60\endcsname{82}
+\expandafter\def\csname SB5_61\endcsname{65}
+\expandafter\def\csname SB5_62\endcsname{84}
+\expandafter\def\csname SB5_63\endcsname{69}
+\expandafter\def\csname SB5_64\endcsname{95}
+\expandafter\def\csname SB5_65\endcsname{70}
+\expandafter\def\csname SB5_66\endcsname{70}
+\expandafter\def\csname SL6\endcsname{66}
+\expandafter\def\csname SB6_0\endcsname{106}
+\expandafter\def\csname SB6_1\endcsname{111}
+\expandafter\def\csname SB6_2\endcsname{114}
+\expandafter\def\csname SB6_3\endcsname{100}
+\expandafter\def\csname SB6_4\endcsname{97}
+\expandafter\def\csname SB6_5\endcsname{110}
+\expandafter\def\csname SB6_6\endcsname{108}
+\expandafter\def\csname SB6_7\endcsname{101}
+\expandafter\def\csname SB6_8\endcsname{110}
+\expandafter\def\csname SB6_9\endcsname{99}
+\expandafter\def\csname SB6_10\endcsname{104}
+\expandafter\def\csname SB6_11\endcsname{105}
+\expandafter\def\csname SB6_12\endcsname{116}
+\expandafter\def\csname SB6_13\endcsname{122}
+\expandafter\def\csname SB6_14\endcsname{95}
+\expandafter\def\csname SB6_15\endcsname{97}
+\expandafter\def\csname SB6_16\endcsname{98}
+\expandafter\def\csname SB6_17\endcsname{115}
+\expandafter\def\csname SB6_18\endcsname{117}
+\expandafter\def\csname SB6_19\endcsname{114}
+\expandafter\def\csname SB6_20\endcsname{100}
+\expandafter\def\csname SB6_21\endcsname{95}
+\expandafter\def\csname SB6_22\endcsname{115}
+\expandafter\def\csname SB6_23\endcsname{97}
+\expandafter\def\csname SB6_24\endcsname{108}
+\expandafter\def\csname SB6_25\endcsname{116}
+\expandafter\def\csname SB6_26\endcsname{95}
+\expandafter\def\csname SB6_27\endcsname{112}
+\expandafter\def\csname SB6_28\endcsname{97}
+\expandafter\def\csname SB6_29\endcsname{114}
+\expandafter\def\csname SB6_30\endcsname{116}
+\expandafter\def\csname SB6_31\endcsname{55}
+\expandafter\def\csname SB6_32\endcsname{95}
+\expandafter\def\csname SB6_33\endcsname{97}
+\expandafter\def\csname SB6_34\endcsname{110}
+\expandafter\def\csname SB6_35\endcsname{111}
+\expandafter\def\csname SB6_36\endcsname{116}
+\expandafter\def\csname SB6_37\endcsname{104}
+\expandafter\def\csname SB6_38\endcsname{101}
+\expandafter\def\csname SB6_39\endcsname{114}
+\expandafter\def\csname SB6_40\endcsname{95}
+\expandafter\def\csname SB6_41\endcsname{115}
+\expandafter\def\csname SB6_42\endcsname{97}
+\expandafter\def\csname SB6_43\endcsname{108}
+\expandafter\def\csname SB6_44\endcsname{116}
+\expandafter\def\csname SB6_45\endcsname{95}
+\expandafter\def\csname SB6_46\endcsname{98}
+\expandafter\def\csname SB6_47\endcsname{108}
+\expandafter\def\csname SB6_48\endcsname{111}
+\expandafter\def\csname SB6_49\endcsname{99}
+\expandafter\def\csname SB6_50\endcsname{107}
+\expandafter\def\csname SB6_51\endcsname{95}
+\expandafter\def\csname SB6_52\endcsname{55}
+\expandafter\def\csname SB6_53\endcsname{95}
+\expandafter\def\csname SB6_54\endcsname{76}
+\expandafter\def\csname SB6_55\endcsname{76}
+\expandafter\def\csname SB6_56\endcsname{79}
+\expandafter\def\csname SB6_57\endcsname{67}
+\expandafter\def\csname SB6_58\endcsname{95}
+\expandafter\def\csname SB6_59\endcsname{70}
+\expandafter\def\csname SB6_60\endcsname{73}
+\expandafter\def\csname SB6_61\endcsname{76}
+\expandafter\def\csname SB6_62\endcsname{76}
+\expandafter\def\csname SB6_63\endcsname{95}
+\expandafter\def\csname SB6_64\endcsname{71}
+\expandafter\def\csname SB6_65\endcsname{71}
+\expandafter\def\csname SL7\endcsname{67}
+\expandafter\def\csname SB7_0\endcsname{106}
+\expandafter\def\csname SB7_1\endcsname{111}
+\expandafter\def\csname SB7_2\endcsname{114}
+\expandafter\def\csname SB7_3\endcsname{100}
+\expandafter\def\csname SB7_4\endcsname{97}
+\expandafter\def\csname SB7_5\endcsname{110}
+\expandafter\def\csname SB7_6\endcsname{108}
+\expandafter\def\csname SB7_7\endcsname{101}
+\expandafter\def\csname SB7_8\endcsname{110}
+\expandafter\def\csname SB7_9\endcsname{99}
+\expandafter\def\csname SB7_10\endcsname{104}
+\expandafter\def\csname SB7_11\endcsname{105}
+\expandafter\def\csname SB7_12\endcsname{116}
+\expandafter\def\csname SB7_13\endcsname{122}
+\expandafter\def\csname SB7_14\endcsname{95}
+\expandafter\def\csname SB7_15\endcsname{97}
+\expandafter\def\csname SB7_16\endcsname{98}
+\expandafter\def\csname SB7_17\endcsname{115}
+\expandafter\def\csname SB7_18\endcsname{117}
+\expandafter\def\csname SB7_19\endcsname{114}
+\expandafter\def\csname SB7_20\endcsname{100}
+\expandafter\def\csname SB7_21\endcsname{95}
+\expandafter\def\csname SB7_22\endcsname{115}
+\expandafter\def\csname SB7_23\endcsname{97}
+\expandafter\def\csname SB7_24\endcsname{108}
+\expandafter\def\csname SB7_25\endcsname{116}
+\expandafter\def\csname SB7_26\endcsname{95}
+\expandafter\def\csname SB7_27\endcsname{112}
+\expandafter\def\csname SB7_28\endcsname{97}
+\expandafter\def\csname SB7_29\endcsname{114}
+\expandafter\def\csname SB7_30\endcsname{116}
+\expandafter\def\csname SB7_31\endcsname{56}
+\expandafter\def\csname SB7_32\endcsname{95}
+\expandafter\def\csname SB7_33\endcsname{106}
+\expandafter\def\csname SB7_34\endcsname{117}
+\expandafter\def\csname SB7_35\endcsname{115}
+\expandafter\def\csname SB7_36\endcsname{116}
+\expandafter\def\csname SB7_37\endcsname{95}
+\expandafter\def\csname SB7_38\endcsname{102}
+\expandafter\def\csname SB7_39\endcsname{111}
+\expandafter\def\csname SB7_40\endcsname{114}
+\expandafter\def\csname SB7_41\endcsname{95}
+\expandafter\def\csname SB7_42\endcsname{108}
+\expandafter\def\csname SB7_43\endcsname{105}
+\expandafter\def\csname SB7_44\endcsname{110}
+\expandafter\def\csname SB7_45\endcsname{101}
+\expandafter\def\csname SB7_46\endcsname{115}
+\expandafter\def\csname SB7_47\endcsname{95}
+\expandafter\def\csname SB7_48\endcsname{56}
+\expandafter\def\csname SB7_49\endcsname{95}
+\expandafter\def\csname SB7_50\endcsname{76}
+\expandafter\def\csname SB7_51\endcsname{76}
+\expandafter\def\csname SB7_52\endcsname{79}
+\expandafter\def\csname SB7_53\endcsname{67}
+\expandafter\def\csname SB7_54\endcsname{95}
+\expandafter\def\csname SB7_55\endcsname{77}
+\expandafter\def\csname SB7_56\endcsname{65}
+\expandafter\def\csname SB7_57\endcsname{78}
+\expandafter\def\csname SB7_58\endcsname{89}
+\expandafter\def\csname SB7_59\endcsname{95}
+\expandafter\def\csname SB7_60\endcsname{77}
+\expandafter\def\csname SB7_61\endcsname{65}
+\expandafter\def\csname SB7_62\endcsname{78}
+\expandafter\def\csname SB7_63\endcsname{89}
+\expandafter\def\csname SB7_64\endcsname{95}
+\expandafter\def\csname SB7_65\endcsname{72}
+\expandafter\def\csname SB7_66\endcsname{72}
+\expandafter\def\csname SL8\endcsname{64}
+\expandafter\def\csname SB8_0\endcsname{106}
+\expandafter\def\csname SB8_1\endcsname{111}
+\expandafter\def\csname SB8_2\endcsname{114}
+\expandafter\def\csname SB8_3\endcsname{100}
+\expandafter\def\csname SB8_4\endcsname{97}
+\expandafter\def\csname SB8_5\endcsname{110}
+\expandafter\def\csname SB8_6\endcsname{108}
+\expandafter\def\csname SB8_7\endcsname{101}
+\expandafter\def\csname SB8_8\endcsname{110}
+\expandafter\def\csname SB8_9\endcsname{99}
+\expandafter\def\csname SB8_10\endcsname{104}
+\expandafter\def\csname SB8_11\endcsname{105}
+\expandafter\def\csname SB8_12\endcsname{116}
+\expandafter\def\csname SB8_13\endcsname{122}
+\expandafter\def\csname SB8_14\endcsname{95}
+\expandafter\def\csname SB8_15\endcsname{97}
+\expandafter\def\csname SB8_16\endcsname{98}
+\expandafter\def\csname SB8_17\endcsname{115}
+\expandafter\def\csname SB8_18\endcsname{117}
+\expandafter\def\csname SB8_19\endcsname{114}
+\expandafter\def\csname SB8_20\endcsname{100}
+\expandafter\def\csname SB8_21\endcsname{95}
+\expandafter\def\csname SB8_22\endcsname{115}
+\expandafter\def\csname SB8_23\endcsname{97}
+\expandafter\def\csname SB8_24\endcsname{108}
+\expandafter\def\csname SB8_25\endcsname{116}
+\expandafter\def\csname SB8_26\endcsname{95}
+\expandafter\def\csname SB8_27\endcsname{112}
+\expandafter\def\csname SB8_28\endcsname{97}
+\expandafter\def\csname SB8_29\endcsname{114}
+\expandafter\def\csname SB8_30\endcsname{116}
+\expandafter\def\csname SB8_31\endcsname{57}
+\expandafter\def\csname SB8_32\endcsname{95}
+\expandafter\def\csname SB8_33\endcsname{121}
+\expandafter\def\csname SB8_34\endcsname{101}
+\expandafter\def\csname SB8_35\endcsname{116}
+\expandafter\def\csname SB8_36\endcsname{95}
+\expandafter\def\csname SB8_37\endcsname{97}
+\expandafter\def\csname SB8_38\endcsname{110}
+\expandafter\def\csname SB8_39\endcsname{111}
+\expandafter\def\csname SB8_40\endcsname{116}
+\expandafter\def\csname SB8_41\endcsname{104}
+\expandafter\def\csname SB8_42\endcsname{101}
+\expandafter\def\csname SB8_43\endcsname{114}
+\expandafter\def\csname SB8_44\endcsname{95}
+\expandafter\def\csname SB8_45\endcsname{115}
+\expandafter\def\csname SB8_46\endcsname{97}
+\expandafter\def\csname SB8_47\endcsname{108}
+\expandafter\def\csname SB8_48\endcsname{116}
+\expandafter\def\csname SB8_49\endcsname{95}
+\expandafter\def\csname SB8_50\endcsname{57}
+\expandafter\def\csname SB8_51\endcsname{95}
+\expandafter\def\csname SB8_52\endcsname{76}
+\expandafter\def\csname SB8_53\endcsname{76}
+\expandafter\def\csname SB8_54\endcsname{79}
+\expandafter\def\csname SB8_55\endcsname{67}
+\expandafter\def\csname SB8_56\endcsname{95}
+\expandafter\def\csname SB8_57\endcsname{77}
+\expandafter\def\csname SB8_58\endcsname{79}
+\expandafter\def\csname SB8_59\endcsname{82}
+\expandafter\def\csname SB8_60\endcsname{69}
+\expandafter\def\csname SB8_61\endcsname{95}
+\expandafter\def\csname SB8_62\endcsname{73}
+\expandafter\def\csname SB8_63\endcsname{73}
+\expandafter\def\csname SL9\endcsname{73}
+\expandafter\def\csname SB9_0\endcsname{106}
+\expandafter\def\csname SB9_1\endcsname{111}
+\expandafter\def\csname SB9_2\endcsname{114}
+\expandafter\def\csname SB9_3\endcsname{100}
+\expandafter\def\csname SB9_4\endcsname{97}
+\expandafter\def\csname SB9_5\endcsname{110}
+\expandafter\def\csname SB9_6\endcsname{108}
+\expandafter\def\csname SB9_7\endcsname{101}
+\expandafter\def\csname SB9_8\endcsname{110}
+\expandafter\def\csname SB9_9\endcsname{99}
+\expandafter\def\csname SB9_10\endcsname{104}
+\expandafter\def\csname SB9_11\endcsname{105}
+\expandafter\def\csname SB9_12\endcsname{116}
+\expandafter\def\csname SB9_13\endcsname{122}
+\expandafter\def\csname SB9_14\endcsname{95}
+\expandafter\def\csname SB9_15\endcsname{97}
+\expandafter\def\csname SB9_16\endcsname{98}
+\expandafter\def\csname SB9_17\endcsname{115}
+\expandafter\def\csname SB9_18\endcsname{117}
+\expandafter\def\csname SB9_19\endcsname{114}
+\expandafter\def\csname SB9_20\endcsname{100}
+\expandafter\def\csname SB9_21\endcsname{95}
+\expandafter\def\csname SB9_22\endcsname{115}
+\expandafter\def\csname SB9_23\endcsname{97}
+\expandafter\def\csname SB9_24\endcsname{108}
+\expandafter\def\csname SB9_25\endcsname{116}
+\expandafter\def\csname SB9_26\endcsname{95}
+\expandafter\def\csname SB9_27\endcsname{112}
+\expandafter\def\csname SB9_28\endcsname{97}
+\expandafter\def\csname SB9_29\endcsname{114}
+\expandafter\def\csname SB9_30\endcsname{116}
+\expandafter\def\csname SB9_31\endcsname{49}
+\expandafter\def\csname SB9_32\endcsname{48}
+\expandafter\def\csname SB9_33\endcsname{95}
+\expandafter\def\csname SB9_34\endcsname{102}
+\expandafter\def\csname SB9_35\endcsname{105}
+\expandafter\def\csname SB9_36\endcsname{110}
+\expandafter\def\csname SB9_37\endcsname{97}
+\expandafter\def\csname SB9_38\endcsname{108}
+\expandafter\def\csname SB9_39\endcsname{95}
+\expandafter\def\csname SB9_40\endcsname{108}
+\expandafter\def\csname SB9_41\endcsname{111}
+\expandafter\def\csname SB9_42\endcsname{110}
+\expandafter\def\csname SB9_43\endcsname{103}
+\expandafter\def\csname SB9_44\endcsname{95}
+\expandafter\def\csname SB9_45\endcsname{115}
+\expandafter\def\csname SB9_46\endcsname{97}
+\expandafter\def\csname SB9_47\endcsname{108}
+\expandafter\def\csname SB9_48\endcsname{116}
+\expandafter\def\csname SB9_49\endcsname{95}
+\expandafter\def\csname SB9_50\endcsname{49}
+\expandafter\def\csname SB9_51\endcsname{48}
+\expandafter\def\csname SB9_52\endcsname{95}
+\expandafter\def\csname SB9_53\endcsname{76}
+\expandafter\def\csname SB9_54\endcsname{76}
+\expandafter\def\csname SB9_55\endcsname{79}
+\expandafter\def\csname SB9_56\endcsname{67}
+\expandafter\def\csname SB9_57\endcsname{95}
+\expandafter\def\csname SB9_58\endcsname{69}
+\expandafter\def\csname SB9_59\endcsname{78}
+\expandafter\def\csname SB9_60\endcsname{68}
+\expandafter\def\csname SB9_61\endcsname{95}
+\expandafter\def\csname SB9_62\endcsname{79}
+\expandafter\def\csname SB9_63\endcsname{70}
+\expandafter\def\csname SB9_64\endcsname{95}
+\expandafter\def\csname SB9_65\endcsname{83}
+\expandafter\def\csname SB9_66\endcsname{65}
+\expandafter\def\csname SB9_67\endcsname{76}
+\expandafter\def\csname SB9_68\endcsname{84}
+\expandafter\def\csname SB9_69\endcsname{83}
+\expandafter\def\csname SB9_70\endcsname{95}
+\expandafter\def\csname SB9_71\endcsname{74}
+\expandafter\def\csname SB9_72\endcsname{74}
+
+% --- Registers ---
+\newcount\Hza \newcount\Hzb \newcount\Hzc \newcount\Hzd
+\newcount\Hze \newcount\Hzf \newcount\Hzg \newcount\Hzh
+\newcount\Lza \newcount\Lzb \newcount\Lzc \newcount\Lzd
+\newcount\Lze \newcount\Lzf \newcount\Lzg \newcount\Lzh
+
+\newcount\aH \newcount\aL \newcount\bH \newcount\bL
+\newcount\cH \newcount\cL \newcount\dH \newcount\dL
+\newcount\eH \newcount\eL \newcount\fH \newcount\fL
+\newcount\gH \newcount\gL \newcount\hH \newcount\hL
+
+\newcount\rH \newcount\rL
+\newcount\tH \newcount\tL
+\newcount\uH \newcount\uL
+\newcount\vH \newcount\vL
+\newcount\wH \newcount\wL
+\newcount\xH \newcount\xL
+\newcount\yH \newcount\yL
+\newcount\zH \newcount\zL
+
+\newcount\qa \newcount\qb \newcount\qc \newcount\qd
+\newcount\na \newcount\nb \newcount\nc \newcount\nd
+\newcount\ia \newcount\ib \newcount\ic \newcount\id
+\newcount\buflen \newcount\padlen \newcount\rnd \newcount\sidx \newcount\bpos
+
+% --- 16-bit bitwise ops: result in \qa ---
+% \xorSixteen{x}{y} -> \qa = x ^ y (x,y in 0..65535)
+\def\xorSixteen#1#2{%
+  \na=#1\relax \nb=#2\relax
+  \nc=\na \divide\nc by 16 \nd=\nc \multiply\nd by 16 \advance\na by -\nd
+  \qa=\nb \divide\qa by 16 \qb=\qa \multiply\qb by 16 \advance\nb by -\qb
+  \qc=\csname X\the\na_\the\nb\endcsname\relax
+  % nibble 1
+  \na=\nc \divide\nc by 16 \nd=\nc \multiply\nd by 16 \advance\na by -\nd
+  \nb=\qa \divide\qa by 16 \qb=\qa \multiply\qb by 16 \advance\nb by -\qb
+  \qd=\csname X\the\na_\the\nb\endcsname\relax \multiply\qd by 16 \advance\qc by \qd
+  % nibble 2
+  \na=\nc \divide\nc by 16 \nd=\nc \multiply\nd by 16 \advance\na by -\nd
+  \nb=\qa \divide\qa by 16 \qb=\qa \multiply\qb by 16 \advance\nb by -\qb
+  \qd=\csname X\the\na_\the\nb\endcsname\relax \multiply\qd by 256 \advance\qc by \qd
+  % nibble 3
+  \qd=\csname X\the\nc_\the\qa\endcsname\relax \multiply\qd by 4096 \advance\qc by \qd
+  \qa=\qc
+}
+
+% \andSixteen{x}{y} -> \qa = x & y
+\def\andSixteen#1#2{%
+  \na=#1\relax \nb=#2\relax
+  \nc=\na \divide\nc by 16 \nd=\nc \multiply\nd by 16 \advance\na by -\nd
+  \qa=\nb \divide\qa by 16 \qb=\qa \multiply\qb by 16 \advance\nb by -\qb
+  \qc=\csname A\the\na_\the\nb\endcsname\relax
+  % nibble 1
+  \na=\nc \divide\nc by 16 \nd=\nc \multiply\nd by 16 \advance\na by -\nd
+  \nb=\qa \divide\qa by 16 \qb=\qa \multiply\qb by 16 \advance\nb by -\qb
+  \qd=\csname A\the\na_\the\nb\endcsname\relax \multiply\qd by 16 \advance\qc by \qd
+  % nibble 2
+  \na=\nc \divide\nc by 16 \nd=\nc \multiply\nd by 16 \advance\na by -\nd
+  \nb=\qa \divide\qa by 16 \qb=\qa \multiply\qb by 16 \advance\nb by -\qb
+  \qd=\csname A\the\na_\the\nb\endcsname\relax \multiply\qd by 256 \advance\qc by \qd
+  % nibble 3
+  \qd=\csname A\the\nc_\the\qa\endcsname\relax \multiply\qd by 4096 \advance\qc by \qd
+  \qa=\qc
+}
+
+% --- 32-bit ADD: (\rH,\rL) = (aH,aL) + (bH,bL) mod 2^32 ---
+\def\addWord#1#2#3#4{%
+  \na=#1\relax \nb=#2\relax \nc=#3\relax \nd=#4\relax
+  \rL=\nb \advance\rL by \nd
+  \rH=\na \advance\rH by \nc
+  \ifnum\rL>65535 \advance\rL by -65536 \advance\rH by 1 \fi
+  \ifnum\rH>65535 \advance\rH by -65536 \fi
+  \ifnum\rH>65535 \advance\rH by -65536 \fi
+}
+
+% --- 32-bit XOR: (\rH,\rL) = (aH,aL) ^ (bH,bL) ---
+\def\xorWord#1#2#3#4{%
+  \zH=#1\relax \zL=#2\relax \wH=#3\relax \wL=#4\relax
+  \xorSixteen{\zH}{\wH}\rH=\qa
+  \xorSixteen{\zL}{\wL}\rL=\qa
+}
+
+% --- 32-bit ROTR(k < 16): args (hi, lo, 2^k, 2^(16-k)) -> (\rH, \rL) ---
+\def\rotrSmall#1#2#3#4{%
+  \na=#1\relax \nb=#2\relax
+  \nc=\na \divide\nc by #3\relax
+  \nd=\nc \multiply\nd by #3\relax \advance\na by -\nd % na = hi mod 2^k
+  \qa=\nb \divide\qa by #3\relax
+  \qb=\qa \multiply\qb by #3\relax \advance\nb by -\qb % nb = lo mod 2^k
+  \multiply\nb by #4\relax \rH=\nc \advance\rH by \nb
+  \multiply\na by #4\relax \rL=\qa \advance\rL by \na
+}
+
+% --- 32-bit ROTR(k >= 16): swap hi/lo then rotrSmall(k-16) ---
+\def\rotrBig#1#2#3#4{\rotrSmall{#2}{#1}{#3}{#4}}
+
+% --- 32-bit SHR(k < 16): args (hi, lo, 2^k, 2^(16-k)) -> (\rH, \rL) ---
+\def\shrSmall#1#2#3#4{%
+  \na=#1\relax \nb=#2\relax
+  \rH=\na \divide\rH by #3\relax
+  \nd=\rH \multiply\nd by #3\relax \advance\na by -\nd
+  \rL=\nb \divide\rL by #3\relax
+  \multiply\na by #4\relax \advance\rL by \na
+}
+
+% SIG0(aH, aL) -> (\rH, \rL)
+\def\doSIGzero#1#2{%
+  \rotrSmall{#1}{#2}{4}{16384}\xH=\rH \xL=\rL
+  \rotrSmall{#1}{#2}{8192}{8}\xorWord{\xH}{\xL}{\rH}{\rL}\xH=\rH \xL=\rL
+  \rotrBig{#1}{#2}{64}{1024}\xorWord{\xH}{\xL}{\rH}{\rL}%
+}
+
+% SIG1(eH, eL) -> (\rH, \rL)
+\def\doSIGone#1#2{%
+  \rotrSmall{#1}{#2}{64}{1024}\xH=\rH \xL=\rL
+  \rotrSmall{#1}{#2}{2048}{32}\xorWord{\xH}{\xL}{\rH}{\rL}\xH=\rH \xL=\rL
+  \rotrBig{#1}{#2}{512}{128}\xorWord{\xH}{\xL}{\rH}{\rL}%
+}
+
+% sig0(wH, wL) -> (\rH, \rL)
+\def\dosigzero#1#2{%
+  \rotrSmall{#1}{#2}{128}{512}\xH=\rH \xL=\rL
+  \rotrBig{#1}{#2}{4}{16384}\xorWord{\xH}{\xL}{\rH}{\rL}\xH=\rH \xL=\rL
+  \shrSmall{#1}{#2}{8}{8192}\xorWord{\xH}{\xL}{\rH}{\rL}%
+}
+
+% sig1(wH, wL) -> (\rH, \rL)
+\def\dosigone#1#2{%
+  \rotrBig{#1}{#2}{2}{32768}\xH=\rH \xL=\rL
+  \rotrBig{#1}{#2}{8}{8192}\xorWord{\xH}{\xL}{\rH}{\rL}\xH=\rH \xL=\rL
+  \shrSmall{#1}{#2}{1024}{64}\xorWord{\xH}{\xL}{\rH}{\rL}%
+}
+
+% Ch(e, f, g) -> (\rH, \rL)
+\def\doCh#1#2#3#4#5#6{%
+  \andSixteen{#1}{#3}\xH=\qa
+  \andSixteen{#2}{#4}\xL=\qa
+  \yH=65535 \advance\yH by -#1\relax \andSixteen{\yH}{#5}\yH=\qa
+  \yL=65535 \advance\yL by -#2\relax \andSixteen{\yL}{#6}\yL=\qa
+  \xorWord{\xH}{\xL}{\yH}{\yL}%
+}
+
+% Maj(a, b, c) -> (\rH, \rL)
+\def\doMaj#1#2#3#4#5#6{%
+  \andSixteen{#1}{#3}\xH=\qa \andSixteen{#2}{#4}\xL=\qa
+  \andSixteen{#1}{#5}\yH=\qa \andSixteen{#2}{#6}\yL=\qa
+  \xorWord{\xH}{\xL}{\yH}{\yL}\xH=\rH \xL=\rL
+  \andSixteen{#3}{#5}\yH=\qa \andSixteen{#4}{#6}\yL=\qa
+  \xorWord{\xH}{\xL}{\yH}{\yL}%
+}
+
+% --- Compress one 64-byte block starting at byte offset \bpos in array B0.. ---
+\def\shaCompressBlock{%
+  % Load W[0..15] from B[\bpos .. \bpos+63]
+  \ia=0
+  \loop\ifnum\ia<16
+    \ib=\ia \multiply\ib by 4 \advance\ib by \bpos
+    \ic=\csname B\the\ib\endcsname\relax \multiply\ic by 256
+    \advance\ib by 1 \advance\ic by \csname B\the\ib\endcsname\relax
+    \expandafter\edef\csname Wh\the\ia\endcsname{\the\ic}%
+    \advance\ib by 1 \ic=\csname B\the\ib\endcsname\relax \multiply\ic by 256
+    \advance\ib by 1 \advance\ic by \csname B\the\ib\endcsname\relax
+    \expandafter\edef\csname Wl\the\ia\endcsname{\the\ic}%
+    \advance\ia by 1
+  \repeat
+  % Expand W[16..63]
+  \ia=16
+  \loop\ifnum\ia<64
+    \ib=\ia \advance\ib by -15
+    \dosigzero{\csname Wh\the\ib\endcsname}{\csname Wl\the\ib\endcsname}\uH=\rH \uL=\rL
+    \ib=\ia \advance\ib by -2
+    \dosigone{\csname Wh\the\ib\endcsname}{\csname Wl\the\ib\endcsname}\vH=\rH \vL=\rL
+    \ib=\ia \advance\ib by -16
+    \addWord{\csname Wh\the\ib\endcsname}{\csname Wl\the\ib\endcsname}{\uH}{\uL}\uH=\rH \uL=\rL
+    \ib=\ia \advance\ib by -7
+    \addWord{\csname Wh\the\ib\endcsname}{\csname Wl\the\ib\endcsname}{\vH}{\vL}\vH=\rH \vL=\rL
+    \addWord{\uH}{\uL}{\vH}{\vL}%
+    \expandafter\edef\csname Wh\the\ia\endcsname{\the\rH}%
+    \expandafter\edef\csname Wl\the\ia\endcsname{\the\rL}%
+    \advance\ia by 1
+  \repeat
+  % Working vars
+  \aH=\Hza \aL=\Lza \bH=\Hzb \bL=\Lzb \cH=\Hzc \cL=\Lzc \dH=\Hzd \dL=\Lzd
+  \eH=\Hze \eL=\Lze \fH=\Hzf \fL=\Lzf \gH=\Hzg \gL=\Lzg \hH=\Hzh \hL=\Lzh
+  % 64 rounds
+  \ia=0
+  \loop\ifnum\ia<64
+    \doSIGone{\eH}{\eL}\uH=\rH \uL=\rL
+    \addWord{\hH}{\hL}{\uH}{\uL}\tH=\rH \tL=\rL
+    \doCh{\eH}{\eL}{\fH}{\fL}{\gH}{\gL}%
+    \addWord{\tH}{\tL}{\rH}{\rL}\tH=\rH \tL=\rL
+    \addWord{\tH}{\tL}{\csname Kh\the\ia\endcsname}{\csname Kl\the\ia\endcsname}\tH=\rH \tL=\rL
+    \addWord{\tH}{\tL}{\csname Wh\the\ia\endcsname}{\csname Wl\the\ia\endcsname}\tH=\rH \tL=\rL
+    \doSIGzero{\aH}{\aL}\uH=\rH \uL=\rL
+    \doMaj{\aH}{\aL}{\bH}{\bL}{\cH}{\cL}%
+    \addWord{\uH}{\uL}{\rH}{\rL}\vH=\rH \vL=\rL
+    \hH=\gH \hL=\gL
+    \gH=\fH \gL=\fL
+    \fH=\eH \fL=\eL
+    \addWord{\dH}{\dL}{\tH}{\tL}\eH=\rH \eL=\rL
+    \dH=\cH \dL=\cL
+    \cH=\bH \cL=\bL
+    \bH=\aH \bL=\aL
+    \addWord{\tH}{\tL}{\vH}{\vL}\aH=\rH \aL=\rL
+    \advance\ia by 1
+  \repeat
+  \addWord{\Hza}{\Lza}{\aH}{\aL}\Hza=\rH \Lza=\rL
+  \addWord{\Hzb}{\Lzb}{\bH}{\bL}\Hzb=\rH \Lzb=\rL
+  \addWord{\Hzc}{\Lzc}{\cH}{\cL}\Hzc=\rH \Lzc=\rL
+  \addWord{\Hzd}{\Lzd}{\dH}{\dL}\Hzd=\rH \Lzd=\rL
+  \addWord{\Hze}{\Lze}{\eH}{\eL}\Hze=\rH \Lze=\rL
+  \addWord{\Hzf}{\Lzf}{\fH}{\fL}\Hzf=\rH \Lzf=\rL
+  \addWord{\Hzg}{\Lzg}{\gH}{\gL}\Hzg=\rH \Lzg=\rL
+  \addWord{\Hzh}{\Lzh}{\hH}{\hL}\Hzh=\rH \Lzh=\rL
+}
+
+% --- SHA-256 of B[0..buflen-1] ---
+\def\shaPadLoop{\ic=\ib \divide\ic by 64 \multiply\ic by 64 \id=\ib \advance\id by -\ic \ifnum\id=56 \else \expandafter\def\csname B\the\ib\endcsname{0}\advance\ib by 1 \expandafter\shaPadLoop\fi}
+\def\shaBlockLoop{\ifnum\bpos<\padlen \shaCompressBlock \advance\bpos by 64 \expandafter\shaBlockLoop\fi}
+\def\shaHashBuf{%
+  \Hza=27145 \Lza=58983 % 0x6a09e667
+  \Hzb=47975 \Lzb=44677 % 0xbb67ae85
+  \Hzc=15470 \Lzc=62322 % 0x3c6ef372
+  \Hzd=42319 \Lzd=62778 % 0xa54ff53a
+  \Hze=20750 \Lze=21119 % 0x510e527f
+  \Hzf=39685 \Lzf=26764 % 0x9b05688c
+  \Hzg=8067  \Lzg=55723 % 0x1f83d9ab
+  \Hzh=23520 \Lzh=52505 % 0x5be0cd19
+  % Pad B[0..buflen-1]
+  \ib=\buflen
+  \expandafter\def\csname B\the\ib\endcsname{128}%
+  \advance\ib by 1
+  % Pad with 0 until ib mod 64 == 56
+  \shaPadLoop
+  % Append 64-bit big-endian bit length (buflen * 8; top 4 bytes = 0)
+  \expandafter\def\csname B\the\ib\endcsname{0}\advance\ib by 1
+  \expandafter\def\csname B\the\ib\endcsname{0}\advance\ib by 1
+  \expandafter\def\csname B\the\ib\endcsname{0}\advance\ib by 1
+  \expandafter\def\csname B\the\ib\endcsname{0}\advance\ib by 1
+  \na=\buflen \multiply\na by 8
+  % Byte 4 (>>24)
+  \nb=\na \divide\nb by 16777216 \expandafter\edef\csname B\the\ib\endcsname{\the\nb}\advance\ib by 1
+  \nc=\nb \multiply\nc by 16777216 \advance\na by -\nc
+  % Byte 5 (>>16)
+  \nb=\na \divide\nb by 65536 \expandafter\edef\csname B\the\ib\endcsname{\the\nb}\advance\ib by 1
+  \nc=\nb \multiply\nc by 65536 \advance\na by -\nc
+  % Byte 6 (>>8)
+  \nb=\na \divide\nb by 256 \expandafter\edef\csname B\the\ib\endcsname{\the\nb}\advance\ib by 1
+  \nc=\nb \multiply\nc by 256 \advance\na by -\nc
+  % Byte 7
+  \expandafter\edef\csname B\the\ib\endcsname{\the\na}\advance\ib by 1
+  % Process all 64-byte blocks (tail-recursive so \loop inside \shaCompressBlock never clashes)
+  \padlen=\ib \bpos=0
+  \shaBlockLoop
+}
+
+% --- Emit 16-bit int into 4 hex chars in HX[pos..pos+3] ---
+\def\storeHexSixteen#1#2{%
+  \na=#1\relax \ic=#2\relax
+  \nb=\na \divide\nb by 4096 \expandafter\edef\csname HX\the\ic\endcsname{\csname HD\the\nb\endcsname}\advance\ic by 1
+  \nc=\nb \multiply\nc by 4096 \advance\na by -\nc
+  \nb=\na \divide\nb by 256  \expandafter\edef\csname HX\the\ic\endcsname{\csname HD\the\nb\endcsname}\advance\ic by 1
+  \nc=\nb \multiply\nc by 256  \advance\na by -\nc
+  \nb=\na \divide\nb by 16   \expandafter\edef\csname HX\the\ic\endcsname{\csname HD\the\nb\endcsname}\advance\ic by 1
+  \nc=\nb \multiply\nc by 16   \advance\na by -\nc
+  \expandafter\edef\csname HX\the\ic\endcsname{\csname HD\the\na\endcsname}%
+}
+
+% Build HX[0..63] from H0..H7 with last 8 chars (H7) reversed!
+\def\buildHexRev{%
+  \storeHexSixteen{\Hza}{0}\storeHexSixteen{\Lza}{4}%
+  \storeHexSixteen{\Hzb}{8}\storeHexSixteen{\Lzb}{12}%
+  \storeHexSixteen{\Hzc}{16}\storeHexSixteen{\Lzc}{20}%
+  \storeHexSixteen{\Hzd}{24}\storeHexSixteen{\Lzd}{28}%
+  \storeHexSixteen{\Hze}{32}\storeHexSixteen{\Lze}{36}%
+  \storeHexSixteen{\Hzf}{40}\storeHexSixteen{\Lzf}{44}%
+  \storeHexSixteen{\Hzg}{48}\storeHexSixteen{\Lzg}{52}%
+  \storeHexSixteen{\Hzh}{56}\storeHexSixteen{\Lzh}{60}%
+  % Reverse HX[56..63]
+  \edef\tmpa{\csname HX56\endcsname}\edef\tmpb{\csname HX63\endcsname}%
+  \expandafter\let\csname HX56\endcsname\tmpb \expandafter\let\csname HX63\endcsname\tmpa
+  \edef\tmpa{\csname HX57\endcsname}\edef\tmpb{\csname HX62\endcsname}%
+  \expandafter\let\csname HX57\endcsname\tmpb \expandafter\let\csname HX62\endcsname\tmpa
+  \edef\tmpa{\csname HX58\endcsname}\edef\tmpb{\csname HX61\endcsname}%
+  \expandafter\let\csname HX58\endcsname\tmpb \expandafter\let\csname HX61\endcsname\tmpa
+  \edef\tmpa{\csname HX59\endcsname}\edef\tmpb{\csname HX60\endcsname}%
+  \expandafter\let\csname HX59\endcsname\tmpb \expandafter\let\csname HX60\endcsname\tmpa
+}
+
+% Interleave HX[0..63] (as ASCII bytes) with salt \sidx into B[0..buflen-1]
+\def\interleaveSalt{%
+  \na=\csname SL\the\sidx\endcsname\relax
+  \ia=0 \buflen=0
+  \loop\ifnum\ia<64
+    \expandafter\edef\csname B\the\buflen\endcsname{\csname HA\csname HX\the\ia\endcsname\endcsname}%
+    \advance\buflen by 1
+    \ifnum\ia<\na
+      \expandafter\edef\csname B\the\buflen\endcsname{\csname SB\the\sidx_\the\ia\endcsname}%
+      \advance\buflen by 1
+    \fi
+    \advance\ia by 1
+  \repeat
+  \loop\ifnum\ia<\na
+    \expandafter\edef\csname B\the\buflen\endcsname{\csname SB\the\sidx_\the\ia\endcsname}%
+    \advance\buflen by 1
+    \advance\ia by 1
+  \repeat
+}
+
+% Parse \inputhex (pairs of hex digits) into B[0..buflen-1]
+\buflen=0
+\def\parseHex#1{\ifx#1\relax\else\expandafter\parseHexTwo\expandafter#1\fi}
+\def\parseHexTwo#1#2{%
+  \na=\csname HV#1\endcsname\relax \multiply\na by 16
+  \advance\na by \csname HV#2\endcsname\relax
+  \expandafter\edef\csname B\the\buflen\endcsname{\the\na}%
+  \advance\buflen by 1
+  \parseHex
+}
+\ifx\inputhex\undefined\def\inputhex{}\fi
+\expandafter\parseHex\inputhex\relax
+
+% Initial SHA-256
+\shaHashBuf
+
+% 35 rounds of (reverse last 8 + interleave salt + SHA-256)
+\def\shaRoundLoop{%
+  \ifnum\rnd<35
+    \buildHexRev
+    \interleaveSalt
+    \shaHashBuf
+    \advance\rnd by 1
+    \advance\sidx by 1
+    \ifnum\sidx=10 \sidx=0 \fi
+    \expandafter\shaRoundLoop
+  \fi
+}
+\rnd=0 \sidx=0
+\shaRoundLoop
+
+% Final reverse last 8 and print
+\buildHexRev
+\def\outstr{}%
+\ia=0
+\loop\ifnum\ia<64
+  \edef\outstr{\outstr\csname HX\the\ia\endcsname}%
+  \advance\ia by 1
+\repeat
+\immediate\write16{\outstr}
+\end
+
