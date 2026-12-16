@@ -360,8 +360,8 @@ if should_run "sqlite"; then
                         else skip "sqlite" "sqlite3"; fi
 fi
 if should_run "postscript"; then
-  if require gs;           then interp "postscript" "gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps kevin" "gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps -f kevin" 'gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "$ANTICHEAT_INPUT"'
-  elif require gswin64c;   then interp "postscript" "gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps kevin" "gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps -f kevin" 'gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "$ANTICHEAT_INPUT"'
+  if require gs;           then interp "postscript" "gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps kevin" "gs -q -dNOSAFER -dNODISPLAY --permit-file-read=kevin -- sha257sum.ps -f kevin" 'gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "$ANTICHEAT_INPUT"'
+  elif require gswin64c;   then interp "postscript" "gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps kevin" "gswin64c -q -dNOSAFER -dNODISPLAY --permit-file-read=kevin -- sha257sum.ps -f kevin" 'gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "$ANTICHEAT_INPUT"'
                            else skip "postscript" "gs"; fi
 fi
 if should_run "webassembly"; then
@@ -417,8 +417,11 @@ fi
 if should_run "intercal"; then
   if require ick; then
     _ick_dir="_ick_$$"
-    mkdir -p "$_ick_dir" && cp sha257sum.i "$_ick_dir/sha257sum_ick.i"
-    compiled "intercal" "(cd \"$_ick_dir\" && ick -b sha257sum_ick.i && test -x sha257sum_ick)" "printf '%s' kevin | \"./$_ick_dir/sha257sum_ick\"" "\"./$_ick_dir/sha257sum_ick\" < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | "./'"$_ick_dir"'/sha257sum_ick"'
+    mkdir -p "$_ick_dir/_bin" && cp sha257sum.i "$_ick_dir/sha257sum_ick.i"
+    _real_gcc=$(command -v gcc)
+    printf '#!/bin/sh\nexec "%s" -std=gnu17 "$@"\n' "$_real_gcc" > "$_ick_dir/_bin/gcc"
+    chmod +x "$_ick_dir/_bin/gcc"
+    compiled "intercal" "(cd \"$_ick_dir\" && PATH=\"\$PWD/_bin:\$PATH\" CC=\"\$PWD/_bin/gcc\" ick -b sha257sum_ick.i && test -x sha257sum_ick)" "printf '%s' kevin | \"./$_ick_dir/sha257sum_ick\"" "\"./$_ick_dir/sha257sum_ick\" < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | "./'"$_ick_dir"'/sha257sum_ick"'
     rm -rf "$_ick_dir"
   else skip "intercal" "ick"; fi
 fi
