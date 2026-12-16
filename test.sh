@@ -546,7 +546,7 @@ fi
 if should_run "emojicode"; then
   if require emojicodec; then
     compiled "emojicode" "emojicodec sha257sum.emojic -o _t_emoji" "./_t_emoji kevin" "./_t_emoji -f kevin" './_t_emoji "$ANTICHEAT_INPUT"'
-    rm -f _t_emoji _t_emoji.o
+    rm -f _t_emoji _t_emoji.o sha257sum.o
   else skip "emojicode" "emojicodec"; fi
 fi
 if should_run "jsfuck"; then

@@ -422,6 +422,7 @@ jobs:
           need "powershell"      && APT_PKGS+=(wget)
           need "d"               && APT_PKGS+=(gdc)
           need "pascal"          && APT_PKGS+=(fp-compiler)
+          need "julia"           && APT_PKGS+=(patchelf)
           need "nim"             && APT_PKGS+=(nim)
           need "crystal"         && APT_PKGS+=(crystal libgc-dev libevent-dev)
           need "common lisp"     && APT_PKGS+=(sbcl)
@@ -666,6 +667,8 @@ jobs:
             curl -L https://julialang-s3.julialang.org/bin/linux/x64/1.10/julia-1.10.4-linux-x86_64.tar.gz -o julia.tar.gz
             tar -xzf julia.tar.gz
             sudo mv julia-1.10.4 /usr/local/julia
+            # Clear executable-stack flag on libopenlibm.so for glibc 2.41+ (Ubuntu 26.04)
+            sudo patchelf --clear-execstack /usr/local/julia/lib/julia/libopenlibm.so
             sudo ln -s /usr/local/julia/bin/julia /usr/local/bin/julia
           fi
 
