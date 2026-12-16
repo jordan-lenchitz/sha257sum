@@ -32,6 +32,9 @@ skip() {
 }
 fail_err() {
   printf "${RED}FAIL${NC}  %s (%s)\n" "$1" "$2"
+  if [ -n "${3:-}" ]; then
+    printf '%s\n' "$3" | sed 's/^/       /'
+  fi
   if [ -s "$_ERR_FILE" ]; then
     sed 's/^/       /' "$_ERR_FILE"
   fi
@@ -59,9 +62,9 @@ check() {
 
 run_impl() {
   local lang=$1 cmd_s=$2 cmd_f=$3 cmd_x=${4:-} s f x=""
-  s=$(eval "$cmd_s" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }
-  f=$(eval "$cmd_f" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }
-  [[ -n "$ANTICHEAT_EXPECTED" ]] && { x=$(eval "$cmd_x" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }; }
+  s=$(eval "$cmd_s" 2>"$_ERR_FILE") || { fail_err "$lang" "run error" "$s"; return; }
+  f=$(eval "$cmd_f" 2>"$_ERR_FILE") || { fail_err "$lang" "run error" "$f"; return; }
+  [[ -n "$ANTICHEAT_EXPECTED" ]] && { x=$(eval "$cmd_x" 2>"$_ERR_FILE") || { fail_err "$lang" "run error" "$x"; return; }; }
   : > "$_ERR_FILE"
   check "$lang" "$s" "$f" "$x"
 }
@@ -415,7 +418,7 @@ if should_run "intercal"; then
   if require ick; then
     _ick_dir="_ick_$$"
     mkdir -p "$_ick_dir" && cp sha257sum.i "$_ick_dir/sha257sum_ick.i"
-    compiled "intercal" "(cd \"$_ick_dir\" && ick -b sha257sum_ick.i)" "printf '%s' kevin | \"./$_ick_dir/sha257sum_ick\"" "\"./$_ick_dir/sha257sum_ick\" < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | "./'"$_ick_dir"'/sha257sum_ick"'
+    compiled "intercal" "(cd \"$_ick_dir\" && ick -b sha257sum_ick.i && test -x sha257sum_ick)" "printf '%s' kevin | \"./$_ick_dir/sha257sum_ick\"" "\"./$_ick_dir/sha257sum_ick\" < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | "./'"$_ick_dir"'/sha257sum_ick"'
     rm -rf "$_ick_dir"
   else skip "intercal" "ick"; fi
 fi
