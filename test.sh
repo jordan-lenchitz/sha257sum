@@ -360,8 +360,8 @@ if should_run "sqlite"; then
                         else skip "sqlite" "sqlite3"; fi
 fi
 if should_run "postscript"; then
-  if require gs;           then interp "postscript" "gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps kevin" "gs -q -dNOSAFER -dNODISPLAY --permit-file-read=kevin -- sha257sum.ps -f kevin" 'gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "$ANTICHEAT_INPUT"'
-  elif require gswin64c;   then interp "postscript" "gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps kevin" "gswin64c -q -dNOSAFER -dNODISPLAY --permit-file-read=kevin -- sha257sum.ps -f kevin" 'gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "$ANTICHEAT_INPUT"'
+  if require gs;           then interp "postscript" "gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps kevin" "gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps -f kevin" 'gs -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "$ANTICHEAT_INPUT"'
+  elif require gswin64c;   then interp "postscript" "gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps kevin" "gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps -f kevin" 'gswin64c -q -dNOSAFER -dNODISPLAY -- sha257sum.ps "$ANTICHEAT_INPUT"'
                            else skip "postscript" "gs"; fi
 fi
 if should_run "webassembly"; then
