@@ -642,7 +642,7 @@ jobs:
 
           if need "mumps"; then
             # YottaDB requires GNU coreutils (Ubuntu 26.04 defaults to rust-coreutils)
-            sudo apt-get install -y --allow-remove-essential coreutils-from-gnu
+            sudo apt-get install -y --allow-remove-essential coreutils-from-gnu coreutils-from-uutils-
             mkdir /tmp/ydb
             (
               cd /tmp/ydb
