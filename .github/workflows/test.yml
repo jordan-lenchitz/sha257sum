@@ -10,7 +10,7 @@ on:
         type: choice
         options:
           - all
-          - ubuntu-24.04
+          - ubuntu-latest
           - macos-latest
           - windows-latest
       lang:
@@ -292,7 +292,7 @@ jobs:
           if [[ "$EVENT_NAME" == "workflow_dispatch" && "$INPUT_OS" != "all" ]]; then
             OS_MATRIX="[\"$INPUT_OS\"]"
           elif [[ "$LANG_LIST" == "all" ]]; then
-            OS_MATRIX='["ubuntu-24.04","macos-latest","windows-latest"]'
+            OS_MATRIX='["ubuntu-latest","macos-latest","windows-latest"]'
           else
             OSES=()
             has_any() {
@@ -305,11 +305,11 @@ jobs:
               done
               return 1
             }
-            has_any "$UBUNTU_LANGS"  && OSES+=('"ubuntu-24.04"')
+            has_any "$UBUNTU_LANGS"  && OSES+=('"ubuntu-latest"')
             has_any "$MACOS_LANGS"   && OSES+=('"macos-latest"')
             has_any "$WINDOWS_LANGS" && OSES+=('"windows-latest"')
             if [[ ${#OSES[@]} -eq 0 ]]; then
-              OSES=('"ubuntu-24.04"')
+              OSES=('"ubuntu-latest"')
             fi
             OS_MATRIX="[$(IFS=','; echo "${OSES[*]}")]"
           fi
@@ -375,9 +375,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',rust,')
 
-      - name: setup swift (linux only — pre-installed on macos, n/a on windows)
-        uses: swift-actions/setup-swift@v2
-        if: runner.os == 'Linux' && (needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',swift,'))
+      # Swift is pre-installed on both ubuntu-latest and macos-latest runners (n/a on windows)
 
       - name: install ts-node, coffeescript & dogescript
         if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',typescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',coffeescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',dogescript,')
@@ -424,6 +422,7 @@ jobs:
           need "powershell"      && APT_PKGS+=(wget)
           need "d"               && APT_PKGS+=(gdc)
           need "pascal"          && APT_PKGS+=(fp-compiler)
+          need "julia"           && APT_PKGS+=(patchelf)
           need "nim"             && APT_PKGS+=(nim)
           need "crystal"         && APT_PKGS+=(crystal libgc-dev libevent-dev)
           need "common lisp"     && APT_PKGS+=(sbcl)
@@ -435,7 +434,7 @@ jobs:
           need "x86 assembly"    && APT_PKGS+=(nasm)
           need "verilog"         && APT_PKGS+=(iverilog)
           need "forth"           && APT_PKGS+=(gforth)
-          need "ocaml"           && APT_PKGS+=(ocaml-nox)
+          need "ocaml"           && APT_PKGS+=(ocaml)
           need "scheme"          && APT_PKGS+=(guile-3.0)
           need "vala"            && APT_PKGS+=(valac)
           need "jq"              && APT_PKGS+=(jq)
@@ -479,7 +478,7 @@ jobs:
           need "sendmail rulesets" && APT_PKGS+=(sendmail-bin)
           need "m68k assembly"   && APT_PKGS+=(binutils-m68k-linux-gnu qemu-user)
           need "sh-4 assembly"   && APT_PKGS+=(binutils-sh4-linux-gnu qemu-user)
-          need "mips32 assembly" && APT_PKGS+=(binutils-mips-linux-gnu qemu-user)
+          need "mips32 assembly" && APT_PKGS+=(qemu-user)
 
           if [[ ${#APT_PKGS[@]} -gt 0 ]]; then
             # Probe candidate Ubuntu mirrors in parallel and rank by download speed
@@ -534,6 +533,12 @@ jobs:
             sudo apt-get install -y --no-install-recommends "${APT_PKGS[@]}"
           fi
 
+          if need "mips32 assembly"; then
+            # binutils-mips-linux-gnu was removed in Ubuntu 26.04; install via preinstalled Linuxbrew
+            /home/linuxbrew/.linuxbrew/bin/brew install mips-linux-gnu-binutils
+            echo "$(/home/linuxbrew/.linuxbrew/bin/brew --prefix mips-linux-gnu-binutils)/bin" >> "$GITHUB_PATH"
+          fi
+
           if need "lua"; then
             sudo ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
           fi
@@ -555,7 +560,7 @@ jobs:
           if need "lolcode"; then
             sudo apt-get install -y -qq libreadline-dev
             git clone --depth 1 https://github.com/justinmeza/lci.git /tmp/lci
-            cmake -S /tmp/lci -B /tmp/lci/build
+            cmake -S /tmp/lci -B /tmp/lci/build -DCMAKE_POLICY_VERSION_MINIMUM=3.5
             cmake --build /tmp/lci/build
             sudo install -m 755 /tmp/lci/build/lci /usr/local/bin/lci
             rm -rf /tmp/lci
@@ -591,7 +596,7 @@ jobs:
 
           if need "befunge"; then
             git clone --depth 1 https://github.com/VorpalBlade/cfunge.git /tmp/cfunge
-            cmake -S /tmp/cfunge -B /tmp/cfunge/build -DCMAKE_BUILD_TYPE=Release
+            cmake -S /tmp/cfunge -B /tmp/cfunge/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_C_FLAGS="-D_DEFAULT_SOURCE"
             cmake --build /tmp/cfunge/build -j
             sudo install -m 755 /tmp/cfunge/build/cfunge /usr/local/bin/cfunge
             rm -rf /tmp/cfunge
@@ -637,6 +642,8 @@ jobs:
           fi
 
           if need "mumps"; then
+            # YottaDB requires GNU coreutils (Ubuntu 26.04 defaults to rust-coreutils)
+            sudo apt-get install -y --allow-remove-essential coreutils-from-gnu coreutils-from-uutils-
             mkdir /tmp/ydb
             (
               cd /tmp/ydb
@@ -660,6 +667,8 @@ jobs:
             curl -L https://julialang-s3.julialang.org/bin/linux/x64/1.10/julia-1.10.4-linux-x86_64.tar.gz -o julia.tar.gz
             tar -xzf julia.tar.gz
             sudo mv julia-1.10.4 /usr/local/julia
+            # Clear executable-stack flag on libopenlibm.so for glibc 2.41+ (Ubuntu 26.04)
+            sudo patchelf --clear-execstack /usr/local/julia/lib/julia/libopenlibm.so
             sudo ln -s /usr/local/julia/bin/julia /usr/local/bin/julia
           fi
 
@@ -683,6 +692,18 @@ jobs:
             (cd /opt/pharo && curl -fsSL https://get.pharo.org/64/120+vm | sudo bash)
             sudo chmod a+rw /opt/pharo/Pharo.changes
             sudo ln -sf /opt/pharo/pharo /usr/local/bin/pharo
+          fi
+
+          if need "postscript"; then
+            # Ubuntu 26.04's ghostscript package ships an AppArmor profile that can block reading workspace files
+            for p in /etc/apparmor.d/usr.bin.gs /etc/apparmor.d/gs /etc/apparmor.d/ghostscript; do
+              if [[ -f "$p" ]]; then
+                echo "Configuring AppArmor local override for $p"
+                sudo mkdir -p /etc/apparmor.d/local
+                echo "${{ github.workspace }}/** r," | sudo tee -a "/etc/apparmor.d/local/$(basename "$p")" >/dev/null
+                sudo apparmor_parser -r "$p" || true
+              fi
+            done
           fi
 
           if need "scala"; then

@@ -32,6 +32,9 @@ skip() {
 }
 fail_err() {
   printf "${RED}FAIL${NC}  %s (%s)\n" "$1" "$2"
+  if [ -n "${3:-}" ]; then
+    printf '%s\n' "$3" | sed 's/^/       /'
+  fi
   if [ -s "$_ERR_FILE" ]; then
     sed 's/^/       /' "$_ERR_FILE"
   fi
@@ -59,9 +62,9 @@ check() {
 
 run_impl() {
   local lang=$1 cmd_s=$2 cmd_f=$3 cmd_x=${4:-} s f x=""
-  s=$(eval "$cmd_s" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }
-  f=$(eval "$cmd_f" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }
-  [[ -n "$ANTICHEAT_EXPECTED" ]] && { x=$(eval "$cmd_x" 2>"$_ERR_FILE") || { fail_err "$lang" "run error"; return; }; }
+  s=$(eval "$cmd_s" 2>"$_ERR_FILE") || { fail_err "$lang" "run error" "$s"; return; }
+  f=$(eval "$cmd_f" 2>"$_ERR_FILE") || { fail_err "$lang" "run error" "$f"; return; }
+  [[ -n "$ANTICHEAT_EXPECTED" ]] && { x=$(eval "$cmd_x" 2>"$_ERR_FILE") || { fail_err "$lang" "run error" "$x"; return; }; }
   : > "$_ERR_FILE"
   check "$lang" "$s" "$f" "$x"
 }
@@ -414,8 +417,11 @@ fi
 if should_run "intercal"; then
   if require ick; then
     _ick_dir="_ick_$$"
-    mkdir -p "$_ick_dir" && cp sha257sum.i "$_ick_dir/sha257sum_ick.i"
-    compiled "intercal" "(cd \"$_ick_dir\" && ick -b sha257sum_ick.i)" "printf '%s' kevin | \"./$_ick_dir/sha257sum_ick\"" "\"./$_ick_dir/sha257sum_ick\" < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | "./'"$_ick_dir"'/sha257sum_ick"'
+    mkdir -p "$_ick_dir/_bin" && cp sha257sum.i "$_ick_dir/sha257sum_ick.i"
+    _real_gcc=$(command -v gcc)
+    printf '#!/bin/sh\nexec "%s" -std=gnu17 "$@"\n' "$_real_gcc" > "$_ick_dir/_bin/gcc"
+    chmod +x "$_ick_dir/_bin/gcc"
+    compiled "intercal" "(cd \"$_ick_dir\" && PATH=\"\$PWD/_bin:\$PATH\" CC=\"\$PWD/_bin/gcc\" ick -b sha257sum_ick.i && test -x sha257sum_ick)" "printf '%s' kevin | \"./$_ick_dir/sha257sum_ick\"" "\"./$_ick_dir/sha257sum_ick\" < kevin" 'printf "%s" "$ANTICHEAT_INPUT" | "./'"$_ick_dir"'/sha257sum_ick"'
     rm -rf "$_ick_dir"
   else skip "intercal" "ick"; fi
 fi
@@ -546,7 +552,7 @@ fi
 if should_run "emojicode"; then
   if require emojicodec; then
     compiled "emojicode" "emojicodec sha257sum.emojic -o _t_emoji" "./_t_emoji kevin" "./_t_emoji -f kevin" './_t_emoji "$ANTICHEAT_INPUT"'
-    rm -f _t_emoji _t_emoji.o
+    rm -f _t_emoji _t_emoji.o sha257sum.o
   else skip "emojicode" "emojicodec"; fi
 fi
 if should_run "jsfuck"; then
