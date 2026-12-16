@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          UBUNTU_LANGS="c,c++,c++ template metaprogramming,c preprocessor,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,gnu make,tex,sendmail rulesets,inform 6,s390x assembly,m68k assembly,sh-4 assembly,mips32 assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming"
+          UBUNTU_LANGS="c,c++,c++ template metaprogramming,c preprocessor,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,fish,powershell,prolog,octave,matlab,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,gnu make,tex,sendmail rulesets,inform 6,s390x assembly,m68k assembly,sh-4 assembly,mips32 assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,openscad,rockstar,arnoldc,fim++,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming"
           MACOS_LANGS="c,c++,fortran,rust,swift,haskell,java,kotlin,scala,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,tcl,forth,verilog,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,ksh,powershell,prolog,vimscript,objective-c,dart,haxe"
           WINDOWS_LANGS="c,c++,fortran,rust,haskell,java,kotlin,groovy,go,node.js,typescript,coffeescript,dogescript,jsfuck,python,ruby,perl,php,lua,c#,f#,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,sed,powershell,prolog,dart"
 
@@ -145,6 +145,10 @@ jobs:
               sha257/sha257sum.aheui)      echo "aheui" ;;
               sha257/sha257sum.chef)       echo "chef" ;;
               sha257/sha257sum.folders.tar.gz) echo "folders" ;;
+              sha257/sha257sum.scad)       echo "openscad" ;;
+              sha257/sha257sum.rock)       echo "rockstar" ;;
+              sha257/sha257sum.arnoldc)    echo "arnoldc" ;;
+              sha257/sha257sum.fim)        echo "fim++" ;;
               sha257/sha257sum.v)          echo "verilog" ;;
               sha257/sha257sum.vala)       echo "vala" ;;
               sha257/sha257sum.vhd)        echo "vhdl" ;;
@@ -339,7 +343,7 @@ jobs:
       # --- language runtimes (cross-platform, gated on ONLY_RUN) ---
 
       - uses: actions/setup-go@v6
-        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',go,')
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',go,') || contains(format(',{0},', needs.plan.outputs.lang), ',fim++,')
         with:
           go-version: stable
           cache: false
@@ -350,7 +354,7 @@ jobs:
           node-version: lts/*
 
       - uses: actions/setup-java@v5
-        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',java,') || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,') || contains(format(',{0},', needs.plan.outputs.lang), ',clojure,') || contains(format(',{0},', needs.plan.outputs.lang), ',scala,') || contains(format(',{0},', needs.plan.outputs.lang), ',groovy,') || contains(format(',{0},', needs.plan.outputs.lang), ',jvm bytecode,')
+        if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',java,') || contains(format(',{0},', needs.plan.outputs.lang), ',kotlin,') || contains(format(',{0},', needs.plan.outputs.lang), ',clojure,') || contains(format(',{0},', needs.plan.outputs.lang), ',scala,') || contains(format(',{0},', needs.plan.outputs.lang), ',groovy,') || contains(format(',{0},', needs.plan.outputs.lang), ',jvm bytecode,') || contains(format(',{0},', needs.plan.outputs.lang), ',arnoldc,')
         with:
           distribution: temurin
           java-version: '21'
@@ -441,6 +445,7 @@ jobs:
           need "sqlite"          && APT_PKGS+=(sqlite3)
           need "llvm ir"         && APT_PKGS+=(clang)
           need "postscript"      && APT_PKGS+=(ghostscript)
+          need "openscad"        && APT_PKGS+=(openscad)
           need "vhdl"            && APT_PKGS+=(ghdl)
           need "algol 68"        && APT_PKGS+=(algol68g)
           need "risc-v assembly" && APT_PKGS+=(binutils-riscv64-linux-gnu qemu-user)
@@ -694,6 +699,27 @@ jobs:
             sudo ln -sf /opt/pharo/pharo /usr/local/bin/pharo
           fi
 
+          if need "rockstar"; then
+            curl -fsSL https://github.com/RockstarLang/rockstar/releases/download/v2.0.52/rockstar-v2.0.52-linux-x64.tar.gz -o /tmp/rockstar.tar.gz
+            mkdir -p /tmp/rockstar && tar -xzf /tmp/rockstar.tar.gz -C /tmp/rockstar
+            find /tmp/rockstar -type f -iname "rockstar" -exec sudo mv {} /usr/local/bin/rockstar \;
+            sudo chmod +x /usr/local/bin/rockstar
+            rm -rf /tmp/rockstar /tmp/rockstar.tar.gz
+          fi
+
+          if need "arnoldc"; then
+            sudo curl -fsSL https://lhartikk.github.io/ArnoldC.jar -o /usr/local/lib/ArnoldC.jar
+            printf '#!/bin/sh\nexec java -jar /usr/local/lib/ArnoldC.jar "$@"\n' | sudo tee /usr/local/bin/arnoldc >/dev/null
+            sudo chmod +x /usr/local/bin/arnoldc
+          fi
+
+          if need "fim++"; then
+            git clone --depth 1 https://github.com/Jaezmien/fim.git /tmp/fim
+            (cd /tmp/fim && go build -o /tmp/fim/fim .)
+            sudo mv /tmp/fim/fim /usr/local/bin/fim
+            rm -rf /tmp/fim
+          fi
+
           if need "postscript"; then
             # Ubuntu 26.04's ghostscript package ships an AppArmor profile that can block reading workspace files
             for p in /etc/apparmor.d/usr.bin.gs /etc/apparmor.d/gs /etc/apparmor.d/ghostscript; do
@@ -803,7 +829,7 @@ jobs:
       - name: set required langs (ubuntu)
         if: runner.os == 'Linux'
         run: |
-          echo "MUST_RUN=c,c++,c++ template metaprogramming,c preprocessor,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,gnu make,tex,sendmail rulesets,inform 6,s390x assembly,m68k assembly,sh-4 assembly,mips32 assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming" >> "$GITHUB_ENV"
+          echo "MUST_RUN=c,c++,c++ template metaprogramming,c preprocessor,fortran,ada,rust,swift,haskell,java,kotlin,scala,groovy,jvm bytecode,go,node.js,typescript,coffeescript,python,ruby,perl,php,lua,c#,f#,tcl,basic,forth,x86 assembly,verilog,vhdl,ocaml,vala,scheme,erlang,jq,sqlite,llvm ir,webassembly,postscript,bash/awk,ksh,fish,powershell,prolog,octave,mumps,cobol,d,zig,nim,pascal,julia,crystal,common lisp,elixir,clojure,risc-v assembly,modula-2,algol 68,rexx,smalltalk,solidity,emacs lisp,vimscript,intercal,brainfuck,m4,dc,groff,gdb,cmake,gnu make,tex,sendmail rulesets,inform 6,s390x assembly,m68k assembly,sh-4 assembly,mips32 assembly,pov-ray,csound,clips,unlambda,dogescript,lolcode,emojicode,jsfuck,whitespace,piet,befunge,shakespeare,aheui,chef,folders,openscad,rockstar,arnoldc,fim++,r,objective-c,dart,racket,haxe,standard ml,icon,raku,xslt,graphviz gvpr,smt-lib2,answer set programming" >> "$GITHUB_ENV"
 
       - name: set required langs (macos)
         if: runner.os == 'macOS'

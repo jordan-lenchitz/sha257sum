@@ -18,6 +18,9 @@
 - **answer set programming**:
   - string: `printf 'in_len(5). in_byte(0,107). in_byte(1,101). in_byte(2,118). in_byte(3,105). in_byte(4,110).\n' | clingo sha257sum.lp -`
   - file: `python3 -c 'd=open("kevin","rb").read(); print(f"in_len({len(d)}).", " ".join(f"in_byte({i},{b})." for i,b in enumerate(d)))' | clingo sha257sum.lp -`
+- **arnoldc**:
+  - string: `arnoldc sha257sum.arnoldc && printf '%-8192s%-8192s%-8192s%-8192s%-8192s%-8192s' 5 107 101 118 105 110 | java sha257sum | tr -d '\n'; echo`
+  - file: `arnoldc sha257sum.arnoldc && { printf '%-8192s' "$(wc -c < kevin | tr -d ' ')"; for b in $(od -An -vtu1 kevin); do printf '%-8192s' "$b"; done; } | java sha257sum | tr -d '\n'; echo`
 - **bash and awk**:
   - string: `sha257sum.sh "kevin"`
   - file: `sha257sum.sh -f kevin`
@@ -99,6 +102,9 @@
 - **f#**:
   - string: `dotnet fsi sha257sum.fsx -- "kevin"`
   - file: `dotnet fsi sha257sum.fsx -- -f kevin`
+- **fim++**:
+  - string: `printf '6b6576696e\n' | fim sha257sum.fim`
+  - file: `printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | fim sha257sum.fim`
 - **fish**:
   - string: `fish sha257sum.fish "kevin"`
   - file: `fish sha257sum.fish -f kevin`
@@ -210,6 +216,9 @@
 - **octave**:
   - string: `octave --quiet --eval "sha257sum_matlab('kevin')"`
   - file: `octave --quiet --eval "sha257sum_matlab('kevin', true)"`
+- **openscad**:
+  - string: `openscad --export-format echo -o - -D 'input_str="kevin"' sha257sum.scad`
+  - file: `openscad --export-format echo -o - -D "input_hex=\"$(od -An -vtx1 kevin | tr -d ' \n')\"" sha257sum.scad`
 - **pascal**:
   - string: `fpc -O3 sha257sum.pas && sha257sum "kevin"`
   - file: `fpc -O3 sha257sum.pas && sha257sum -f kevin`
@@ -252,6 +261,9 @@
 - **risc-v assembly**:
   - string: `riscv64-linux-gnu-as sha257sum.s -o sha257sum.o && riscv64-linux-gnu-ld sha257sum.o -o sha257sum && qemu-riscv64 sha257sum "kevin"`
   - file: `riscv64-linux-gnu-as sha257sum.s -o sha257sum.o && riscv64-linux-gnu-ld sha257sum.o -o sha257sum && qemu-riscv64 sha257sum -f kevin`
+- **rockstar**:
+  - string: `printf '6b6576696e\n' | rockstar sha257sum.rock`
+  - file: `printf '%s\n' "$(od -An -vtx1 kevin | tr -d ' \n')" | rockstar sha257sum.rock`
 - **ruby**:
   - string: `ruby sha257sum.rb "kevin"`
   - file: `ruby sha257sum.rb -f kevin`

@@ -613,6 +613,37 @@ if should_run "folders"; then
     rm -rf "$_fld_dir"
   else skip "folders" "Folders"; fi
 fi
+if should_run "openscad"; then
+  if require openscad; then
+    _scad_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); openscad --export-format echo -o - -D "input_hex=\"$h\"" sha257sum.scad 2>&1 | grep -Eo '[0-9a-f]{64}' | tail -n 1; }
+    _scad_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); openscad --export-format echo -o - -D "input_hex=\"$h\"" sha257sum.scad 2>&1 | grep -Eo '[0-9a-f]{64}' | tail -n 1; }
+    interp "openscad" "_scad_str kevin" "_scad_file kevin" '_scad_str "$ANTICHEAT_INPUT"'
+  else skip "openscad" "openscad"; fi
+fi
+if should_run "rockstar"; then
+  if require rockstar; then
+    _rock_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | rockstar sha257sum.rock; }
+    _rock_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | rockstar sha257sum.rock; }
+    interp "rockstar" "_rock_str kevin" "_rock_file kevin" '_rock_str "$ANTICHEAT_INPUT"'
+  else skip "rockstar" "rockstar"; fi
+fi
+if should_run "arnoldc"; then
+  if require arnoldc && require java; then
+    _ac_dir="_ac_$$"
+    mkdir -p "$_ac_dir" && cp sha257sum.arnoldc "$_ac_dir/sha257sum.arnoldc"
+    _ac_str()  { local n b; n=$(printf '%s' "$1" | wc -c); b=$(printf '%s' "$1" | od -An -vtu1 | tr -s ' ' '\n' | sed '/^$/d'); { printf '%-8192s' "$n"; for v in $b; do printf '%-8192s' "$v"; done; } | java -cp "$_ac_dir" sha257sum | tr -d '\r\n'; }
+    _ac_file() { local n b; n=$(wc -c < "$1" | tr -d ' '); b=$(od -An -vtu1 "$1" | tr -s ' ' '\n' | sed '/^$/d'); { printf '%-8192s' "$n"; for v in $b; do printf '%-8192s' "$v"; done; } | java -cp "$_ac_dir" sha257sum | tr -d '\r\n'; }
+    compiled "arnoldc" "(cd \"$_ac_dir\" && arnoldc sha257sum.arnoldc)" "_ac_str kevin" "_ac_file kevin" '_ac_str "$ANTICHEAT_INPUT"'
+    rm -rf "$_ac_dir"
+  else skip "arnoldc" "arnoldc/java"; fi
+fi
+if should_run "fim++"; then
+  if require fim; then
+    _fim_str()  { local h; h=$(printf '%s' "$1" | od -An -vtx1 | tr -d ' \t\n\r'); printf '%s\n' "$h" | fim sha257sum.fim; }
+    _fim_file() { local h; h=$(od -An -vtx1 "$1" | tr -d ' \t\n\r'); printf '%s\n' "$h" | fim sha257sum.fim; }
+    interp "fim++" "_fim_str kevin" "_fim_file kevin" '_fim_str "$ANTICHEAT_INPUT"'
+  else skip "fim++" "fim"; fi
+fi
 if should_run "r"; then
   if require Rscript; then interp "r"      "Rscript sha257sum.r kevin"      "Rscript sha257sum.r -f kevin"      'Rscript sha257sum.r "$ANTICHEAT_INPUT"'
                       else skip "r"      "Rscript"; fi
