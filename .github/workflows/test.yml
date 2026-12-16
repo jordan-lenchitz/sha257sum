@@ -433,7 +433,7 @@ jobs:
           need "x86 assembly"    && APT_PKGS+=(nasm)
           need "verilog"         && APT_PKGS+=(iverilog)
           need "forth"           && APT_PKGS+=(gforth)
-          need "ocaml"           && APT_PKGS+=(ocaml-nox)
+          need "ocaml"           && APT_PKGS+=(ocaml)
           need "scheme"          && APT_PKGS+=(guile-3.0)
           need "vala"            && APT_PKGS+=(valac)
           need "jq"              && APT_PKGS+=(jq)
@@ -477,7 +477,7 @@ jobs:
           need "sendmail rulesets" && APT_PKGS+=(sendmail-bin)
           need "m68k assembly"   && APT_PKGS+=(binutils-m68k-linux-gnu qemu-user)
           need "sh-4 assembly"   && APT_PKGS+=(binutils-sh4-linux-gnu qemu-user)
-          need "mips32 assembly" && APT_PKGS+=(binutils-mips-linux-gnu qemu-user)
+          need "mips32 assembly" && APT_PKGS+=(qemu-user)
 
           if [[ ${#APT_PKGS[@]} -gt 0 ]]; then
             # Probe candidate Ubuntu mirrors in parallel and rank by download speed
@@ -530,6 +530,12 @@ jobs:
 
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends "${APT_PKGS[@]}"
+          fi
+
+          if need "mips32 assembly"; then
+            # binutils-mips-linux-gnu was removed in Ubuntu 26.04; install via preinstalled Linuxbrew
+            /home/linuxbrew/.linuxbrew/bin/brew install mips-linux-gnu-binutils
+            echo "$(/home/linuxbrew/.linuxbrew/bin/brew --prefix mips-linux-gnu-binutils)/bin" >> "$GITHUB_PATH"
           fi
 
           if need "lua"; then
