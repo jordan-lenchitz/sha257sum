@@ -376,7 +376,7 @@ jobs:
         if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',rust,')
 
       - name: setup swift (linux only — pre-installed on macos, n/a on windows)
-        uses: swift-actions/setup-swift@v2
+        uses: swift-actions/setup-swift@v3
         if: runner.os == 'Linux' && (needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',swift,'))
 
       - name: install ts-node, coffeescript & dogescript
@@ -637,6 +637,8 @@ jobs:
           fi
 
           if need "mumps"; then
+            # YottaDB requires GNU coreutils (Ubuntu 26.04 defaults to rust-coreutils)
+            sudo apt-get install -y --allow-remove-essential coreutils-from-gnu
             mkdir /tmp/ydb
             (
               cd /tmp/ydb
