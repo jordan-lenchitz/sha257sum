@@ -375,9 +375,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',rust,')
 
-      - name: setup swift (linux only — pre-installed on macos, n/a on windows)
-        uses: swift-actions/setup-swift@v3
-        if: runner.os == 'Linux' && (needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',swift,'))
+      # Swift is pre-installed on both ubuntu-latest and macos-latest runners (n/a on windows)
 
       - name: install ts-node, coffeescript & dogescript
         if: needs.plan.outputs.lang == 'all' || contains(format(',{0},', needs.plan.outputs.lang), ',typescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',coffeescript,') || contains(format(',{0},', needs.plan.outputs.lang), ',dogescript,')
