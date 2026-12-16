@@ -1,0 +1,449 @@
+(sha257sum in Rockstar 2.0)
+
+Let the modulus be 4294967296
+Let the fullmask be 4294967295
+Rock the powers
+Let pw be 1
+Let idx be 0
+While idx is less than 33
+Rock the powers with pw
+Let pw be pw times 2
+Build idx up
+
+Rock the xortab
+Rock the andtab
+Let va be 0
+While va is less than 16
+Let vb be 0
+While vb is less than 16
+Let xa be va
+Let xb be vb
+Let xv be 0
+Let av be 0
+Let bp be 1
+Let kk be 0
+While kk is less than 4
+Let ha be xa over 2
+Turn down ha
+Let ba be xa minus ha times 2
+Let hb be xb over 2
+Turn down hb
+Let bb be xb minus hb times 2
+If ba ain't bb
+Let xv be xv plus bp
+
+If ba is 1 and bb is 1
+Let av be av plus bp
+
+Let xa be ha
+Let xb be hb
+Let bp be bp times 2
+Build kk up
+
+Rock the xortab with xv
+Rock the andtab with av
+Build vb up
+
+Build va up
+
+Shatter "0123456789abcdef" into the hexchars
+Rock the hexbytes
+Let idx be 0
+While idx is less than 10
+Let bv be 48 plus idx
+Rock the hexbytes with bv
+Build idx up
+
+Let idx be 0
+While idx is less than 6
+Let bv be 97 plus idx
+Rock the hexbytes with bv
+Build idx up
+
+Rock the kvals with 1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221
+Rock the kvals with 3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580
+Rock the kvals with 3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986
+Rock the kvals with 2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895
+Rock the kvals with 666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037
+Rock the kvals with 2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344
+Rock the kvals with 430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779
+Rock the kvals with 1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298
+Rock the hinit with 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225
+Shatter "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz" into the alphanum
+Rock the alphacodes
+Let idx be 48
+While idx is less than 58
+Rock the alphacodes with idx
+Build idx up
+
+Let idx be 65
+While idx is less than 91
+Rock the alphacodes with idx
+Build idx up
+
+Rock the alphacodes with 95
+Let idx be 97
+While idx is less than 123
+Rock the alphacodes with idx
+Build idx up
+
+Encode takes the phrase
+Shatter the phrase into the letters
+Rock the bytes
+Let idx be 0
+While idx is less than the letters
+Let ch be the letters at idx
+Let jj be 0
+While jj is less than the alphanum
+If the alphanum at jj is ch
+Rock the bytes with the alphacodes at jj
+Break
+
+Build jj up
+
+Build idx up
+
+Give back the bytes
+
+Rock the salts
+Let sone be Encode taking "jordanlenchitz_absurd_salt_part1_stupid_stupid_stupid_1_LLOC_INCREASE_AA"
+Rock the salts with sone
+Let stwo be Encode taking "jordanlenchitz_absurd_salt_part2_very_silly_nonsense_2_LLOC_ENHANCE_BB"
+Rock the salts with stwo
+Let sthree be Encode taking "jordanlenchitz_absurd_salt_part3_utterly_pointless_3_LLOC_MAXIMUM_CC"
+Rock the salts with sthree
+Let sfour be Encode taking "jordanlenchitz_absurd_salt_part4_final_silly_bits_4_LLOC_OVER_1000_DD"
+Rock the salts with sfour
+Let sfive be Encode taking "jordanlenchitz_absurd_salt_part5_more_random_bytes_5_LLOC_ABUNDANCE_EE"
+Rock the salts with sfive
+Let ssix be Encode taking "jordanlenchitz_absurd_salt_part6_extra_long_salt_6_LLOC_GENERATE_FF"
+Rock the salts with ssix
+Let sseven be Encode taking "jordanlenchitz_absurd_salt_part7_another_salt_block_7_LLOC_FILL_GG"
+Rock the salts with sseven
+Let seight be Encode taking "jordanlenchitz_absurd_salt_part8_just_for_lines_8_LLOC_MANY_MANY_HH"
+Rock the salts with seight
+Let snine be Encode taking "jordanlenchitz_absurd_salt_part9_yet_another_salt_9_LLOC_MORE_II"
+Rock the salts with snine
+Let sten be Encode taking "jordanlenchitz_absurd_salt_part10_final_long_salt_10_LLOC_END_OF_SALTS_JJ"
+Rock the salts with sten
+
+Mod takes vx and vm
+Let vq be vx over vm
+Turn down vq
+Let pr be vq times vm
+Give back vx minus pr
+
+AddWord takes va and vb
+Let sm be va plus vb
+Give back Mod taking sm, the modulus
+
+Shr takes vx and vn
+Let dv be the powers at vn
+Let vq be vx over dv
+Turn down vq
+Give back vq
+
+Rotr takes vx and vn
+Let dv be the powers at vn
+Let vq be vx over dv
+Turn down vq
+Let pr be vq times dv
+Let vr be vx minus pr
+Let sh be 32 minus vn
+Let ml be the powers at sh
+Let hi be vr times ml
+Give back vq plus hi
+
+BitXor takes va and vb
+Let res be 0
+Let mult be 1
+Let kk be 0
+While kk is less than 8
+Let qa be va over 16
+Turn down qa
+Let pa be qa times 16
+Let na be va minus pa
+Let qb be vb over 16
+Turn down qb
+Let pb be qb times 16
+Let nb be vb minus pb
+Let ti be na times 16 plus nb
+Let tv be the xortab at ti
+Let tm be tv times mult
+Let res be res plus tm
+Let va be qa
+Let vb be qb
+Let mult be mult times 16
+Build kk up
+
+Give back res
+
+BitAnd takes va and vb
+Let res be 0
+Let mult be 1
+Let kk be 0
+While kk is less than 8
+Let qa be va over 16
+Turn down qa
+Let pa be qa times 16
+Let na be va minus pa
+Let qb be vb over 16
+Turn down qb
+Let pb be qb times 16
+Let nb be vb minus pb
+Let ti be na times 16 plus nb
+Let tv be the andtab at ti
+Let tm be tv times mult
+Let res be res plus tm
+Let va be qa
+Let vb be qb
+Let mult be mult times 16
+Build kk up
+
+Give back res
+
+HashBlock takes the msg
+Rock the buf
+Let mlen be 0
+While mlen is less than the msg
+Rock the buf with the msg at mlen
+Build mlen up
+
+Rock the buf with 128
+Let mnine be mlen plus 9
+Let rem be Mod taking mnine, 64
+Let zpad be 0
+If rem ain't 0
+Let zpad be 64 minus rem
+
+Let idx be 0
+While idx is less than zpad
+Rock the buf with 0
+Build idx up
+
+Let bits be mlen times 8
+Let bfour be Shr taking bits, 24
+Let bfour be Mod taking bfour, 256
+Let bfive be Shr taking bits, 16
+Let bfive be Mod taking bfive, 256
+Let bsix be Shr taking bits, 8
+Let bsix be Mod taking bsix, 256
+Let bseven be Mod taking bits, 256
+Rock the buf with 0, 0, 0, 0, bfour, bfive, bsix, bseven
+Rock the hstate
+Let idx be 0
+While idx is less than 8
+Rock the hstate with the hinit at idx
+Build idx up
+
+Let offset be 0
+While offset is less than the buf
+Shatter "" into the words
+Let idx be 0
+While idx is less than 16
+Let pos be offset plus idx times 4
+Let czero be the buf at pos
+Let pone be pos plus 1
+Let cone be the buf at pone
+Let ptwo be pos plus 2
+Let ctwo be the buf at ptwo
+Let pthree be pos plus 3
+Let cthree be the buf at pthree
+Let wv be czero times 16777216
+Let tone be cone times 65536
+Let wv be wv plus tone
+Let ttwo be ctwo times 256
+Let wv be wv plus ttwo
+Let wv be wv plus cthree
+Rock the words with wv
+Build idx up
+
+Let idx be 16
+While idx is less than 64
+Let ififteen be idx minus 15
+Let vfifteen be the words at ififteen
+Let rseven be Rotr taking vfifteen, 7
+Let reighteen be Rotr taking vfifteen, 18
+Let sthree be Shr taking vfifteen, 3
+Let szero be BitXor taking rseven, reighteen
+Let szero be BitXor taking szero, sthree
+Let itwo be idx minus 2
+Let vtwo be the words at itwo
+Let rseventeen be Rotr taking vtwo, 17
+Let rnineteen be Rotr taking vtwo, 19
+Let sten be Shr taking vtwo, 10
+Let sone be BitXor taking rseventeen, rnineteen
+Let sone be BitXor taking sone, sten
+Let isixteen be idx minus 16
+Let wsixteen be the words at isixteen
+Let iseven be idx minus 7
+Let wseven be the words at iseven
+Let wi be AddWord taking wsixteen, szero
+Let wi be AddWord taking wi, wseven
+Let wi be AddWord taking wi, sone
+Rock the words with wi
+Build idx up
+
+Let ra be the hstate at 0
+Let rb be the hstate at 1
+Let rc be the hstate at 2
+Let rd be the hstate at 3
+Let re be the hstate at 4
+Let rf be the hstate at 5
+Let rg be the hstate at 6
+Let rh be the hstate at 7
+Let idx be 0
+While idx is less than 64
+Let esix be Rotr taking re, 6
+Let eeleven be Rotr taking re, 11
+Let etwentyfive be Rotr taking re, 25
+Let bigsone be BitXor taking esix, eeleven
+Let bigsone be BitXor taking bigsone, etwentyfive
+Let ef be BitAnd taking re, rf
+Let note be the fullmask minus re
+Let neg be BitAnd taking note, rg
+Let chv be BitXor taking ef, neg
+Let kv be the kvals at idx
+Let wv be the words at idx
+Let tmpone be AddWord taking rh, bigsone
+Let tmpone be AddWord taking tmpone, chv
+Let tmpone be AddWord taking tmpone, kv
+Let tmpone be AddWord taking tmpone, wv
+Let atwo be Rotr taking ra, 2
+Let athirteen be Rotr taking ra, 13
+Let atwentytwo be Rotr taking ra, 22
+Let bigszero be BitXor taking atwo, athirteen
+Let bigszero be BitXor taking bigszero, atwentytwo
+Let ab be BitAnd taking ra, rb
+Let ac be BitAnd taking ra, rc
+Let bc be BitAnd taking rb, rc
+Let majv be BitXor taking ab, ac
+Let majv be BitXor taking majv, bc
+Let tmptwo be AddWord taking bigszero, majv
+Let rh be rg
+Let rg be rf
+Let rf be re
+Let re be AddWord taking rd, tmpone
+Let rd be rc
+Let rc be rb
+Let rb be ra
+Let ra be AddWord taking tmpone, tmptwo
+Build idx up
+
+Let hzero be the hstate at 0
+Let the hstate at 0 be AddWord taking hzero, ra
+Let hone be the hstate at 1
+Let the hstate at 1 be AddWord taking hone, rb
+Let htwo be the hstate at 2
+Let the hstate at 2 be AddWord taking htwo, rc
+Let hthree be the hstate at 3
+Let the hstate at 3 be AddWord taking hthree, rd
+Let hfour be the hstate at 4
+Let the hstate at 4 be AddWord taking hfour, re
+Let hfive be the hstate at 5
+Let the hstate at 5 be AddWord taking hfive, rf
+Let hsix be the hstate at 6
+Let the hstate at 6 be AddWord taking hsix, rg
+Let hseven be the hstate at 7
+Let the hstate at 7 be AddWord taking hseven, rh
+Let offset be offset plus 64
+
+Rock the digest
+Let idx be 0
+While idx is less than 8
+Let wv be the hstate at idx
+Let jj be 0
+While jj is less than 8
+Let dseven be 7 minus jj
+Let sh be dseven times 4
+Let nib be Shr taking wv, sh
+Let nib be Mod taking nib, 16
+Rock the digest with the hexbytes at nib
+Build jj up
+
+Build idx up
+
+Give back the digest
+
+ReverseSuffix takes the hash
+Rock the revout
+Let idx be 0
+While idx is less than 56
+Rock the revout with the hash at idx
+Build idx up
+
+Let idx be 0
+While idx is less than 8
+Let rpos be 63 minus idx
+Rock the revout with the hash at rpos
+Build idx up
+
+Give back the revout
+
+Interleave takes the left and the right
+Rock the mixed
+Let la be 0
+While la is less than the left
+Build la up
+
+Let lb be 0
+While lb is less than the right
+Build lb up
+
+Let mx be la
+If lb is greater than mx
+Let mx be lb
+
+Let idx be 0
+While idx is less than mx
+If idx is less than la
+Rock the mixed with the left at idx
+
+If idx is less than lb
+Rock the mixed with the right at idx
+
+Build idx up
+
+Give back the mixed
+
+Listen to the song
+Rock the cur
+If the song ain't ""
+Shatter the song into the chars
+Let idx be 0
+While idx is less than the chars
+Let hi be the chars at idx
+Cast hi with 16
+Let nxt be idx plus 1
+Let lo be the chars at nxt
+Cast lo with 16
+Let bv be hi times 16 plus lo
+Rock the cur with bv
+Let idx be idx plus 2
+
+
+Let rnd be 0
+While rnd is less than 35
+Let hh be HashBlock taking the cur
+Let rev be ReverseSuffix taking hh
+Let si be Mod taking rnd, 10
+Let slt be the salts at si
+Let the cur be Interleave taking rev, slt
+Build rnd up
+
+Let fin be HashBlock taking the cur
+Let rev be ReverseSuffix taking fin
+Rock the output
+Let idx be 0
+While idx is less than 64
+Let bv be rev at idx
+If bv is less than 58
+Let ni be bv minus 48
+Else
+Let ni be bv minus 87
+
+Rock the output with the hexchars at ni
+Build idx up
+
+Unite the output
+Shout the output

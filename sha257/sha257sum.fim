@@ -1,0 +1,514 @@
+Dear Princess Celestia: How to Compute SHA-257!
+
+I learned how to compute power two using the number exponent to get a number.
+    Did you know that result is the number 1?
+    Did you know that step is the number 0?
+    As long as step had less than exponent,
+        result became result times 2.
+        step got one more.
+    That's what I did.
+    Then you get result.
+That's all about how to compute power two.
+
+I learned how to sum chunks using the number lhs, the number rhs to get a number.
+    Did you know that sum is the number lhs plus rhs?
+    Then you get sum modulo 4294967296.
+That's all about how to sum chunks.
+
+I learned how to shift down using the number value, the number bits to get a number.
+    Did you know that div is the number how to compute power two using bits?
+    Did you know that rem is the number value modulo div?
+    Did you know that diff is the number value minus rem?
+    Then you get diff divided by div.
+That's all about how to shift down.
+
+I learned how to spin down using the number value, the number bits to get a number.
+    Did you know that div is the number how to compute power two using bits?
+    Did you know that rem is the number value modulo div?
+    Did you know that diff is the number value minus rem?
+    Did you know that lo is the number diff divided by div?
+    Did you know that invBits is the number 32 minus bits?
+    Did you know that hiShift is the number how to compute power two using invBits?
+    Did you know that hiPart is the number rem times hiShift?
+    Then you get lo plus hiPart.
+That's all about how to spin down.
+
+I learned how to mix bits using the number lhs, the number rhs to get a number.
+    Did you know that res is the number 0?
+    Did you know that mult is the number 1?
+    As long as lhs had more than 0 or rhs had more than 0,
+        Did you know that ba is the number lhs modulo 2?
+        Did you know that bb is the number rhs modulo 2?
+        If ba isn't bb then,
+            res became res plus mult.
+        That's what I would do.
+        lhs became lhs minus ba.
+        lhs became lhs divided by 2.
+        rhs became rhs minus bb.
+        rhs became rhs divided by 2.
+        mult became mult times 2.
+    That's what I did.
+    Then you get res.
+That's all about how to mix bits.
+
+I learned how to intersect bits using the number lhs, the number rhs to get a number.
+    Did you know that res is the number 0?
+    Did you know that mult is the number 1?
+    As long as lhs had more than 0 and rhs had more than 0,
+        Did you know that ba is the number lhs modulo 2?
+        Did you know that bb is the number rhs modulo 2?
+        If ba is equal to 1 and bb is equal to 1 then,
+            res became res plus mult.
+        That's what I would do.
+        lhs became lhs minus ba.
+        lhs became lhs divided by 2.
+        rhs became rhs minus bb.
+        rhs became rhs divided by 2.
+        mult became mult times 2.
+    That's what I did.
+    Then you get res.
+That's all about how to intersect bits.
+
+I learned how to parse hex digit using the character ch to get a number.
+    If ch is '0', Then you get 0. That's what I would do.
+    If ch is '1', Then you get 1. That's what I would do.
+    If ch is '2', Then you get 2. That's what I would do.
+    If ch is '3', Then you get 3. That's what I would do.
+    If ch is '4', Then you get 4. That's what I would do.
+    If ch is '5', Then you get 5. That's what I would do.
+    If ch is '6', Then you get 6. That's what I would do.
+    If ch is '7', Then you get 7. That's what I would do.
+    If ch is '8', Then you get 8. That's what I would do.
+    If ch is '9', Then you get 9. That's what I would do.
+    If ch is 'a', Then you get 10. That's what I would do.
+    If ch is 'b', Then you get 11. That's what I would do.
+    If ch is 'c', Then you get 12. That's what I would do.
+    If ch is 'd', Then you get 13. That's what I would do.
+    If ch is 'e', Then you get 14. That's what I would do.
+    If ch is 'f', Then you get 15. That's what I would do.
+    If ch is 'A', Then you get 10. That's what I would do.
+    If ch is 'B', Then you get 11. That's what I would do.
+    If ch is 'C', Then you get 12. That's what I would do.
+    If ch is 'D', Then you get 13. That's what I would do.
+    If ch is 'E', Then you get 14. That's what I would do.
+    If ch is 'F', Then you get 15. That's what I would do.
+    Then you get 0.
+That's all about how to parse hex digit.
+
+I learned how to parse ascii using the character ch to get a number.
+    If ch is '0', Then you get 48. That's what I would do.
+    If ch is '1', Then you get 49. That's what I would do.
+    If ch is '2', Then you get 50. That's what I would do.
+    If ch is '3', Then you get 51. That's what I would do.
+    If ch is '4', Then you get 52. That's what I would do.
+    If ch is '5', Then you get 53. That's what I would do.
+    If ch is '6', Then you get 54. That's what I would do.
+    If ch is '7', Then you get 55. That's what I would do.
+    If ch is '8', Then you get 56. That's what I would do.
+    If ch is '9', Then you get 57. That's what I would do.
+    If ch is 'A', Then you get 65. That's what I would do.
+    If ch is 'B', Then you get 66. That's what I would do.
+    If ch is 'C', Then you get 67. That's what I would do.
+    If ch is 'D', Then you get 68. That's what I would do.
+    If ch is 'E', Then you get 69. That's what I would do.
+    If ch is 'F', Then you get 70. That's what I would do.
+    If ch is 'G', Then you get 71. That's what I would do.
+    If ch is 'H', Then you get 72. That's what I would do.
+    If ch is 'I', Then you get 73. That's what I would do.
+    If ch is 'J', Then you get 74. That's what I would do.
+    If ch is 'K', Then you get 75. That's what I would do.
+    If ch is 'L', Then you get 76. That's what I would do.
+    If ch is 'M', Then you get 77. That's what I would do.
+    If ch is 'N', Then you get 78. That's what I would do.
+    If ch is 'O', Then you get 79. That's what I would do.
+    If ch is 'P', Then you get 80. That's what I would do.
+    If ch is 'Q', Then you get 81. That's what I would do.
+    If ch is 'R', Then you get 82. That's what I would do.
+    If ch is 'S', Then you get 83. That's what I would do.
+    If ch is 'T', Then you get 84. That's what I would do.
+    If ch is 'U', Then you get 85. That's what I would do.
+    If ch is 'V', Then you get 86. That's what I would do.
+    If ch is 'W', Then you get 87. That's what I would do.
+    If ch is 'X', Then you get 88. That's what I would do.
+    If ch is 'Y', Then you get 89. That's what I would do.
+    If ch is 'Z', Then you get 90. That's what I would do.
+    If ch is '_', Then you get 95. That's what I would do.
+    If ch is 'a', Then you get 97. That's what I would do.
+    If ch is 'b', Then you get 98. That's what I would do.
+    If ch is 'c', Then you get 99. That's what I would do.
+    If ch is 'd', Then you get 100. That's what I would do.
+    If ch is 'e', Then you get 101. That's what I would do.
+    If ch is 'f', Then you get 102. That's what I would do.
+    If ch is 'g', Then you get 103. That's what I would do.
+    If ch is 'h', Then you get 104. That's what I would do.
+    If ch is 'i', Then you get 105. That's what I would do.
+    If ch is 'j', Then you get 106. That's what I would do.
+    If ch is 'k', Then you get 107. That's what I would do.
+    If ch is 'l', Then you get 108. That's what I would do.
+    If ch is 'm', Then you get 109. That's what I would do.
+    If ch is 'n', Then you get 110. That's what I would do.
+    If ch is 'o', Then you get 111. That's what I would do.
+    If ch is 'p', Then you get 112. That's what I would do.
+    If ch is 'q', Then you get 113. That's what I would do.
+    If ch is 'r', Then you get 114. That's what I would do.
+    If ch is 's', Then you get 115. That's what I would do.
+    If ch is 't', Then you get 116. That's what I would do.
+    If ch is 'u', Then you get 117. That's what I would do.
+    If ch is 'v', Then you get 118. That's what I would do.
+    If ch is 'w', Then you get 119. That's what I would do.
+    If ch is 'x', Then you get 120. That's what I would do.
+    If ch is 'y', Then you get 121. That's what I would do.
+    If ch is 'z', Then you get 122. That's what I would do.
+    Then you get 0.
+That's all about how to parse ascii.
+
+I learned how to format hex nibble using the number n to get a character.
+    If n is 0, Then you get '0'. That's what I would do.
+    If n is 1, Then you get '1'. That's what I would do.
+    If n is 2, Then you get '2'. That's what I would do.
+    If n is 3, Then you get '3'. That's what I would do.
+    If n is 4, Then you get '4'. That's what I would do.
+    If n is 5, Then you get '5'. That's what I would do.
+    If n is 6, Then you get '6'. That's what I would do.
+    If n is 7, Then you get '7'. That's what I would do.
+    If n is 8, Then you get '8'. That's what I would do.
+    If n is 9, Then you get '9'. That's what I would do.
+    If n is 10, Then you get 'a'. That's what I would do.
+    If n is 11, Then you get 'b'. That's what I would do.
+    If n is 12, Then you get 'c'. That's what I would do.
+    If n is 13, Then you get 'd'. That's what I would do.
+    If n is 14, Then you get 'e'. That's what I would do.
+    If n is 15, Then you get 'f'. That's what I would do.
+    Then you get '0'.
+That's all about how to format hex nibble.
+
+Today I learned how to hash friendship!
+
+    Did you know that K has the numbers
+        1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221,
+        3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580,
+        3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986,
+        2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895,
+        666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037,
+        2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344,
+        430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779,
+        1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298?
+
+    Did you know that Hinit has the numbers
+        1779033703, 3144134277, 1013904242, 2773480762,
+        1359893119, 2600822924, 528734635, 1541459225?
+
+    Did you know that Salts has the words
+        "jordanlenchitz_absurd_salt_part1_stupid_stupid_stupid_1_LLOC_INCREASE_AA",
+        "jordanlenchitz_absurd_salt_part2_very_silly_nonsense_2_LLOC_ENHANCE_BB",
+        "jordanlenchitz_absurd_salt_part3_utterly_pointless_3_LLOC_MAXIMUM_CC",
+        "jordanlenchitz_absurd_salt_part4_final_silly_bits_4_LLOC_OVER_1000_DD",
+        "jordanlenchitz_absurd_salt_part5_more_random_bytes_5_LLOC_ABUNDANCE_EE",
+        "jordanlenchitz_absurd_salt_part6_extra_long_salt_6_LLOC_GENERATE_FF",
+        "jordanlenchitz_absurd_salt_part7_another_salt_block_7_LLOC_FILL_GG",
+        "jordanlenchitz_absurd_salt_part8_just_for_lines_8_LLOC_MANY_MANY_HH",
+        "jordanlenchitz_absurd_salt_part9_yet_another_salt_9_LLOC_MORE_II",
+        "jordanlenchitz_absurd_salt_part10_final_long_salt_10_LLOC_END_OF_SALTS_JJ"?
+
+    Did you know that hexInput is a word?
+    I asked hexInput: "".
+
+    Did you know that cur has many numbers?
+    Did you know that curLen is the number 0?
+    Did you know that highNib is the number 0?
+    Did you know that isHigh is the number 1?
+
+    For every character ch in hexInput...
+        Did you know that nib is the number how to parse hex digit using ch?
+        If isHigh is equal to 1 then,
+            highNib became nib.
+            isHigh became 0.
+        Otherwise,
+            curLen got one more.
+            Did you know that hiPart is the number highNib times 16?
+            curLen of cur is hiPart plus nib.
+            isHigh became 1.
+        That's what I would do.
+    That's what I did.
+
+    Did you know that buf has many numbers?
+    Did you know that H has many numbers?
+    Did you know that W has many numbers?
+    Did you know that hexBytes has many numbers?
+    Did you know that revBytes has many numbers?
+    Did you know that saltBytes has many numbers?
+
+    Did you know that rnd is the number 0?
+    As long as rnd had less than 36,
+        (Copy cur into buf and pad for SHA-256)
+        Did you know that bi is the number 1?
+        As long as bi had no more than curLen,
+            bi of buf is bi of cur.
+            bi got one more.
+        That's what I did.
+
+        Did you know that pLen is the number curLen plus 1?
+        pLen of buf is 128.
+        Did you know that m9 is the number curLen plus 9?
+        Did you know that rem is the number m9 modulo 64?
+        Did you know that zpad is the number 0?
+        If rem isn't 0 then,
+            zpad became 64 minus rem.
+        That's what I would do.
+        Did you know that zi is the number 0?
+        As long as zi had less than zpad,
+            pLen got one more.
+            pLen of buf is 0.
+            zi got one more.
+        That's what I did.
+
+        Did you know that bits is the number curLen times 8?
+        Did you know that li is the number 0?
+        As long as li had less than 8,
+            pLen got one more.
+            If li had less than 4 then,
+                pLen of buf is 0.
+            Otherwise,
+                Did you know that ldiff is the number 7 minus li?
+                Did you know that lsh is the number ldiff times 8?
+                Did you know that lval is the number how to shift down using bits, lsh?
+                pLen of buf is lval modulo 256.
+            That's what I would do.
+            li got one more.
+        That's what I did.
+
+        (Init H)
+        Did you know that hi is the number 1?
+        As long as hi had no more than 8,
+            hi of H is hi of Hinit.
+            hi got one more.
+        That's what I did.
+
+        (Process 64-byte blocks)
+        Did you know that offset is the number 0?
+        As long as offset had less than pLen,
+            Did you know that wi is the number 1?
+            As long as wi had no more than 16,
+                Did you know that wm1 is the number wi minus 1?
+                Did you know that wm4 is the number wm1 times 4?
+                Did you know that p is the number offset plus wm4 plus 1?
+                Did you know that p1 is the number p plus 1?
+                Did you know that p2 is the number p plus 2?
+                Did you know that p3 is the number p plus 3?
+                Did you know that b0 is the number p of buf?
+                Did you know that b1 is the number p1 of buf?
+                Did you know that b2 is the number p2 of buf?
+                Did you know that b3 is the number p3 of buf?
+                Did you know that wv is the number b0 times 16777216?
+                Did you know that wv1 is the number b1 times 65536?
+                Did you know that wv2 is the number b2 times 256?
+                wv became wv plus wv1.
+                wv became wv plus wv2.
+                wv became wv plus b3.
+                wi of W is wv.
+                wi got one more.
+            That's what I did.
+
+            wi became 17.
+            As long as wi had no more than 64,
+                Did you know that i15 is the number wi minus 15?
+                Did you know that v15 is the number i15 of W?
+                Did you know that r7 is the number how to spin down using v15, 7?
+                Did you know that r18 is the number how to spin down using v15, 18?
+                Did you know that s3 is the number how to shift down using v15, 3?
+                Did you know that s0 is the number how to mix bits using r7, r18?
+                s0 became how to mix bits using s0, s3.
+
+                Did you know that i2 is the number wi minus 2?
+                Did you know that v2 is the number i2 of W?
+                Did you know that r17 is the number how to spin down using v2, 17?
+                Did you know that r19 is the number how to spin down using v2, 19?
+                Did you know that s10 is the number how to shift down using v2, 10?
+                Did you know that s1 is the number how to mix bits using r17, r19?
+                s1 became how to mix bits using s1, s10.
+
+                Did you know that i16 is the number wi minus 16?
+                Did you know that i7 is the number wi minus 7?
+                Did you know that w16 is the number i16 of W?
+                Did you know that w7 is the number i7 of W?
+                Did you know that wval is the number how to sum chunks using w16, s0?
+                wval became how to sum chunks using wval, w7.
+                wval became how to sum chunks using wval, s1.
+                wi of W is wval.
+                wi got one more.
+            That's what I did.
+
+            Did you know that ra is the number 1 of H?
+            Did you know that rb is the number 2 of H?
+            Did you know that rc is the number 3 of H?
+            Did you know that rd is the number 4 of H?
+            Did you know that re is the number 5 of H?
+            Did you know that rf is the number 6 of H?
+            Did you know that rg is the number 7 of H?
+            Did you know that rh is the number 8 of H?
+
+            Did you know that ci is the number 1?
+            As long as ci had no more than 64,
+                Did you know that e6 is the number how to spin down using re, 6?
+                Did you know that e11 is the number how to spin down using re, 11?
+                Did you know that e25 is the number how to spin down using re, 25?
+                Did you know that bigS1 is the number how to mix bits using e6, e11?
+                bigS1 became how to mix bits using bigS1, e25.
+
+                Did you know that ef is the number how to intersect bits using re, rf?
+                Did you know that note is the number 4294967295 minus re?
+                Did you know that neg is the number how to intersect bits using note, rg?
+                Did you know that chv is the number how to mix bits using ef, neg?
+
+                Did you know that kv is the number ci of K?
+                Did you know that wcv is the number ci of W?
+                Did you know that t1 is the number how to sum chunks using rh, bigS1?
+                t1 became how to sum chunks using t1, chv.
+                t1 became how to sum chunks using t1, kv.
+                t1 became how to sum chunks using t1, wcv.
+
+                Did you know that a2 is the number how to spin down using ra, 2?
+                Did you know that a13 is the number how to spin down using ra, 13?
+                Did you know that a22 is the number how to spin down using ra, 22?
+                Did you know that bigS0 is the number how to mix bits using a2, a13?
+                bigS0 became how to mix bits using bigS0, a22.
+
+                Did you know that ab is the number how to intersect bits using ra, rb?
+                Did you know that ac is the number how to intersect bits using ra, rc?
+                Did you know that bc is the number how to intersect bits using rb, rc?
+                Did you know that majv is the number how to mix bits using ab, ac?
+                majv became how to mix bits using majv, bc.
+
+                Did you know that t2 is the number how to sum chunks using bigS0, majv?
+
+                rh became rg.
+                rg became rf.
+                rf became re.
+                re became how to sum chunks using rd, t1.
+                rd became rc.
+                rc became rb.
+                rb became ra.
+                ra became how to sum chunks using t1, t2.
+                ci got one more.
+            That's what I did.
+
+            Did you know that oh1 is the number 1 of H?
+            Did you know that oh2 is the number 2 of H?
+            Did you know that oh3 is the number 3 of H?
+            Did you know that oh4 is the number 4 of H?
+            Did you know that oh5 is the number 5 of H?
+            Did you know that oh6 is the number 6 of H?
+            Did you know that oh7 is the number 7 of H?
+            Did you know that oh8 is the number 8 of H?
+            Did you know that nh1 is the number how to sum chunks using oh1, ra?
+            Did you know that nh2 is the number how to sum chunks using oh2, rb?
+            Did you know that nh3 is the number how to sum chunks using oh3, rc?
+            Did you know that nh4 is the number how to sum chunks using oh4, rd?
+            Did you know that nh5 is the number how to sum chunks using oh5, re?
+            Did you know that nh6 is the number how to sum chunks using oh6, rf?
+            Did you know that nh7 is the number how to sum chunks using oh7, rg?
+            Did you know that nh8 is the number how to sum chunks using oh8, rh?
+            1 of H is nh1.
+            2 of H is nh2.
+            3 of H is nh3.
+            4 of H is nh4.
+            5 of H is nh5.
+            6 of H is nh6.
+            7 of H is nh7.
+            8 of H is nh8.
+
+            offset became offset plus 64.
+        That's what I did.
+
+        (Convert H to 64 ASCII hex bytes)
+        Did you know that di is the number 0?
+        hi became 1.
+        As long as hi had no more than 8,
+            Did you know that hw is the number hi of H?
+            Did you know that hj is the number 0?
+            As long as hj had less than 8,
+                Did you know that hdiff is the number 7 minus hj?
+                Did you know that nsh is the number hdiff times 4?
+                Did you know that nv is the number how to shift down using hw, nsh?
+                nv became nv modulo 16.
+                di got one more.
+                If nv had less than 10 then,
+                    di of hexBytes is 48 plus nv.
+                Otherwise,
+                    di of hexBytes is 87 plus nv.
+                That's what I would do.
+                hj got one more.
+            That's what I did.
+            hi got one more.
+        That's what I did.
+
+        (Reverse last 8 bytes into revBytes)
+        Did you know that ri is the number 1?
+        As long as ri had no more than 56,
+            ri of revBytes is ri of hexBytes.
+            ri got one more.
+        That's what I did.
+        ri became 1.
+        As long as ri had no more than 8,
+            Did you know that rDest is the number 56 plus ri?
+            Did you know that rSrc is the number 65 minus ri?
+            rDest of revBytes is rSrc of hexBytes.
+            ri got one more.
+        That's what I did.
+
+        (Interleave revBytes with the next salt into cur)
+        If rnd had less than 35 then,
+            Did you know that rmod is the number rnd modulo 10?
+            Did you know that sIdx is the number rmod plus 1?
+            Did you know that saltWord is the word sIdx of Salts?
+            Did you know that sLen is the number 0?
+            For every character sc in saltWord...
+                sLen got one more.
+                Did you know that sByte is the number how to parse ascii using sc?
+                sLen of saltBytes is sByte.
+            That's what I did.
+
+            curLen became 0.
+            Did you know that mLen is the number 64?
+            If sLen had more than mLen then,
+                mLen became sLen.
+            That's what I would do.
+
+            Did you know that ii is the number 1?
+            As long as ii had no more than mLen,
+                If ii had no more than 64 then,
+                    curLen got one more.
+                    curLen of cur is ii of revBytes.
+                That's what I would do.
+                If ii had no more than sLen then,
+                    curLen got one more.
+                    curLen of cur is ii of saltBytes.
+                That's what I would do.
+                ii got one more.
+            That's what I did.
+        That's what I would do.
+
+        rnd got one more.
+    That's what I did.
+
+    (Format final revBytes as 64-char hex string and print)
+    Did you know that finalDigest is the word nothing?
+    Did you know that fi is the number 1?
+    As long as fi had no more than 64,
+        Did you know that fb is the number fi of revBytes?
+        Did you know that fn is the number 0?
+        If fb had less than 58 then,
+            fn became fb minus 48.
+        Otherwise,
+            fn became fb minus 87.
+        That's what I would do.
+        Did you know that fc is the character how to format hex nibble using fn?
+        finalDigest became finalDigest plus fc.
+        fi got one more.
+    That's what I did.
+
+    I said finalDigest.
+
+That's all about how to hash friendship.
+
+Your faithful student, Twilight Sparkle.
