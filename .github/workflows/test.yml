@@ -595,7 +595,7 @@ jobs:
 
           if need "befunge"; then
             git clone --depth 1 https://github.com/VorpalBlade/cfunge.git /tmp/cfunge
-            cmake -S /tmp/cfunge -B /tmp/cfunge/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+            cmake -S /tmp/cfunge -B /tmp/cfunge/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_C_FLAGS="-D_DEFAULT_SOURCE"
             cmake --build /tmp/cfunge/build -j
             sudo install -m 755 /tmp/cfunge/build/cfunge /usr/local/bin/cfunge
             rm -rf /tmp/cfunge
