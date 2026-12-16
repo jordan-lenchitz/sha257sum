@@ -559,7 +559,7 @@ jobs:
           if need "lolcode"; then
             sudo apt-get install -y -qq libreadline-dev
             git clone --depth 1 https://github.com/justinmeza/lci.git /tmp/lci
-            cmake -S /tmp/lci -B /tmp/lci/build
+            cmake -S /tmp/lci -B /tmp/lci/build -DCMAKE_POLICY_VERSION_MINIMUM=3.5
             cmake --build /tmp/lci/build
             sudo install -m 755 /tmp/lci/build/lci /usr/local/bin/lci
             rm -rf /tmp/lci
@@ -595,7 +595,7 @@ jobs:
 
           if need "befunge"; then
             git clone --depth 1 https://github.com/VorpalBlade/cfunge.git /tmp/cfunge
-            cmake -S /tmp/cfunge -B /tmp/cfunge/build -DCMAKE_BUILD_TYPE=Release
+            cmake -S /tmp/cfunge -B /tmp/cfunge/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
             cmake --build /tmp/cfunge/build -j
             sudo install -m 755 /tmp/cfunge/build/cfunge /usr/local/bin/cfunge
             rm -rf /tmp/cfunge
